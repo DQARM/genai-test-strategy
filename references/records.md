@@ -14,7 +14,7 @@
 
 ID＝Identifier（識別碼）。向人展示編號時，依 identifiers.md 提供英文來源、中文意思、用途與後綴說明；JSON 的 id／參照欄位仍只放原 ID。
 
-人工決策共同欄位：`{"by":"實際決策人或使用者","at":"2026-11-09T15:00:00+08:00","evidence_ref":"qa/decisions/DEC-001.md"}`。evidence_ref 須存在並記錄實際回答或正式文件的確認依據。by 不得假填人名；沒有真實核可保持 pending，不執行 baseline。這是稽核記錄，並非身分驗證或電子簽章。歷史時間未知時先在 interactions 保存原話及未知時間，規則保留 proposed 與待補項；不要為通過檢查新增缺資料的 DEC、偽填 confirmed 或把登錄時間當原決策時間。既有不完整紀錄保留並揭露檢查限制。
+人工決策共同欄位：`{"by":"實際決策人或使用者","at":"2026-11-09T15:00:00+08:00","evidence_ref":"qa/decisions/DEC-001.md"}`。at 使用含時區的 ISO 8601 時間。evidence_ref 指向專案內可讀且非空的檔案，保存實際回答或正式文件的確認依據。空檔與只有 UTF-8 位元組順序記號（BOM）或空白的文字檔不合格。by 不得假填人名；沒有真實核可保持 pending，不執行 baseline。這是稽核記錄，並非身分驗證或電子簽章。歷史時間未知時先在 interactions 保存原話及未知時間，規則保留 proposed 與待補項；不要為通過檢查新增缺資料的 DEC、偽填 confirmed 或把登錄時間當原決策時間。既有不完整紀錄保留並揭露檢查限制。
 
 ## Registry
 
@@ -35,7 +35,10 @@ init 產生 `qa/registry.json`，保留以下欄位：
 - `decisions`: `{id, statement, by, at, evidence_ref, affected_ids, interaction_refs?, supersedes?}`。實際決策寫在對應 Markdown，interaction_refs 指回原始 QA（Question and Answer，問答紀錄；後綴為流水號）。同一回答可支持多項規則；原話與 AI 解讀分開，不以解讀冒充原話。
 - `interactions`：選填陣列，保存 QA 的 question_text、options、answer_text、answer_status、capture、interpretation、question_id、related_ids、真實已知時間／回答者及更正鏈。完整契約、pending 完成與缺原文處理見 [interview-records.md](interview-records.md)。record-qa 不會自動建立決策、增加需求題數或核可。
 - `project.source_reading_policy`：新專案採 `source-reading-v1`。在有 `source_refs`／`binding_refs`／`oracle.reference_refs`／資料 `basis` 的同一物件加 `source_citations`，每項為 `{source_id, reading_seq, finding_index}`，指向該來源某次閱讀的某則摘錄。ready 的引用鏈需要有效正文證據；新基線要求政策及已選範圍依據完整。歷史專案可先草擬／閱讀，移轉規則見 source-reading.md。
-- `questions`: `{id, text, status, owner, due_or_trigger, impact_ids, blocks, decision_refs}`。status 是 open／resolved／deferred。owner 不知填 unassigned。blocks 可為 baseline、execution、release；impact_ids 可含 ALL 或具體 ID。resolved 必須有 DEC 依據；deferred 仍是未解問題。
+- `questions`: `{id, text, status, owner, due_or_trigger, impact_ids, blocks, decision_refs}`。status 是 open／resolved／deferred。owner 不知填 unassigned。resolved 必須有 DEC 依據，deferred 仍是未解問題。
+  - `blocks` 是階段陣列，可列 `baseline`、`execution`、`release`，省略或空陣列表示未指定阻塞。`impact_ids` 是已存在的登錄項目與案例 ID 陣列，可用 `ALL`。未解的 baseline 阻塞省略影響對象或填空陣列時仍適用全範圍。
+  - 草稿會提示欄位格式、未知階段及無效 ID。建立新基線時，未解問題的階段無法辨識，或 baseline 阻塞的影響對象無法定位，須先修正。只阻塞 execution 或 release 的問題仍可先建立案例基線。
+  - 基線從選定範圍追溯案例、覆蓋項目、設計選擇與決策，沿用回歸選案的依賴解析，包含 `oracle.reference_refs` 和操作來源。只影響已知範圍外來源的問題不阻塞本輪。
   另可選填 category、urgency、analysis、suggested_owner、options、source_refs／source_citations，支援規格缺口排序與轉交。完整定義見 [spec-review.md](spec-review.md)；qa/questions.md 是衍生視圖，不是第二份主資料或已訪談紀錄。
 - `requirements`: `{id, text, revision, status, source_refs, decision_refs, confirmation, supersedes?}`。status 是 proposed／confirmed／superseded。confirmed 必須有 confirmed normative source 或 DEC，並有真實 confirmation。
   需求另有 `risk_assessment: {status, requirement_revision, rationale, source_refs, decision_refs}`，status 為 unassessed／proposed／confirmed，與需求本身的 status 分開；缺欄位視為未評估。評估版次綁需求 revision，confirmed 需真實決策或已確認 normative 來源。未辨識風險仍須留下檢視範圍與理由，不能當成零風險。
@@ -122,7 +125,10 @@ DES 取自 Design，代表一筆方法選用紀錄，數字是本類流水號。
 - independence：如何獨立重跑、不依賴其他 TC。
 - verdict_rules：pass、fail、inconclusive。規則未定、量測失效、步驟無法完成時不能判 PASS。
 - blockers：Q ID 陣列；ready 必須為空。
-- automation：如 type=automated，填 command、binding_refs、dependencies、status（generated-not-run／verified-executed）。命令須對應真實存在腳本／工具；測試有執行證據才標 verified-executed。
+- 自動化案例（`type=automated`）在 `automation` 中填 `command` 和 `binding_refs`，後者指向已確認的 harness 或 normative 操作來源。工具只讀紀錄，不執行命令。手動案例免填。
+  - `dependencies` 為具體相依項目的字串陣列，例如 `["Python 3.12", "測試台驅動 2.1"]`，無額外相依時明列 `[]`。
+  - `status` 只接受 `generated-not-run` 或 `verified-executed`。尚未實際執行時用前者。後者須在 `automation.source_refs` 至少連到一份已確認、非空且指紋相符的 `observation` 來源。`automation.source_citations` 同時定位操作依據與實測證據。檔案內容能否支持這次執行仍需人核對。
+  - 舊 ready 案例省略 status 或 dependencies 時，草稿檢查列提示。選入新基線前須補齊，勿替舊案例推定曾經執行。
 - provenance：author、model（不知道寫 unknown）、context_refs、created_at。不要編模型版本。
 
 設計檔禁止填 actual 或 result。所有完整欄位並不保證語意正確；四輪審查還要檢查執行可行性與規格支持。
@@ -152,11 +158,15 @@ independence 僅可如實填 fresh-session、human、same-session；same-session
 
 交接另保留 `input_mode`（review-pack／direct-project）、`review_pack_id`（直接審專案填 null）、`review_input_digest`（包內過濾輸入的 hash，不能代替 artifact_digest）、`checked_case_ids`、`read_sources`（source_id／path、sha256、locator、read_scope、limitations）、`review_focus_checked` 及 `limitations`。舊結果可讀，不補造過往閱讀紀錄；新增審查依實際情形填。可攜包的 REVIEW_TEMPLATE.json 是空白結構，不能直接存進 reviews 冒充已審。僅驗證包時不能宣稱重算原專案完整 digest；審查結果須保留此限制。
 
+同一設計版本的自查不提供獨立輪次。自查發現的 `case_ids` 或 `rule_refs` 涉及本輪依賴時，須有處置、理由與人員證據。只有明確指向範圍外已知項目的自查發現可排除，無法定位時先保留。過期審查留在原版。
+
 Finding 欄位：id、round、case_ids、rule_refs、issue、evidence、proposal、status（open／fixed／dismissed／accepted-risk）、disposition（by／at／evidence_ref／reason）。accepted-risk 另附 residual_risk。修正造成內容改變，須對新 digest 重審；不是把舊 finding 的狀態改 fixed 就代表已重審。
 
 `qa/approvals/APP-001.json`：by、at、evidence_ref、artifact_digest、case_ids。這份記錄只在使用者明確核可本次內容後產生。若人在同一回覆已確認規則、選取範圍並核可案例，可一次記錄各項授權；但未做獨立審查不能假造審查證據。
 
-`baseline` 將目前資料、審查與核可凍結於 `qa/baselines/BL-001.json`。同 ID 不可覆寫。先執行 check --gate baseline 可看阻塞項目。這是案例基線，不是產品放行。
+`baseline` 將目前資料、審查與核可凍結於 `qa/baselines/BL-001.json`。同 ID 不可覆寫。先執行 check --gate baseline 可看阻塞項目。產品放行另需實測證據及決策。
+
+APP 可在核可時填入 `evidence_sha256`，值為 `evidence_ref` 所指整份原檔的 SHA-256（不含路徑中 `#` 後的定位資訊）。若提供就必須相符。建立基線時固定保存 `approval.evidence_sha256`，不改輸入 APP 或設計 digest。報告比對原檔，缺檔或指紋不同會列出缺口。舊基線未保存指紋時顯示未知，不用今日檔案回填。指紋只能檢查內容變化，核可人身分與同意範圍仍需人工確認。
 
 ## 執行記錄
 
@@ -200,7 +210,8 @@ python3 qa/tools/qa_project.py record-run . --id RUN-001 --input qa/run-input.js
 - expected_revision 是選填的併發檢查值，取上一回覆的 recording_revision（初始為 0）。每次成功登錄自增、追加 recording_events，保留變更前後的結果及人員／理由；工具回覆只列精簡摘要。既有快照及設計 digest 不變。
 - 覆寫已記步驟、修改已有時間／執行人或更正已結束紀錄，必須提供 reason，舊觀察保留於事件鏈。這僅供登錄更正，真正重跑一定建新 RUN。更正後未明確 finish 時回到未完成狀態。
 - 寫入前檢查快照、證據、欄位及時間，再原子替換；無效輸入不保存。偵測到另一寫入者／版本衝突時停止並保留原檔。遺留 .lock 先查有無作業中程序，不自動刪鎖。
-- 舊 RUN 沒有 recording_* 欄位仍沿用原 check-run 規則；不回填歷史。新工具不是身分驗證或防惡意竄改簽章，檔案、事件及判定仍需查核。
+- `check-run`、`record-run` 與報告共用檢查。執行編號須與檔名相同。`record-run-v1` 須有可辨識的 `sut_version` 和 `environment`。從凍結案例的初始 NOT_RUN 逐筆核對事件、步驟編號、變更前後內容與末次摘要。未動過的步驟可以保持 NOT_RUN，登錄過的結果須能從歷程重建。現有紀錄有缺口時停止追加，保存原檔查明原因。
+- 舊 RUN 無 `recording_*` 欄位時免驗事件鏈。第一次用 record-run 接續已有觀察的舊紀錄，`recording_origin` 保存轉入前的 steps 與 actual_dependencies，事件只記本次之後的變動。不可臆造舊事件。這些一致性檢查無法驗證操作者身分，也不能防止整份紀錄與證據同時被替換。
 
 
 ## 分析附表與相容性

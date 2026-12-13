@@ -60,6 +60,8 @@ review-pack 保留來源 readings、source_citations 與 source_reading_summary�
 
 ## 核可基線
 
+逐案核對已完成的獨立審查輪次，再逐項核對目前版本的發現。`same-session` 不計入四輪，但涉及本輪案例、判準或其依據的發現，仍須有人處置並留下理由及證據。範圍不明時先保留。若與其他發現重複，可在處置理由指出對應的發現編號，保留原紀錄。接受風險時另填 `residual_risk`。
+
 正式基線需要目前完整設計的四輪獨立審查、發現已有人處置，以及人對目前內容的明確核可。使用者已明確核可相同內容時不重問；沒有實際核可不得代填。
 
 新基線使用 coverage-items-v1：每個已選 AC（Acceptance Criterion，驗收條件）有保留 COV（取自 Coverage，覆蓋項目），全部保留項目有已選案例斷言；暫緩項目具有人決策與剩餘風險，同時保留 AC／風險／情境的檢查。舊專案依 test-design.md 補齊資料，新 digest 重審；舊基線與執行快照不改寫。

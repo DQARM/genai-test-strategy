@@ -2,9 +2,9 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.26.1 |
-| 更新日期 | 2026-11-23（Asia/Taipei） |
-| 適用專案工具 | qa_project.py 1.13.1，可用 --version 查看專案副本版本 |
+| 手冊版本 | 1.26.2 |
+| 更新日期 | 2026-12-13（Asia/Taipei） |
+| 適用專案工具 | qa_project.py 1.13.2，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
 | 審查入口 | genai-test-review |
 
@@ -51,7 +51,7 @@
 
 ## 1. 開始一個專案
 
-在能讀寫專案的 AI 環境使用已安裝的 Skill。要保存本機版本，需要該執行環境具備 Python 3.10+ 與 Git；只在對話討論可以先不用建檔。
+在能讀寫專案的 AI 環境使用已安裝的 Skill。只在對話討論可以先不用建檔。保存本機版本需要 Git，工具的 Python 相容下限為 3.10。新環境建議採用本版在 Linux 驗證過的 Python 3.12 或 3.13。
 
 貼上：
 
@@ -230,11 +230,11 @@ reference 包需要原專案；portable 包包含來源副本。`verified-with-g
 
 設計變更會更新 revision 與 digest。舊審查保留原版本，不改成新 digest 冒充已審。人員核可與正式案例基線是按需步驟，不是開始需求討論的條件。
 
-建立基線時：
+建立基線時依序完成以下工作。
 
-1. 固定本輪 registry、案例、策略、計畫及決策依據，核對選定範圍、未測部分與剩餘風險。
-2. 完成目前完整設計版本的四輪獨立審查，處理 Finding；補足本輪風險、覆蓋與閱讀政策所需依據。
-3. 人明確核可同一 digest 與確切案例清單，保存原話及 APP。
+1. 固定本輪 registry、案例、策略、計畫及決策依據。執行 `check --gate baseline` 時一併追溯判準的比對來源，逐項檢查未解阻塞和無法定位的影響對象。
+2. 完成目前設計的四輪獨立審查，補足風險、覆蓋與閱讀依據。同版自查發現涉及本輪範圍的問題也要處置，自查不計入獨立審查輪次。
+3. 人明確核可同一 digest 與確切案例清單，保存非空核可原文、含時區的時間及 APP。新基線會保存核可原文的 SHA-256。
 4. 建立新 BL 與 checkpoint，舊基線／標籤保留。
 
 純案例核可的原話可放 `qa/approvals/APP-001-confirmation.md`，由核可 JSON 引用，避免純簽核又改到已審設計。核可同時要求改規則時，先改再審新版本。APP 的 case_ids 必須恰好等於選定案例清單。記錄格式與條件見 [records.md](references/records.md) 及 [review.md](references/review.md)。
@@ -362,7 +362,7 @@ py -3 qa/tools/qa_project.py checkpoint . -m "核可案例基線" --tag qa-basel
 py -3 qa/tools/qa_project.py start-run . --id RUN-001 --case TC-001 --sut-version "實際 build 或產物 hash" --environment "實際環境與工具版本"
 ```
 
-真正執行並填結果後才用 `check-run . --id RUN-001`，保存實際證據。重跑用新 ID，避免覆寫快照。
+登錄後用 `check-run . --id RUN-001`，核對檔名與內部編號、受測版本、環境、步驟更正歷程及證據。尚在登錄的觀察不算完成。重跑用新 ID，避免覆寫快照。
 
 查看版本與差異：
 
@@ -392,7 +392,7 @@ git ls-files
 | No changes to checkpoint | 檢查是否確實無變動，或檔案尚未登錄／納入保存範圍 |
 | 更新 Skill 後仍沒有新命令 | 專案工具是副本；依 migration.md 保存、比較、明確升級，重跑 init 不會更新 |
 | Windows 建立舊測試檔名失敗 | 依 migration.md 的 Windows 說明更新測試資料並在實際環境驗證 |
-| Windows 審查交接測試因反斜線比對失敗 | 更新至工具 1.10.1 所附測試，再於原環境重跑；HANDOFF.md 的路徑以 JSON 字串表示，測試會解碼後核對完整路徑與檔案存在，無須手改交接包 |
+| Windows 審查交接測試因反斜線比對失敗 | 1.10.1 起已修正，請用目前維護版所附測試在原環境重跑。HANDOFF.md 的路徑以 JSON 字串表示，測試會解碼後核對完整路徑與檔案存在，無須手改交接包 |
 
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
