@@ -2,6 +2,42 @@
 
 僅在專案工具過舊、資料缺新政策或接手舊訪談預算時讀本文件。日常操作依 [workflow.md](workflow.md)，功能沿革見 [CHANGELOG.md](../CHANGELOG.md)。
 
+## 離線版本診斷
+
+工具 1.14.0 起支援 `doctor`。以下命令從專案根目錄執行。目錄參數請換成實際路徑，可保留引號。
+
+```sh
+python3 qa/tools/qa_project.py doctor .
+python3 qa/tools/qa_project.py doctor . --json --install-dir "/path/to/genai-test-strategy" --review-dir "/path/to/genai-test-review"
+```
+
+如果舊專案尚無 doctor，可直接用新版工具檢查。這不會改變舊專案的工具副本。
+
+```sh
+python3 "/path/to/genai-test-strategy/scripts/qa_project.py" doctor "/path/to/existing project" --json
+```
+
+- `--install-dir` 接受本機安裝或版本參考目錄，內含 README.md 和 scripts/qa_project.py。省略時，從含 SKILL.md 的套件 scripts 目錄執行才以該套件為來源。單獨的專案副本無從辨識外部安裝位置，會回報 UNKNOWN。
+- `--review-dir` 可指定獨立審查安裝目錄。省略時先找設計套件下的 skills/genai-test-review，若設計目錄名為 genai-test-strategy 也會找同層的 genai-test-review。缺乏明確版本就列為 UNKNOWN。安裝路徑與來源種類會列在 JSON 的 source。
+- 比較的是磁碟上的兩個工具版號。MATCH 表示版號相同。BEHIND 表示專案副本較舊，可依下節評估更新。AHEAD 表示專案副本較新，請先核對來源，避免降級。UNKNOWN 表示某方缺少可辨識版號。手冊及審查版本各自編號，不直接和工具比較。
+- 例如用 1.14.0 套件檢查曾由 1.10.0 初始化、之後只更新到 1.13.2 的專案，會看到下列節錄。
+
+```json
+{
+  "versions": {
+    "manual": "1.27.0",
+    "installed_tool": "1.14.0",
+    "project_tool": "1.13.2",
+    "running_tool": "1.14.0",
+    "initialized_with": "1.10.0",
+    "review": "1.8.1"
+  },
+  "project_vs_install": "BEHIND"
+}
+```
+
+診斷不會下載程式、執行待比對的副本、寫入檔案或自動升級。請另用 `check` 查核內容。欄位及結束碼見 [診斷輸出](records.md#診斷輸出)。
+
 ## 升級專案工具
 
 技能內 scripts/qa_project.py 與專案內 qa/tools/qa_project.py 是兩份檔案。重跑 init 會沿用現有內容，**不會升級工具或遷移資料**。審查端沿用指定版本，升級由設計端處理。
@@ -16,7 +52,7 @@
 
 ## 資料相容性
 
-工具 1.13.2 沿用 schema 1。升級本身不改歷史檔。針對準備建立的新基線，先用 `check` 讀提示，再用 `check --gate baseline` 定位阻塞。
+工具 1.14.0 沿用 schema 1 和 1.13.2 的基線及評分檢查。升級本身不改歷史檔。針對準備建立的新基線，先用 `check` 讀提示，再用 `check --gate baseline` 定位阻塞。
 
 - 核對問題的階段和範圍、同版自查待辦、核可原文與時區。自動化案例依實際情況補相依項目、執行狀態和證據。手動案例不必補這些欄位。
 - 原 APP 未記指紋時仍可用真實原文建立新基線。既有基線若缺指紋，報告保留未知。歷史 RUN 可讀取，首次接續登錄時保留原有步驟。若既有事件不足以重建結果，保留原檔並核對原始證據，勿補造變更。

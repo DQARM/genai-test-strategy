@@ -1,0 +1,42 @@
+# 維護與驗證
+
+日常修改推送至 dev，向 main 提出 PR。完整協作方式見 [AGENTS.md](AGENTS.md)。以下依賴只供維護者使用。專案工具仍僅依賴 Python 標準函式庫及 Git。
+
+## 自動檢查
+
+[QA regression](.github/workflows/quality.yml) 在 PR 的目標為 main，以及 push 至 main 時執行。工作流程僅要求 contents 讀取權限，簽出時不保留憑證。四個組合獨立執行，其中一組失敗不會取消其他組。瀏覽器另有一個工作。
+
+| 檢查 | 環境 | 通過條件 |
+|---|---|---|
+| 正式回歸 | Ubuntu、Windows，各跑 Python 3.12 與 3.13 | 分別探索 scripts、evals、maintenance 下的 `test_*.py`。各套都找到測試並執行成功 |
+| 題集與相容性 | 同上 | check-suite 通過。重算封存評分，核對 4 個 schema 1 專案的副本、設計指紋與原有阻塞 |
+| 語法與檔案 | 同上 | Python 3.10 語法解析及當前版本編譯成功，必要檔案非空，兩份安裝描述中的圖示可讀 |
+| 文件 | 同上 | 本機連結與圖片能定位，路徑大小寫正確，Markdown 和 HTML 錨點存在 |
+| 瀏覽器 | Ubuntu、Python 3.12、Playwright Chromium | 用合成專案在離線環境以 file URL 開啟報告，檢查互動、歷史、狀態與異常，無未處理的 JavaScript 錯誤或對外網頁請求 |
+
+測試數由 unittest 實際探索。缺少套件、錯誤、失敗及空測試集會使工作失敗。若測試受環境限制而略過，該套顯示 NOT_RUN 及略過數，工作仍回傳非零。每個工作保留摘要與詳細紀錄 14 天。若安裝階段即中斷，請查看 Actions 步驟紀錄。
+
+## 本機重跑
+
+以儲存庫根目錄為工作目錄，在獨立 Python 環境執行。建議把輸出目錄放在儲存庫外，每次選用新目錄。
+
+```sh
+python -m pip install -r maintenance/requirements.txt
+python maintenance/run_checks.py --output ../qa-results
+```
+
+瀏覽器測試另行安裝。Linux 可在安裝 Chromium 時加上 `--with-deps` 安裝系統相依套件。這些命令不會修改個人安裝副本。
+
+```sh
+python -m pip install -r maintenance/browser-requirements.txt
+python -m playwright install --only-shell chromium
+python maintenance/run_checks.py --browser --output ../browser-results
+```
+
+輸出目錄內有 summary.md、results.json 和各項 log。進入對應工作查看首個失敗的測試與原始訊息，修正後重跑同組與全套。PR 應列出實際測過的版本、未執行項目和限制。
+
+## 檢查邊界
+
+- 文件採 CommonMark 解析並支援表格、圖片、參考式連結與 HTML 的 href、src。檢查根目錄、references、scripts、skills、evals、maintenance 及 validation 各批次 README。排除封存內的原始回覆、工作區和程式碼範例。只解析連結，不執行 Markdown 指令，不連線查外站。一般標題、重名標題和自訂 HTML ID 可核對，特殊表情或標點的錨點仍可能與 GitHub 有差異。
+- 語法解析不代表完成 Python 3.10 的執行環境測試。篩選與連結以瀏覽器實際操作，未做逐像素版面比對。
+- 歷史重算使用封存回覆與原判定，沒有重新呼叫模型或操作產品。變更行為規則時另依 [行為評測](evals/README.md) 執行。工具診斷與升級見 [移轉說明](references/migration.md)。
