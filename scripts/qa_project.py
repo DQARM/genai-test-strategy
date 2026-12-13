@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local QA records and version checkpoints. Python 3.10+, stdlib + Git only."""
 import argparse
+import codecs
 import copy
 import hashlib
 from html import escape
@@ -17,7 +18,7 @@ import zipfile
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-VERSION = "1.13.1"
+VERSION = "1.13.2"
 DESIGN_POLICY = "coverage-items-v1"
 METHOD_POLICY = "design-choices-v1"
 RISK_POLICY = "requirement-risk-v1"
@@ -186,12 +187,35 @@ def snapshot_digest(root):
     return digest(artifacts(root))
 
 
+def nonblank_hash(path):
+    """Hash actual bytes, treating UTF-8 whitespace (including BOM-only text) as empty."""
+    if not path.is_file():
+        return None
+    result = hashlib.sha256()
+    decoder = codecs.getincrementaldecoder("utf-8-sig")(errors="replace")
+    nonblank = False
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(block)
+            if not nonblank:
+                nonblank = bool(decoder.decode(block).strip())
+    return result.hexdigest() if nonblank or decoder.decode(b"", final=True).strip() else None
+
+
+def approval_evidence_hash(root, item):
+    if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and meaningful(item[k])
+                                             for k in ("by", "at", "evidence_ref")):
+        return None
+    try:
+        execution_time(item["at"])
+        actual = nonblank_hash(safe(root, item["evidence_ref"].split("#", 1)[0]))
+    except (ValueError, OSError):
+        return None
+    return actual if item.get("evidence_sha256", actual) == actual else None
+
+
 def approval_ok(root, item):
-    if not isinstance(item, dict):
-        return False
-    if not all(meaningful(item.get(k)) for k in ("by", "at", "evidence_ref")):
-        return False
-    return safe(root, str(item["evidence_ref"]).split("#")[0]).is_file()
+    return approval_evidence_hash(root, item) is not None
 
 
 def risk_scope(reg, cases):
@@ -757,7 +781,8 @@ def inspect_source_reading(root, reg, cases, gate, errors, warnings):
             return
         if not isinstance(obj, dict):
             return
-        needed = {sid for key in ("source_refs", "binding_refs", "reference_refs") for sid in ref_list(obj.get(key))}
+        needed = {sid for key in ("source_refs", "binding_refs", "reference_refs")
+                  for sid in ref_list(obj.get(key)) if isinstance(sid, str)}
         if isinstance(obj.get("basis"), str) and obj["basis"] in sources:
             needed.add(obj["basis"])
         check_located_citations(root, obj, label, needed, sources, errors, errors if strict else warnings)
@@ -1195,6 +1220,20 @@ def inspect(root, gate="draft"):
         if question.get("status") not in ("open", "resolved", "deferred"):
             error(f"{qid}: invalid question status")
         refs(question.get("source_refs", []), "sources", qid)
+        blocks, impacts = question.get("blocks", []), question.get("impact_ids", [])
+        unresolved = gate == "baseline" and question.get("status") != "resolved"
+        invalid_blocks = not isinstance(blocks, list) or any(
+            stage not in ("baseline", "execution", "release") for stage in blocks)
+        if invalid_blocks:
+            (errors if unresolved else warnings).append(
+                f"{qid}: blocks must list baseline, execution or release, got {blocks!r}")
+        diagnostics = errors if unresolved and (invalid_blocks or "baseline" in blocks) else warnings
+        if not isinstance(impacts, list):
+            diagnostics.append(f"{qid}: impact_ids must be a list")
+        else:
+            for target in impacts:
+                if not isinstance(target, str) or (target != "ALL" and target not in all_ids and target not in cases):
+                    diagnostics.append(f"{qid}: unknown impact_ids target {target!r}")
         if "category" in question and question["category"] not in QUESTION_CATEGORIES:
             error(f"{qid}: invalid question category")
         if question.get("urgency", "untriaged") not in ("blocking", "important", "later", "untriaged"):
@@ -1376,7 +1415,31 @@ def inspect(root, gate="draft"):
             error(f"{cid}: claimed coverage item lacks an assertion")
         require(case.get("verdict_rules", {}), ["pass", "fail", "inconclusive"], cid)
         if case.get("type") == "automated":
-            require(case.get("automation", {}), ["command", "binding_refs"], cid + ".automation")
+            automation = case.get("automation", {})
+            label = cid + ".automation"
+            require(automation, ["command", "binding_refs"], label)
+            if not isinstance(automation, dict):
+                continue
+            bindings = refs(automation.get("binding_refs", []), "sources", label)
+            if any(b.get("kind") not in ("harness", "normative") or b.get("status") != "confirmed"
+                   for b in bindings):
+                error(f"{label}: binding_refs need confirmed harness or normative sources")
+            # Keep older designs readable. A new selected baseline needs explicit metadata.
+            strict = gate == "baseline" and cid in selected
+            state, deps = automation.get("status"), automation.get("dependencies")
+            if state not in ("generated-not-run", "verified-executed"):
+                (errors if strict or "status" in automation else warnings).append(
+                    f"{label}: status must be generated-not-run or verified-executed")
+            if not isinstance(deps, list) or any(not isinstance(d, str) or not meaningful(d) for d in deps):
+                (errors if strict or "dependencies" in automation else warnings).append(
+                    f"{label}: dependencies must be a list of meaningful strings, or []")
+            if state == "verified-executed":
+                observations = refs(automation.get("source_refs", []), "sources", label)
+                if not any(src.get("kind") == "observation" and src.get("status") == "confirmed"
+                           and src["id"] not in stale and nonblank_hash(safe(root, src["path"])) == src["sha256"]
+                           for src in observations):
+                    (errors if strict else warnings).append(
+                        f"{label}: verified-executed requires confirmed observation evidence in source_refs")
     if gate == "baseline":
         if policy != DESIGN_POLICY:
             error("New baseline requires project.design_policy=coverage-items-v1 and reviewed coverage items; legacy snapshots remain valid historical records.")
@@ -1392,24 +1455,15 @@ def inspect(root, gate="draft"):
         active_ids.update(did for did, choice in maps["design_choices"].items() if any(
             isinstance(ref, str) and ref in active_ids
             for key in ("ac_ids", "risk_ids") for ref in ref_list(choice.get(key))))
-        # Blockers on parent requirements, decisions or source documents also affect selected cases.
-        for cid in selected:
-            case = cases.get(cid, {})
-            for key in ("ac_ids", "risk_ids", "scenario_ids", "coverage_ids"):
-                active_ids.update(case.get(key, []))
-            active_ids.update(case.get("environment", {}).get("binding_refs", []))
-        pending = list(active_ids)
+        # Follow the same nested links as regression selection, including oracle references.
+        if isinstance(scope.get("decision_ref"), str):
+            active_ids.add(scope["decision_ref"])
         flat = {rid: row for group in maps.values() for rid, row in group.items()}
-        while pending:
-            row = flat.get(pending.pop(), {})
-            for key in ("requirement_ids", "source_refs", "decision_refs", "ac_ids", "risk_ids", "coverage_ids"):
-                for rid in ref_list(row.get(key)):
-                    if isinstance(rid, str) and rid not in active_ids:
-                        active_ids.add(rid)
-                        pending.append(rid)
+        flat.update(cases)
+        active_ids = dependency_closure(flat, active_ids)
         for qid, q in maps["questions"].items():
-            affected = set(q.get("impact_ids", []))
-            if q.get("status") != "resolved" and "baseline" in q.get("blocks", []):
+            affected = {v for v in ref_list(q.get("impact_ids")) if isinstance(v, str)}
+            if q.get("status") != "resolved" and "baseline" in ref_list(q.get("blocks")):
                 if not affected or affected & active_ids or "ALL" in affected:
                     error(f"{qid}: unresolved blocker for this baseline")
         selected_cases = [cases[c] for c in selected if c in cases]
@@ -1441,27 +1495,42 @@ def inspect(root, gate="draft"):
             review = read(safe(root, path.relative_to(root)))
             if review.get("artifact_digest") != current:
                 continue
-            if review.get("independence") not in ("fresh-session", "human"):
+            independent = review.get("independence") in ("fresh-session", "human")
+            if not independent:
                 warnings.append(f"{path.name}: self-check is not independent review")
-                continue
-            require(review, ["reviewer", "session", "at", "rounds"], path.name)
-            checked = review.get("checked_case_ids", [])
-            rounds = review.get("rounds", [])
-            if not isinstance(checked, list) or any(not isinstance(cid, str) or cid not in cases for cid in checked):
-                error(f"{path.name}: checked_case_ids must list existing cases")
-            elif not isinstance(rounds, list) or any(name not in ROUNDS for name in rounds):
-                error(f"{path.name}: invalid review rounds")
             else:
-                for name in rounds:
-                    reviewed_cases[name].update(checked)
-            if not isinstance(review.get("findings"), list):
+                require(review, ["reviewer", "session", "at", "rounds"], path.name)
+                checked = review.get("checked_case_ids", [])
+                rounds = review.get("rounds", [])
+                if not isinstance(checked, list) or any(not isinstance(cid, str) or cid not in cases for cid in checked):
+                    error(f"{path.name}: checked_case_ids must list existing cases")
+                elif not isinstance(rounds, list) or any(name not in ROUNDS for name in rounds):
+                    error(f"{path.name}: invalid review rounds")
+                else:
+                    for name in rounds:
+                        reviewed_cases[name].update(checked)
+            findings = review.get("findings", [] if not independent else None)
+            if not isinstance(findings, list):
                 error(f"{path.name}: findings must be a list, possibly empty")
-            for finding in review.get("findings", []):
+                continue
+            for finding in findings:
+                if not isinstance(finding, dict):
+                    error(f"{path.name}: invalid finding")
+                    continue
+                if not independent:
+                    # Only a clearly disjoint self-check may be set aside. Unknown scope is not clearance.
+                    targets = [finding.get(key, []) for key in ("case_ids", "rule_refs")]
+                    if (any(targets) and all(isinstance(group, list) for group in targets)
+                            and all(isinstance(t, str) and t in flat and t not in active_ids
+                                    for group in targets for t in group)):
+                        continue
                 require(finding, ["id", "round", "issue", "evidence", "proposal"], path.name)
                 if finding.get("status") not in ("fixed", "dismissed", "accepted-risk"):
                     error(f"{finding.get('id')}: unresolved finding")
                 if not approval_ok(root, finding.get("disposition")):
                     error(f"{finding.get('id')}: needs human disposition evidence")
+                elif not independent and not meaningful(finding["disposition"].get("reason")):
+                    error(f"{finding.get('id')}: self-check disposition needs a reason")
                 if finding.get("status") == "accepted-risk" and not meaningful(finding.get("residual_risk")):
                     error(f"{finding.get('id')}: accepted risk needs residual_risk")
         for name, checked in reviewed_cases.items():
@@ -1598,7 +1667,7 @@ def question_lines(root, reg):
     for q in questions:
         lines.append("| " + " | ".join(md_text(x) for x in (q["id"], q.get("status", "open") + " / " + q.get("urgency", "untriaged"),
             q.get("text", ""), str(q.get("owner", "unassigned")) + " / " + str(q.get("due_or_trigger", "未指定")),
-            ", ".join(q.get("impact_ids", [])))) + " |")
+            ", ".join(map(str, ref_list(q.get("impact_ids")))))) + " |")
     if not questions:
         lines += ["", "目前沒有已登錄的未決問題；不代表已讀完或規格沒有缺口。"]
     lines += ["", "## 已登錄來源的閱讀範圍", "", "僅顯示登錄紀錄；未登錄的文件、未讀部分及尚未分析的內容不視為已審完。", ""]
@@ -1611,8 +1680,8 @@ def question_lines(root, reg):
                   "- 類型：" + md_text(q.get("category", "未分類")),
                   "- 分歧與影響：" + md_text(q.get("analysis", "尚未補分析，不由工具推測")),
                   "- 責任人：" + md_text(q.get("owner", "unassigned")) + "；建議轉交：" + md_text(q.get("suggested_owner", "未提供（不代指派）")),
-                  "- 確認時點：" + md_text(q.get("due_or_trigger", "未指定")) + "；阻塞階段：" + md_text(", ".join(q.get("blocks", [])) or "未列"),
-                  "- 影響項目：" + md_text(", ".join(q.get("impact_ids", [])) or "未列"), "", "來源與具體定位：", ""]
+                  "- 確認時點：" + md_text(q.get("due_or_trigger", "未指定")) + "；阻塞階段：" + md_text(", ".join(map(str, ref_list(q.get("blocks")))) or "未列"),
+                  "- 影響項目：" + md_text(", ".join(map(str, ref_list(q.get("impact_ids")))) or "未列"), "", "來源與具體定位：", ""]
         for sid in q.get("source_refs", []):
             source = sources.get(sid, {})
             label = md_text(sid)
@@ -2009,12 +2078,16 @@ def result_records(root):
                 data = read(safe(root, row["path"]))
                 if not isinstance(data, dict): fail("Record must be an object")
                 row["data"] = data
-                if data.get("id", path.stem) != path.stem: row["errors"].append("ID/filename mismatch")
+                if group != "runs" and data.get("id", path.stem) != path.stem:
+                    row["errors"].append("ID/filename mismatch")
                 if group == "runs":
-                    row["errors"] += run_problems(root, data, partial=data.get("recording_status") == "in-progress")
+                    row["errors"] += run_problems(root, data, path.stem)
                 elif group == "baselines":
                     if digest(data.get("snapshot")) != data.get("artifact_digest"):
                         row["errors"].append("Baseline snapshot/digest mismatch")
+                    approval = data.get("approval") or {}
+                    if "evidence_sha256" in approval and not approval_ok(root, approval):
+                        row["errors"].append("Baseline approval evidence missing or changed")
                 elif group == "approvals" and not approval_ok(root, data):
                     row["errors"].append("Approval metadata/evidence incomplete")
             except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
@@ -2150,7 +2223,9 @@ def render_results(root, rows, current, cases):
                     for step in data.get("steps", []):
                         original = frozen_steps.get(step.get("n"), {})
                         out.append('<tr><td>' + e(step.get("n")) + '</td><td>' + pretty({k: original.get(k) for k in ("action", "input", "observe", "when", "checks")}) + '</td><td>' + pretty({k: step.get(k) for k in ("actual", "status", "at", "time_unknown_reason")}) + '</td><td>' + pretty(step.get("evidence", [])) + '</td></tr>')
-                    out.append('</tbody></table></div><details><summary>該次凍結案例與記錄更正歷史</summary>' + pretty(snap) + pretty(data.get("recording_events", [])) + '</details>')
+                    out.append('</tbody></table></div><details><summary>該次凍結案例與記錄更正歷史</summary>' + pretty(snap)
+                               + (pretty({"recording_origin": data["recording_origin"]}) if "recording_origin" in data else "")
+                               + pretty(data.get("recording_events", [])) + '</details>')
                 elif group == "reviews":
                     out.append(pretty({k: data.get(k) for k in ("reviewer", "model", "session", "at", "independence", "rounds", "limitations")}))
                     for index, finding in enumerate(data.get("findings", [])):
@@ -2158,6 +2233,8 @@ def render_results(root, rows, current, cases):
                     out.append('<p>Finding 已標 fixed 只表示登錄了處置，不表示修改後版本已完成重審。</p>')
                 elif group == "baselines":
                     out.append(pretty({k: data.get(k) for k in ("created_at", "approval", "meaning")}))
+                    if "evidence_sha256" not in (data.get("approval") or {}):
+                        out.append('<p>歷史核可證據指紋未知，無法比對原文。</p>')
                     out.append('<details><summary>基線內凍結的案例與審查</summary>' + pretty(data.get("snapshot", {}).get("cases", {})) + pretty(data.get("reviews", [])) + '</details>')
                 else:
                     out.append(pretty(data))
@@ -3222,7 +3299,8 @@ def review_input_packet(root):
                 if isinstance(item, dict):
                     selected_questions.update(qid for qid in ref_list(item.get("question_ids")) if isinstance(qid, str))
     selected_questions.update(q["id"] for q in reg.get("questions", [])
-                              if "ALL" in q.get("impact_ids", []) or set(q.get("impact_ids", [])) & in_scope)
+                              if any(isinstance(t, str) and (t == "ALL" or t in in_scope)
+                                     for t in ref_list(q.get("impact_ids"))))
     interview_ids.update(rid for rid, row in pairs.items() if row.get("kind") in ("clarification", "correction")
                          and (row.get("question_id") in selected_questions or set(row.get("related_ids", [])) & in_scope))
     changed = True
@@ -3567,8 +3645,10 @@ def baseline(args, root):
     if report["errors"]:
         fail("Baseline blocked:\n" + "\n".join(report["errors"]))
     approval = read(safe(root, args.approval))
-    if not approval_ok(root, approval):
-        fail("Baseline requires actual human approval with local decision evidence.")
+    evidence_hash = approval_evidence_hash(root, approval)
+    if evidence_hash is None:
+        fail("Baseline requires actual human approval, time with timezone and nonempty matching local evidence.")
+    approval["evidence_sha256"] = evidence_hash
     reg, _ = load(root)
     if approval.get("artifact_digest") != report["artifact_digest"]:
         fail("Approval is stale or not bound to the exact current content.")
@@ -3581,6 +3661,11 @@ def baseline(args, root):
                  "reviews": [r for r in reviews if r.get("artifact_digest") == report["artifact_digest"]],
                  "meaning": "Human-approved case baseline; not product release approval or execution evidence."}, exclusive=True)
     print(str(path))
+
+
+def initial_steps(case):
+    return [{"n": s["n"], "actual": None, "status": "NOT_RUN", "at": None, "evidence": []}
+            for s in case.get("steps", [])]
 
 
 def start_run(args, root):
@@ -3601,7 +3686,7 @@ def start_run(args, root):
            "git_head": head.stdout.decode().strip() if head.returncode == 0 else None,
            "git_status": os.fsdecode(git(root, "status", "--porcelain=v1", "--untracked-files=all").stdout),
            "started_at": None, "finished_at": None, "operator": None,
-           "steps": [{"n": s["n"], "actual": None, "status": "NOT_RUN", "at": None, "evidence": []} for s in case.get("steps", [])],
+           "steps": initial_steps(case),
            "notes": "No test has been executed by start-run. Bind a real build; preserve relevant dirty changes separately."}
     write(path, run, exclusive=True)
     print(str(path))
@@ -3725,9 +3810,7 @@ def record_run(args, root):
     try:
         original_bytes = path.read_bytes()
         original = json.loads(original_bytes)
-        if original.get("id") != args.id:
-            fail("Run ID does not match filename")
-        problems = run_problems(root, original, partial=original.get("recording_status") == "in-progress")
+        problems = run_problems(root, original, args.id)
         if problems:
             fail("Existing run is invalid; preserve it and investigate: " + "; ".join(problems))
         revision = original.get("recording_revision", 0)
@@ -3735,6 +3818,10 @@ def record_run(args, root):
         if type(expected) is not int or expected != revision:
             fail("Stale recording revision; reread the run summary before retrying")
         run = copy.deepcopy(original)
+        if not revision and (original["steps"] != initial_steps(original["case_snapshot"])
+                             or "actual_dependencies" in original):
+            # Keep observations predating record-run separate from the events we actually witnessed.
+            run["recording_origin"] = {"steps": original["steps"], "actual_dependencies": original.get("actual_dependencies")}
         reason = payload.get("reason")
         if reason is not None and (not isinstance(reason, str) or not meaningful(reason)):
             fail("Correction/early-finish reason must be meaningful")
@@ -3809,7 +3896,7 @@ def record_run(args, root):
             event["before"]["actual_dependencies"] = original.get("actual_dependencies")
             event["after"]["actual_dependencies"] = run["actual_dependencies"]
         run.setdefault("recording_events", []).append(event)
-        problems = run_problems(root, run, partial=not payload.get("finish"))
+        problems = run_problems(root, run, args.id)
         if problems:
             fail("Result not saved: " + "; ".join(problems))
         # Detect a concurrent edit, including one made outside this writer.
@@ -3832,8 +3919,65 @@ def record_run(args, root):
         lock.unlink()
 
 
-def run_problems(root, run, partial=False):
+def recording_problems(run, case):
+    """Replay every step, including untouched ones, from creation or the retained legacy state."""
+    events = run.get("recording_events")
+    if (not isinstance(events, list) or not events or len(events) != run.get("recording_revision")
+            or [e.get("seq") for e in events] != list(range(1, len(events) + 1))):
+        return ["Invalid recording event sequence"]
+    origin = run.get("recording_origin", {})
+    steps = initial_steps(case)
+    if "recording_origin" in run:
+        if [s["n"] for s in origin["steps"]] != [s["n"] for s in steps]:
+            return ["Invalid initial step numbers in recording_origin"]
+        steps = origin["steps"]
+    latest = {s["n"]: s for s in steps}
+    latest_dependencies = origin.get("actual_dependencies")
+    summary_keys = ("status", "operator", "started_at", "finished_at", "recording_status")
+    previous = None
     errors = []
+    for event in events:
+        execution_time(event["recorded_at"])
+        before, after = event["before"], event["after"]
+        if previous is not None and any(before[k] != previous[k] for k in summary_keys):
+            errors.append("Run summary correction chain mismatch")
+        if (before.get("actual_dependencies") != latest_dependencies
+                or ("actual_dependencies" in before) != ("actual_dependencies" in after)):
+            errors.append("Dependency correction chain mismatch")
+        previous = after
+        latest_dependencies = after.get("actual_dependencies")
+        seen = set()
+        if not isinstance(event.get("changes"), list):
+            return ["Invalid recording step changes"]
+        for change in event["changes"]:
+            n = change["n"]
+            if type(n) is not int or n not in latest or n in seen or change["after"]["n"] != n:
+                return ["Unknown or duplicate recording step number"]
+            seen.add(n)
+            if latest[n] != change["before"]:
+                errors.append(f"Step {n}: recording correction chain mismatch")
+            latest[n] = change["after"]
+    if list(latest.values()) != run.get("steps"):
+        errors.append("Step results cannot be reconstructed from recording events")
+    if any(run.get(k) != previous[k] for k in summary_keys):
+        errors.append("Run summary differs from latest recording event")
+    if run.get("actual_dependencies") != latest_dependencies:
+        errors.append("Dependencies differ from latest recording event")
+    return errors
+
+
+def run_problems(root, run, expected_id):
+    errors = []
+    recorded = run.get("recording_policy") == "record-run-v1"
+    partial = recorded and run.get("recording_status") == "in-progress"
+    if run.get("id") != expected_id:
+        errors.append("Run ID does not match filename")
+    if recorded:
+        for key in ("sut_version", "environment"):
+            if not isinstance(run.get(key), str) or not meaningful(run[key]):
+                errors.append("Missing or invalid " + key)
+    elif any(key.startswith("recording_") for key in run):
+        errors.append("Missing or invalid recording_policy")
     allowed = {"NOT_RUN", "PASS", "FAIL", "BLOCKED", "INCONCLUSIVE"}
     if run.get("status") not in allowed:
         errors.append("Invalid run status")
@@ -3894,7 +4038,7 @@ def run_problems(root, run, partial=False):
         for key in ("started_at", "finished_at", "operator"):
             if not meaningful(run.get(key)):
                 errors.append("Missing " + key)
-    if run.get("recording_policy") == "record-run-v1":
+    if recorded:
         try:
             if run.get("recording_status") not in {"in-progress", "finalized"}:
                 errors.append("Invalid recording status")
@@ -3910,32 +4054,8 @@ def run_problems(root, run, partial=False):
                     at = execution_time(step["at"])
                     if (start and at < start) or (end and at > end):
                         errors.append("Step time outside execution interval")
-            events = run.get("recording_events", [])
-            if not events or [x.get("seq") for x in events] != list(range(1, len(events) + 1)) or len(events) != run.get("recording_revision"):
-                errors.append("Invalid recording event sequence")
-            else:
-                latest = {}
-                latest_dependencies = None
-                for event in events:
-                    execution_time(event["recorded_at"])
-                    before, after = event["before"], event["after"]
-                    if (before.get("actual_dependencies") != latest_dependencies
-                            or ("actual_dependencies" in before) != ("actual_dependencies" in after)):
-                        errors.append("Dependency correction chain mismatch")
-                    latest_dependencies = after.get("actual_dependencies")
-                    for change in event["changes"]:
-                        n = change["n"]
-                        if n in latest and latest[n] != change["before"]:
-                            errors.append("Recording correction chain mismatch")
-                        latest[n] = change["after"]
-                for step in run.get("steps", []):
-                    if step["n"] in latest and latest[step["n"]] != step:
-                        errors.append("Step differs from latest recording event")
-                if any(run.get(k) != v for k, v in events[-1]["after"].items()):
-                    errors.append("Run summary differs from latest recording event")
-                if run.get("actual_dependencies") != latest_dependencies:
-                    errors.append("Dependencies differ from latest recording event")
-        except (ValueError, KeyError, TypeError) as exc:
+            errors.extend(recording_problems(run, frozen_case))
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
             errors.append("Invalid recording metadata: " + str(exc))
     return errors
 
@@ -3943,7 +4063,7 @@ def run_problems(root, run, partial=False):
 def check_run(args, root):
     run = read(safe(root, "qa/runs/" + valid_id(args.id) + ".json"))
     partial = run.get("recording_policy") == "record-run-v1" and run.get("recording_status") == "in-progress"
-    errors = run_problems(root, run, partial=partial)
+    errors = run_problems(root, run, args.id)
     report = {"errors": errors, "recording_status": run.get("recording_status", "legacy"),
               "dependency_gaps": dependency_gaps(run.get("case_snapshot"), run.get("actual_dependencies")),
               "note": "In-progress observations are incomplete, not a final result." if partial else

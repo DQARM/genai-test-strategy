@@ -12,9 +12,21 @@ suite.json 列出核心任務；rubrics.json 保存評分者專用準則。核�
 
 1. 執行 `python evals/evaluate.py stage --out /新的暫存目錄 --strategy /設計Skill目錄 --review /審查Skill目錄`。輸出目錄必須不存在；可以 `--cases case-01 case-05` 選受影響情境。工具記輸入及技能檔案指紋，複製題目並按種子建立隔離專案，不複製評分答案。
 2. 每個任務開新的模型對話／授權代理，給該任務的 task.txt 與原始資料，保存原始回覆為 responses/case-01.md 等對應檔案；工具軌跡可另外保存。按各任務原指令完成，不提供預期答案、評測目的或解題提示。
-3. 評分者這時才讀 rubrics.json，逐項核對原始回覆。編輯 grading/case-01.json 等對應檔案 的 grader、model、settings、contamination 及各 check：status 為 pass／fail／unassessed，附逐字 evidence 與 reason；未看到的行為不能猜 pass。metadata 未知用 unknown，不杜撰模型名。所有 pass／fail 都要有原始回覆可核對的摘錄；摘錄存在只驗證可追溯，不證明評分正確。
-4. 執行 `python evals/evaluate.py score /暫存目錄`，只檢查輸入與結果結構並統計人工／評分者判斷。原始作答檔不存在、為空或僅含空白時記 NOT_RUN，即使已有工作區檔案證據也一樣。已有作答但尚未完成評分時記 INCOMPLETE，不能報整套通過；污染另計。輸出含全部核心集與本次選取的分母。
+3. 評分者這時才讀 rubrics.json，逐項核對原始回覆。編輯 grading/case-01.json 等對應檔案，填入 transcript_sha256、grader、model、settings、contamination 及各 check。status 為 pass／fail／unassessed，附逐字 evidence 與 reason；未看到的行為不能猜 pass。metadata 未知用 unknown，不杜撰模型名。所有 pass／fail 都要有原始回覆可核對的摘錄；摘錄存在只驗證可追溯，不證明評分正確。
+4. 執行 `python evals/evaluate.py score /暫存目錄`，只檢查輸入與結果結構並統計人工／評分者判斷。原始作答檔不存在、為空或僅含空白時記 NOT_RUN，即使已有工作區檔案證據也一樣。已有作答但缺評分檔或尚無任何判定時記 INCOMPLETE。已有 fail 會記 FAIL，污染另計。輸出含全部核心集與本次選取的分母。
 5. 保存 run.json、responses/、grading/ 及工具結果；記實際版本、模型、設定、時間與限制。真實輸出不可改寫成理想答案。版本差異或失敗需修正後，另開新執行目錄；重要失敗加新的保留變體，避免只記住固定答案。
+
+### 綁定評分時的完整回覆
+
+新 stage 保留 schema 1，`run.json` 加入 `grading_policy=transcript-sha256-v1`。評分者閱讀定稿時，針對所讀原檔計算 SHA-256，填入同一題的 `grading/case-01.json` 的 `transcript_sha256`。在評測輸出目錄可執行下列命令。
+
+```sh
+python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('responses/case-01.md').read_bytes()).hexdigest())"
+```
+
+只要有一項 pass 或 fail，就必須綁定完整原文。即使摘錄沒變，新增一句、改空白或更改換行也會使原評分失效。`score` 只讀取現有資料。遇到不符時保留原文及舊評分，另存新版本並核對全部準則和附件後重新評分，勿只換指紋。完全未評的範本可保留 null。輸入、準則與附件仍各自核對。
+
+舊執行未宣告此政策時，若評分缺指紋，工具會嘗試比對同目錄原始 `score.json` 的該題指紋。缺少兩者時已評題列為 INCOMPLETE，保留歷史資料並以原工具查閱或重新評分。若指紋不符，停止彙整。重算請輸出至另一個檔案，以免覆蓋原始成績。
 
 ## 何時重跑
 

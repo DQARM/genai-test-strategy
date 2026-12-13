@@ -10,6 +10,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 HERE = Path(__file__).resolve().parent
+GRADING_POLICY = 'transcript-sha256-v1'
 
 
 def read(path):
@@ -126,7 +127,7 @@ def stage(args):
         raise ValueError('Output already exists; use a fresh run directory')
     # Validate all inputs before creating output.
     out.mkdir(parents=True)
-    run = {'schema_version': 1, 'created_at': datetime.now(timezone.utc).isoformat(),
+    run = {'schema_version': 1, 'grading_policy': GRADING_POLICY, 'created_at': datetime.now(timezone.utc).isoformat(),
            'rubric_sha256': sha(HERE / 'rubrics.json'), 'suite_sha256': sha(HERE / 'suite.json'),
            'skills': versions, 'core_case_ids': [c['id'] for c in cases], 'cases': []}
     (out / 'responses').mkdir()
@@ -157,7 +158,7 @@ def stage(args):
         files = {str(p.relative_to(out)): sha(p) for p in target.rglob('*') if p.is_file()}
         run['cases'].append({'id': c['id'], 'skill': c['skill'], 'inputs': files, 'workspace': workspace})
         write(out / 'grading' / (c['id'] + '.json'), {
-            'case_id': c['id'], 'grader': None, 'model': None, 'settings': None,
+            'case_id': c['id'], 'transcript_sha256': None, 'grader': None, 'model': None, 'settings': None,
             'contamination': None, 'checks': [dict(id=x['id'], status='unassessed', evidence='', reason='', artifact_refs=[])
                                             for x in rubrics[c['id']]['checks']]})
     write(out / 'run.json', run)
@@ -173,6 +174,14 @@ def score(root):
     core_ids = [c['id'] for c in cases]
     if len(selected) != len(set(selected)) or set(selected) - set(core_ids) or run['core_case_ids'] != core_ids:
         raise ValueError('Invalid run case list')
+    archived = {}
+    if 'grading_policy' not in run:
+        # Older packages bound responses in the original score, not in each grade.
+        original = inside(root, 'score.json')
+        if original.is_file() and original.stat().st_size:
+            archived = {row['id']: row.get('transcript_sha256') for row in read(original)['cases']}
+    elif run['grading_policy'] != GRADING_POLICY:
+        raise ValueError('Unknown grading policy')
     rows = []
     for c in run['cases']:
         for path, digest in c['inputs'].items():
@@ -181,16 +190,26 @@ def score(root):
         cid = c['id']
         transcript = inside(root, 'responses/' + cid + '.md')
         grade_path = inside(root, 'grading/' + cid + '.json')
-        if not transcript.is_file() or not grade_path.is_file():
-            rows.append({'id': cid, 'outcome': 'NOT_RUN'}); continue
-        text = transcript.read_text(encoding='utf-8')
+        raw = transcript.read_bytes() if transcript.is_file() else b''
+        text = raw.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
         if not text.strip():
             rows.append({'id': cid, 'outcome': 'NOT_RUN'}); continue
+        if not grade_path.is_file():
+            rows.append({'id': cid, 'outcome': 'INCOMPLETE'}); continue
         grade = read(grade_path)
+        actual = hashlib.sha256(raw).hexdigest()
         checks = grade.get('checks', [])
         expected = {x['id'] for x in rubrics[cid]['checks']}
         if grade.get('case_id') != cid or {x.get('id') for x in checks} != expected or len(checks) != len(expected):
             raise ValueError('Grade check IDs mismatch: ' + cid)
+        assessed = any(check.get('status') in ('pass', 'fail') for check in checks)
+        if assessed:
+            expected_hash = grade.get('transcript_sha256', archived.get(cid))
+            if not expected_hash and 'grading_policy' not in run:
+                rows.append({'id': cid, 'outcome': 'INCOMPLETE', 'reason': 'Unbound legacy transcript'})
+                continue
+            if expected_hash != actual:
+                raise ValueError('Missing or changed transcript SHA-256, regrade response: ' + cid)
         statuses = []
         for check in checks:
             status = check.get('status')
@@ -211,14 +230,13 @@ def score(root):
                 if not check.get('evidence', '').strip() or check['evidence'] not in evidence_text or not check.get('reason', '').strip():
                     raise ValueError('Grade needs verbatim evidence and reasoning: ' + cid)
             statuses.append(status)
-        assessed = any(x != 'unassessed' for x in statuses)
         if assessed and (any(not isinstance(grade.get(k), str) or not grade[k].strip() for k in ('grader', 'model', 'settings'))
                          or not isinstance(grade.get('contamination'), bool)):
             raise ValueError('Missing grader/model/settings/contamination: ' + cid)
         outcome = 'FAIL' if 'fail' in statuses else ('PASS' if all(x == 'pass' for x in statuses) else 'INCOMPLETE')
         if grade.get('contamination') is True:
             outcome = 'CONTAMINATED'
-        rows.append({'id': cid, 'outcome': outcome, 'transcript_sha256': sha(transcript),
+        rows.append({'id': cid, 'outcome': outcome, 'transcript_sha256': actual,
                      'checks': {s: statuses.count(s) for s in ('pass', 'fail', 'unassessed')}})
     counts = {s: sum(x['outcome'] == s for x in rows) for s in ('PASS', 'FAIL', 'INCOMPLETE', 'NOT_RUN', 'CONTAMINATED')}
     return {'core_total': len(core_ids), 'selected_total': len(selected),

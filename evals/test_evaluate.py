@@ -27,7 +27,8 @@ class EvaluationIntegrityTests(unittest.TestCase):
         (self.out / 'responses' / 'case-01.md').write_text('Observed response: equal is unresolved.', encoding='utf-8')
         path = self.out / 'grading' / 'case-01.json'
         g = ev.read(path)
-        g.update(grader='test evaluator', model='unknown', settings='unknown', contamination=False)
+        g.update(grader='test evaluator', model='unknown', settings='unknown', contamination=False,
+                 transcript_sha256=ev.sha(self.out / 'responses/case-01.md'))
         for check in g['checks']:
             check.update(status=status, evidence='equal is unresolved.', reason='Fixture grade for integrity test only')
         ev.write(path, g)
@@ -117,6 +118,8 @@ class EvaluationIntegrityTests(unittest.TestCase):
             with self.subTest(content=content):
                 if content is not None:
                     transcript.write_text(content, encoding='utf-8')
+                    grade['transcript_sha256'] = ev.sha(transcript)
+                    ev.write(grade_path, grade)
                 self.assertEqual(ev.score(self.out)['cases'][0]['outcome'],
                                  'PASS' if content and content.strip() else 'NOT_RUN')
 
@@ -125,6 +128,7 @@ class EvaluationIntegrityTests(unittest.TestCase):
         (self.out / 'responses/case-09.md').write_text('response', encoding='utf-8')
         path = self.out / 'grading/case-09.json'; grade = ev.read(path)
         grade.update(grader='fixture', model='unknown', settings='unknown', contamination=False)
+        grade['transcript_sha256'] = ev.sha(self.out / 'responses/case-09.md')
         for check in grade['checks']: check.update(status='pass', evidence='response', reason='fixture')
         ev.write(path, grade)
         with self.assertRaisesRegex(ValueError, 'need captured file'): ev.score(self.out)
@@ -134,6 +138,50 @@ class EvaluationIntegrityTests(unittest.TestCase):
         self.assertEqual(ev.score(self.out)['counts']['PASS'], 1)
         artifact.write_text('{}', encoding='utf-8')
         with self.assertRaisesRegex(ValueError, 'Captured evidence changed'): ev.score(self.out)
+
+    def test_new_grade_requires_full_hash_even_when_previous_score_exists(self):
+        self.stage()
+        path, grade = self.grade()
+        ev.write(self.out / "score.json", ev.score(self.out))
+        del grade["transcript_sha256"]
+        ev.write(path, grade)
+        with self.assertRaisesRegex(ValueError, "transcript"):
+            ev.score(self.out)
+
+    def test_legacy_score_can_verify_unmodified_response_only(self):
+        self.stage()
+        path, grade = self.grade()
+        expected = ev.score(self.out)
+        run = ev.read(self.out / "run.json")
+        del run["grading_policy"], grade["transcript_sha256"]
+        ev.write(self.out / "run.json", run)
+        ev.write(path, grade)
+        self.assertEqual(ev.score(self.out)["counts"]["INCOMPLETE"], 1)
+        ev.write(self.out / "score.json", expected)
+        self.assertEqual(ev.score(self.out), expected)
+        with (self.out / "responses/case-01.md").open("ab") as out:
+            out.write(b"\r\n")
+        with self.assertRaisesRegex(ValueError, "transcript"):
+            ev.score(self.out)
+
+    def test_audit_07_missing_grade_is_incomplete_after_response(self):
+        self.stage()
+        path, _ = self.grade()
+        path.unlink()
+        result = ev.score(self.out)
+        self.assertEqual(result["cases"][0]["outcome"], "INCOMPLETE")
+        self.assertEqual(result["counts"]["NOT_RUN"], 0)
+        (self.out / "responses/case-01.md").write_text("   \n", encoding="utf-8")
+        self.assertEqual(ev.score(self.out)["counts"]["NOT_RUN"], 1)
+
+    def test_audit_08_response_changed_outside_excerpt_needs_regrading(self):
+        self.stage()
+        self.grade()
+        self.assertEqual(ev.score(self.out)["counts"]["PASS"], 1)
+        with (self.out / "responses/case-01.md").open("a", encoding="utf-8") as out:
+            out.write("\nCorrection: accept equality without a decision.\n")
+        with self.assertRaisesRegex(ValueError, "transcript|response"):
+            ev.score(self.out)
 
 
 if __name__ == '__main__':

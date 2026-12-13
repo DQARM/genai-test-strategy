@@ -1322,7 +1322,7 @@ class WorkflowTests(unittest.TestCase):
         self.run_tool("check")
         self.assertEqual(len(get(self.root / "qa/registry.json")["decisions"]), 1)
 
-    def test_derived_oracle_needs_relation_and_scoped_comparison_reference(self):
+    def derived_oracle_fixture(self):
         reg, _ = self.fixture()
         ac = reg["acceptance"][0]
         ac["oracle"].update(kind="derived", applies_when="same synthetic inputs", limitations="reference may share bugs")
@@ -1339,6 +1339,10 @@ class WorkflowTests(unittest.TestCase):
         ac["oracle"]["source_citations"] = [self.cite("SRC-REFERENCE")]
         put(self.root / "qa/registry.json", reg)
         self.run_tool("check")
+        return reg
+
+    def test_derived_oracle_needs_relation_and_scoped_comparison_reference(self):
+        self.derived_oracle_fixture()
         self.run_tool("review-pack", "--id", "REV-DERIVED")
         packet = get(self.root / "qa/review-packs/REV-DERIVED/packet.json")
         source_ids = {s["id"] for s in packet["review_input"]["registry"]["sources"]}
@@ -2637,6 +2641,246 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('未知／未提供', page.records['REV-LEGACY']['text'])
         self.assertIn('#' + page.records['BL-001']['anchor'], page.records['TC-001']['links'])
         self.assertNotIn('#' + page.records['REV-LEGACY']['anchor'], page.records['TC-001']['links'])
+
+
+    def test_audit_01_reference_blocker_follows_selected_oracle(self):
+        reg = self.derived_oracle_fixture()
+        q = self.question_fixture(impact_ids=["SRC-OTHER"], blocks=["baseline"])
+        reg["questions"] = [q]
+        path = self.root / "qa/registry.json"
+        put(path, reg)
+        self.refresh_review()
+        self.run_tool("check", "--gate", "baseline")
+        q["impact_ids"] = ["SRC-REFERENCE"]
+        put(path, reg)
+        self.refresh_review()
+        proposal = json.loads(self.run_tool("select-cases", "--changed", "SRC-REFERENCE").stdout)
+        self.assertEqual([c["case_id"] for c in proposal["cases"]], ["TC-001"])
+        self.assertIn("Q-001: unresolved blocker", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+        q.update(status="resolved", decision_refs=["DEC-001"])
+        put(path, reg)
+        self.refresh_review()
+        self.run_tool("check", "--gate", "baseline")
+
+    def test_dependency_closure_keeps_nested_cycles_scoped(self):
+        rows = {"TC-A": {"steps": [{"checks": [{"basis": "AC-A"}]}]},
+                "AC-A": {"oracle": {"reference_refs": ["SRC-A"]}},
+                "SRC-A": {"decision_refs": ["DEC-A"]}, "DEC-A": {"ac_ids": ["AC-A"]},
+                "SRC-B": {"ac_ids": ["AC-A"]}}
+        self.assertEqual(qa_project.dependency_closure(rows, {"TC-A"}), set(rows) - {"SRC-B"})
+
+    def test_invalid_blocker_shapes_and_other_stages(self):
+        reg, _ = self.fixture()
+        for blocks, impacts, blocked in [("baseline", ["TC-001"], True), (["typo"], ["TC-001"], True),
+                                         (["baseline"], "TC-001", True), (["baseline"], [{}], True),
+                                         (["baseline"], ["ALL"], True), (["execution", "release"], ["ALL"], False),
+                                         (["execution"], ["TC-999"], False)]:
+            with self.subTest(blocks=blocks, impacts=impacts):
+                reg["questions"] = [self.question_fixture(blocks=blocks, impact_ids=impacts)]
+                put(self.root / "qa/registry.json", reg)
+                self.refresh_review()
+                report = qa_project.inspect(self.root, "baseline")
+                self.assertEqual(bool(report["errors"]), blocked, report)
+                if blocked:
+                    self.assertIn("Q-001", str(report["errors"]))
+
+    def test_audit_02_unknown_impact_cannot_silently_pass_baseline(self):
+        reg, _ = self.fixture()
+        reg["questions"] = [self.question_fixture(impact_ids=["TC-999"], blocks=["baseline"])]
+        put(self.root / "qa/registry.json", reg)
+        self.refresh_review()
+        self.assertIn("TC-999", self.run_tool("check").stdout)
+        report = json.loads(self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+        self.assertTrue(any("Q-001" in e and "TC-999" in e for e in report["errors"]))
+
+    def test_audit_03_self_check_needs_disposition_but_never_earns_rounds(self):
+        reg, case = self.fixture()
+        put(self.root / "qa/cases/TC-002.json", {**case, "id": "TC-002"})
+        self.refresh_review()
+        independent = self.root / "qa/reviews/REV-001.json"
+        path = self.root / "qa/reviews/REV-002.json"
+        finding = {"id": "F-002", "round": "coverage", "case_ids": ["TC-002"], "rule_refs": [],
+                   "issue": "Synthetic gap", "evidence": "Step 1", "proposal": "Check again", "status": "open"}
+        review = {**get(independent), "id": path.stem, "independence": "same-session", "findings": [finding]}
+        put(path, review)
+        self.run_tool("check", "--gate", "baseline")
+        finding["case_ids"] = ["TC-001"]
+        put(path, review)
+        self.assertIn("F-002: unresolved finding", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+        finding.update(case_ids=["TC-002"], rule_refs=["AC-001"])
+        put(path, review)
+        self.assertIn("F-002: unresolved finding", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+        finding.update(status="dismissed", disposition={**reg["requirements"][0]["confirmation"],
+                                                        "reason": "Synthetic counterexample disproved"})
+        put(path, review)
+        self.run_tool("check", "--gate", "baseline")
+        independent.unlink()
+        self.assertIn("Missing current independent", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+
+    def test_audit_04_empty_approval_must_not_create_baseline(self):
+        self.fixture()
+        path = self.root / "qa/approvals/APP-001.json"
+        confirmation = "qa/approvals/confirmation.md"
+        put(path, {**get(path), "evidence_ref": confirmation})
+        for payload in (b"", b"   \r\n\t", "\ufeff　\n".encode()):
+            (self.root / confirmation).write_bytes(payload)
+            self.run_tool("baseline", "--id", "BL-001", "--approval", "qa/approvals/APP-001.json", ok=False)
+            self.assertFalse((self.root / "qa/baselines/BL-001.json").exists())
+
+    def test_freeze_approval_hash_and_detect_replacement_without_editing_history(self):
+        self.fixture()
+        path = self.root / "qa/approvals/APP-001.json"
+        ref = "qa/approvals/raw.md"
+        evidence = self.root / ref
+        evidence.write_bytes(b"Synthetic approval")
+        original = {**get(path), "evidence_ref": ref + "#section"}
+        args = ("baseline", "--id", "BL-001", "--approval", "qa/approvals/APP-001.json")
+        baseline = self.root / "qa/baselines/BL-001.json"
+        for invalid in ({"at": "yesterday"}, {"at": "2026-12-13T11:00:00"}, {"evidence_sha256": "0" * 64}):
+            put(path, {**original, **invalid})
+            self.run_tool(*args, ok=False)
+            self.assertFalse(baseline.exists())
+        put(path, original)
+        self.run_tool(*args)
+        self.assertEqual(get(path), original)
+        frozen = get(baseline)
+        self.assertEqual(frozen["approval"]["evidence_sha256"], sha(evidence))
+        self.assertEqual(frozen["artifact_digest"], original["artifact_digest"])
+        del frozen["approval"]["evidence_sha256"]
+        put(self.root / "qa/baselines/BL-OLD.json", {**frozen, "id": "BL-OLD"})
+        evidence.write_bytes(b"Changed synthetic evidence")
+        before = baseline.read_bytes()
+        self.run_tool("render")
+        html = (self.root / "qa/report.html").read_text(encoding="utf-8")
+        self.assertIn("Baseline approval evidence missing or changed", html)
+        self.assertIn("歷史核可證據指紋未知", html)
+        self.assertEqual(baseline.read_bytes(), before)
+
+    def automation_fixture(self):
+        _, case = self.fixture()
+        case["type"] = "automated"
+        case["automation"] = {"command": "synthetic-runner", "binding_refs": ["SRC-HARNESS"],
+                              "source_citations": [self.cite("SRC-HARNESS")],
+                              "status": "generated-not-run", "dependencies": []}
+        return case
+
+    def test_audit_05_automation_status_and_dependencies_checked_separately(self):
+        case = self.automation_fixture()
+        path = self.root / "qa/cases/TC-001.json"
+        put(path, case)
+        self.refresh_review()
+        self.run_tool("check", "--gate", "baseline")
+        for field, invalid in (("status", "invalid-enum"), ("dependencies", "tool"), ("dependencies", [" "]),
+                               ("dependencies", None), ("status", None)):
+            with self.subTest(field=field, invalid=invalid):
+                changed = copy.deepcopy(case)
+                if invalid is None:
+                    del changed["automation"][field]
+                else:
+                    changed["automation"][field] = invalid
+                put(path, changed)
+                self.refresh_review()
+                report = json.loads(self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+                self.assertTrue(any("automation" in e and field in e for e in report["errors"]))
+
+    def test_automated_observation_and_older_optional_metadata(self):
+        case = self.automation_fixture()
+        path = self.root / "qa/cases/TC-001.json"
+        meta = case["automation"]
+        del meta["status"], meta["dependencies"]
+        put(path, case)
+        self.assertIn("automation", self.run_tool("check").stdout)
+        self.run_tool("render")
+        meta.update(status="verified-executed", dependencies=["synthetic runtime"])
+        put(path, case)
+        self.refresh_review()
+        self.assertIn("observation evidence", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+        reg = get(self.root / "qa/registry.json")
+        evidence = self.root / "inputs/synthetic.log"
+        evidence.write_text("Synthetic run output ON", encoding="utf-8")
+        source = {"id": "SRC-OBS", "kind": "observation", "status": "confirmed",
+                  "locator": "whole file", "path": "inputs/synthetic.log", "sha256": sha(evidence)}
+        source["readings"] = [self.reading_fixture(source)]
+        reg["sources"].append(source)
+        put(self.root / "qa/registry.json", reg)
+        meta["source_refs"] = ["SRC-OBS"]
+        meta["source_citations"].append(self.cite("SRC-OBS"))
+        put(path, case)
+        self.refresh_review()
+        self.run_tool("check", "--gate", "baseline")
+        evidence.write_text("Other version", encoding="utf-8")
+        self.assertIn("observation evidence", self.run_tool("check", "--gate", "baseline", ok=False).stdout)
+
+    def completed_recording(self):
+        self.begin_recording()
+        self.record_result(finish=True, started_at="2026-11-14T10:00:00+08:00",
+                           finished_at="2026-11-14T10:00:03+08:00")
+        self.run_tool("check-run", "--id", "RUN-001")
+        return self.root / "qa/runs/RUN-001.json"
+
+    def check_damaged_result(self, key, value):
+        path = self.completed_recording()
+        put(path, {**get(path), key: value})
+        report = json.loads(self.run_tool("check-run", "--id", "RUN-001", ok=False).stdout)
+        self.assertTrue(any(key.lower() in e.lower() for e in report["errors"]), report)
+        self.run_tool("render")
+        html = (self.root / "qa/report.html").read_text(encoding="utf-8")
+        self.assertIn("紀錄檢查有缺口", ReportParser(html).records["RUN-001"]["text"])
+
+    def test_audit_06a_run_identity(self):
+        self.check_damaged_result("id", "RUN-999")
+
+    def test_audit_06b_run_build(self):
+        self.check_damaged_result("sut_version", "")
+
+    def test_audit_06c_run_environment(self):
+        self.check_damaged_result("environment", "")
+
+    def test_record_run_preserves_legacy_observations_without_inventing_events(self):
+        original = self.begin_recording(two_steps=True)
+        path = self.root / "qa/runs/RUN-001.json"
+        evidence = "qa/evidence/觀測 #1.log"
+        original["steps"][0] = self.observation(evidence=[{"path": evidence, "sha256": sha(self.root / evidence)}])
+        put(path, original)
+        self.run_tool("check-run", "--id", "RUN-001")
+        self.record_result([self.observation(2)], finish=True, started_at="2026-11-14T10:00:00+08:00",
+                           finished_at="2026-11-14T10:00:03+08:00")
+        run = get(path)
+        self.assertEqual(run["recording_origin"]["steps"], original["steps"])
+        self.assertEqual([x["n"] for x in run["recording_events"][0]["changes"]], [2])
+        self.assertEqual(run["status"], "PASS")
+        self.run_tool("check-run", "--id", "RUN-001")
+        del run["recording_origin"]
+        put(path, run)
+        self.run_tool("check-run", "--id", "RUN-001", ok=False)
+
+    def test_record_run_replay_rejects_wrong_initial_state_or_duplicate_steps(self):
+        path = self.completed_recording()
+        base = get(path)
+        for corruption in ("before", "duplicate", "unknown", "no-policy"):
+            with self.subTest(corruption=corruption):
+                run = copy.deepcopy(base)
+                changes = run["recording_events"][0]["changes"]
+                if corruption == "before":
+                    changes[0]["before"]["actual"] = "forged"
+                elif corruption == "duplicate":
+                    changes.extend(copy.deepcopy(changes))
+                elif corruption == "unknown":
+                    changes[0]["n"] = 99
+                else:
+                    del run["recording_policy"]
+                put(path, run)
+                self.assertTrue(json.loads(self.run_tool("check-run", "--id", "RUN-001", ok=False).stdout)["errors"])
+
+    def test_audit_06d_recorded_step_must_have_history(self):
+        path = self.completed_recording()
+        run = get(path)
+        run["recording_events"][0]["changes"] = []
+        put(path, run)
+        original = path.read_bytes()
+        self.assertIn("step", self.run_tool("check-run", "--id", "RUN-001", ok=False).stdout.lower())
+        self.record_result([], finish=True, reason="Synthetic correction", ok=False)
+        self.assertEqual(path.read_bytes(), original)
 
 
 if __name__ == "__main__":
