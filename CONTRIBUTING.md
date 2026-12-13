@@ -33,6 +33,8 @@ python -m playwright install --only-shell chromium
 python maintenance/run_checks.py --browser --output ../browser-results
 ```
 
+瀏覽器測試先在 127.0.0.1 的臨時連接埠確認固定的對照文字可讀，再切換為離線。開啟報告前及開啟證據後，另一個分頁的未快取請求都必須因斷線失敗。報告由檔案直接開啟，不能發送 HTTP 或 HTTPS 請求。`navigator.onLine` 僅記錄供診斷。對照服務不提供檔案，測試結束即關閉。
+
 輸出目錄內有 summary.md、results.json 和各項 log。進入對應工作查看首個失敗的測試與原始訊息，修正後重跑同組與全套。PR 應列出實際測過的版本、未執行項目和限制。
 
 ## 檢查邊界

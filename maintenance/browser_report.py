@@ -1,7 +1,10 @@
 """Exercise the generated file:// report on a disposable synthetic project."""
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
+from threading import Thread
 import unittest
 
 HERE = Path(__file__).resolve().parent
@@ -40,25 +43,60 @@ def make_report(fixture):
     return root / "qa/report.html"
 
 
+@contextmanager
+def loopback_control():
+    """Serve only a fixed control response. Never expose the checkout over HTTP."""
+    class Control(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"offline control")
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Control) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+            worker.join()
+
+
 class ReportBrowserTests(unittest.TestCase):
     def test_offline_report(self):
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import Error, sync_playwright
 
         fixture = fixtures.WorkflowTests()
         fixture.setUp()
         self.addCleanup(fixture.tearDown)
         report = make_report(fixture)
         errors, web = [], []
-        with sync_playwright() as pw:
+        with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
-                page = browser.new_page(offline=True)
+                context = browser.new_context(service_workers="block")
+                context.set_default_timeout(10000)
+                control = context.new_page()
+                self.assertEqual(control.goto(url).text(), "offline control")
+                page = context.new_page()
+                context.set_offline(True)
+
+                def check_offline(stage):
+                    # Check a real uncached request, independent of the OS connectivity hint.
+                    with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
+                        control.goto(url + stage)
+
+                check_offline("before")
                 page.on("pageerror", lambda exc: errors.append(str(exc)))
                 page.on("console", lambda entry: errors.append(entry.text) if entry.type == "error" else None)
                 page.on("request", lambda req: web.append(req.url) if req.url.startswith(("http:", "https:")) else None)
-                page.set_default_timeout(10000)
                 page.goto(report.as_uri(), wait_until="load")
-                self.assertFalse(page.evaluate("navigator.onLine"))
+                print("Reported navigator.onLine:", page.evaluate("navigator.onLine"))
                 # Native keyboard and pointer interaction in addition to the shared DOM checks.
                 page.locator("#case-filter-search").fill("中文")
                 page.get_by_text("顯示 1 / 2 筆案例", exact=True).wait_for()
@@ -73,6 +111,7 @@ class ReportBrowserTests(unittest.TestCase):
                 evidence.click()
                 page.wait_for_url((report.parent / "evidence" / EVIDENCE).as_uri())
                 self.assertIn("Synthetic browser observation", page.locator("body").inner_text())
+                check_offline("after")
                 self.assertEqual(errors, [], "JavaScript or console errors")
                 self.assertEqual(web, [], "Unexpected web requests")
             finally:
