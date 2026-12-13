@@ -1,0 +1,9 @@
+# Preserve source and evaluation bytes when checking out on Windows.
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+validation/** -text

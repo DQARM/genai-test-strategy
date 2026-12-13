@@ -2,9 +2,9 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.26.2 |
+| 手冊版本 | 1.27.0 |
 | 更新日期 | 2026-12-13（Asia/Taipei） |
-| 適用專案工具 | qa_project.py 1.13.2，可用 --version 查看專案副本版本 |
+| 適用專案工具 | qa_project.py 1.14.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
 | 審查入口 | genai-test-review |
 
@@ -50,6 +50,8 @@
 例如 REQ-01 是需求類別的第 01 號記錄。新增與更正會保留修訂關係，不因換對話重新編號。
 
 ## 1. 開始一個專案
+
+已經有專案時，可先執行 `python3 qa/tools/qa_project.py doctor .`。新版工具在離線狀態下分開顯示本次執行版本、專案實際副本與初始化紀錄。剛取得新版而舊專案沒有此命令時，使用新版的 `scripts/qa_project.py` 指向既有專案即可。指定安裝目錄及結果解讀見 [移轉說明](references/migration.md#離線版本診斷)。
 
 在能讀寫專案的 AI 環境使用已安裝的 Skill。只在對話討論可以先不用建檔。保存本機版本需要 Git，工具的 Python 相容下限為 3.10。新環境建議採用本版在 Linux 驗證過的 Python 3.12 或 3.13。
 
@@ -319,6 +321,7 @@ py -3 "C:\Skills\genai-test-strategy\scripts\qa_project.py" init "D:\Projects\Pr
 Set-Location "D:\Projects\Product-A"
 py -3 qa/tools/qa_project.py --version
 py -3 qa/tools/qa_project.py --help
+py -3 qa/tools/qa_project.py doctor . --install-dir "C:\Skills\genai-test-strategy"
 py -3 qa/tools/qa_project.py inventory .
 py -3 qa/tools/qa_project.py check .
 py -3 qa/tools/qa_project.py render .
@@ -327,6 +330,7 @@ py -3 qa/tools/qa_project.py checkpoint . -m "保存本輪規格與案例"
 
 | 命令 | 作用；詳細格式以子命令 --help 為準 |
 |---|---|
+| doctor | 唯讀核對工具、手冊、Python、Git、作業系統、schema 與必要檔案，支援 `--json` |
 | record-reading／show-source | 追加實讀定位／更正，或讀閱讀索引；不代替讀原檔 |
 | record-qa／show-qa | 保存原始問答，或選讀原文；不自動確認產品規則或計數 |
 | export-questions | 匯出問題單；不自行回答 |
@@ -397,5 +401,7 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+送往 main 的 PR 和 main 更新會啟動 [自動檢查](.github/workflows/quality.yml)。執行環境、重跑與結果說明見 [維護指南](CONTRIBUTING.md)。Playwright 與文件檢查套件僅供維護使用。
 
 修改流程文字後依 [evals/README.md](evals/README.md) 重跑相關情境；重大流程修改跑完整核心集。工具測試與 AI 行為評測分開回報，未跑記 NOT_RUN。一般專案不必執行這套維護評測。實測缺陷回饋與可選度量見 [feedback.md](references/feedback.md)。

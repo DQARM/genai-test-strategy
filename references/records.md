@@ -7,6 +7,7 @@
 3. 完整案例
 4. 審查／核可
 5. 執行記錄
+6. [診斷輸出](#診斷輸出)
 
 ## 共同規則
 
@@ -217,3 +218,18 @@ python3 qa/tools/qa_project.py record-run . --id RUN-001 --input qa/run-input.js
 ## 分析附表與相容性
 
 品質面向的整體檢視放 strategy.md，方法及模型列存於 design_choices，實測回顧及可選度量放 plan.md。假想缺陷檢查寫在既有審查 finding.evidence／proposal，無法評估寫 limitations。舊包保留，新準則需升級專案工具後建立新包。
+
+## 診斷輸出
+
+`doctor . --json` 只輸出診斷結果，無須在專案新增欄位。人類可讀模式和 JSON 使用相同的判斷。參數見 [離線版本診斷](migration.md#離線版本診斷)。
+
+| 欄位 | 解讀 |
+|---|---|
+| versions | manual 和 review 為手冊版號。installed_tool 讀本機參考來源，project_tool 讀專案內實際檔案，running_tool 取目前執行的程式。initialized_with 僅取初始化標記，不能補缺其他版號 |
+| source、environment | 執行檔與比對來源路徑、來源種類、Python、Git、作業系統。分享前留意本機路徑 |
+| schema | marker 和 registry 兩處皆為整數 1 才列 COMPATIBLE。其他整數列 INCOMPATIBLE，無法判讀列 UNKNOWN |
+| project_vs_install、advice | 比較三段數字版本，提供建議。只靜態讀取工具原始碼中的單一 VERSION 字串常數，不匯入待查程式 |
+| missing_or_invalid、errors、warnings | 核對 .qa-project.json、qa/registry.json、qa/tools/qa_project.py、策略、計畫、進度檔和初始化目錄，檔案須存在且非空。Git 不保存空目錄，非核心的存放目錄缺失時列提示 |
+| status | OK 無診斷異常，WARN 需注意，皆傳回 0。ERROR 表示必要結構不完整或 schema 無法確認相容，傳回 1。命令列參數錯誤傳回 2 |
+
+診斷僅確認所列結構與版本，無法證明檔案相同、資料內容合格或產品通過。`check`、審查及實測仍各自執行。

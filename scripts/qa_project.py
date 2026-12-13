@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local QA records and version checkpoints. Python 3.10+, stdlib + Git only."""
 import argparse
+import ast
 import codecs
 import copy
 import hashlib
@@ -9,6 +10,7 @@ import json
 import math
 import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import subprocess
@@ -18,7 +20,7 @@ import zipfile
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-VERSION = "1.13.2"
+VERSION = "1.14.0"
 DESIGN_POLICY = "coverage-items-v1"
 METHOD_POLICY = "design-choices-v1"
 RISK_POLICY = "requirement-risk-v1"
@@ -108,7 +110,8 @@ def safe(root, rel):
         current = current / part
         if current.is_symlink():
             fail(f"Symlinks are not followed: {rel}")
-    if not current.resolve().is_relative_to(root):
+    # A Windows temporary directory can arrive with a short name. Compare like with like.
+    if not current.resolve().is_relative_to(root.resolve()):
         fail(f"Path escapes project: {rel}")
     return current
 
@@ -1541,6 +1544,161 @@ def inspect(root, gate="draft"):
             "warnings": warnings, "note": "Structural checks only; not human approval or product test results."}
 
 
+UNKNOWN = "UNKNOWN"
+VERSION_PATTERN = r"[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}"
+PROJECT_DIRS = ("cases", "decisions", "reviews", "review-packs", "approvals", "baselines", "runs", "evidence", "tools")
+
+
+def local_version(path, pattern=None):
+    """Read release metadata as data. Never import or launch a project/installation copy."""
+    if path is None:
+        return UNKNOWN
+    try:
+        if path.is_symlink() or not path.is_file():
+            return UNKNOWN
+        text = path.read_text(encoding="utf-8-sig")
+        if pattern:
+            matches = re.findall(pattern, text, re.MULTILINE)
+        else:
+            matches = [node.value.value if isinstance(node.value, ast.Constant) else None
+                       for node in ast.parse(text).body if isinstance(node, ast.Assign)
+                       and any(isinstance(t, ast.Name) and t.id == "VERSION" for t in node.targets)]
+        if len(matches) == 1 and isinstance(matches[0], str) and re.fullmatch(VERSION_PATTERN, matches[0]):
+            return matches[0]
+    except (OSError, ValueError, SyntaxError, RecursionError):
+        pass
+    return UNKNOWN
+
+
+def compare_versions(current, reference):
+    if UNKNOWN in (current, reference):
+        return UNKNOWN
+    a, b = [tuple(map(int, v.split("."))) for v in (current, reference)]
+    return "BEHIND" if a < b else "AHEAD" if a > b else "MATCH"
+
+
+def doctor_report(root, install=None, review=None):
+    """Inspect the filesystem without initializing, migrating or rendering the project."""
+    errors, warnings = [], []
+    files = (".qa-project.json", "qa/registry.json", "qa/tools/qa_project.py",
+             "qa/strategy.md", "qa/plan.md", "qa/session.md")
+    paths = {}
+    missing = []
+    for rel in (*files, *("qa/" + name for name in PROJECT_DIRS)):
+        try:
+            path = safe(root, rel)
+            valid = path.is_file() and path.stat().st_size > 0 if rel in files else path.is_dir()
+            if valid:
+                paths[rel] = path
+                continue
+        except (ValueError, OSError):
+            pass
+        missing.append(rel)
+        # Git does not retain empty directories. Missing optional stores are advisory.
+        urgent = rel in files or rel in ("qa/tools", "qa/cases")
+        (errors if urgent else warnings).append(f"{rel} 缺少、空檔、類型錯誤或無法安全讀取")
+
+    data = {}
+    for rel in files[:2]:
+        if rel in paths:
+            try:
+                obj = read(paths[rel])
+                if not isinstance(obj, dict):
+                    raise ValueError()
+                data[rel] = obj
+            except (OSError, ValueError, RecursionError):
+                errors.append(f"{rel} 無法讀取為 JSON 物件")
+    marker = data.get(files[0], {})
+    schemas = {}
+    for name, rel in zip(("marker", "registry"), files[:2]):
+        version = data.get(rel, {}).get("schema_version")
+        schemas[name] = version if type(version) is int else UNKNOWN
+    if any(v != UNKNOWN and v != 1 for v in schemas.values()):
+        compatibility = "INCOMPATIBLE"
+        errors.append("此工具只支援 schema 1，請保留原資料並確認適用版本")
+    elif UNKNOWN in schemas.values():
+        compatibility = UNKNOWN
+        errors.append("缺少可核對的 schema_version，請檢查專案標記與登錄檔")
+    else:
+        compatibility = "COMPATIBLE"
+
+    source = Path(__file__).resolve()
+    origin = "explicit" if install else UNKNOWN
+    if not install and source.parent.name == "scripts" and (source.parent.parent / "SKILL.md").is_file():
+        install = source.parent.parent
+        origin = "running-bundle"
+    if install:
+        install = Path(install).expanduser().absolute()
+        if not review:
+            review = install / "skills/genai-test-review"
+            if not review.is_dir() and install.name == "genai-test-strategy":
+                review = install.parent / "genai-test-review"
+    manual = local_version(install / "README.md" if install else None, r"^\|\s*手冊版本\s*\|\s*([^|\s]+)\s*\|")
+    installed = local_version(install / "scripts/qa_project.py" if install else None)
+    reviewer = local_version(Path(review).expanduser() / "README.md" if review else None,
+                             r"^版本\s+([0-9.]+)(?=，|,|\s|$)")
+    project = local_version(paths.get("qa/tools/qa_project.py"))
+    initialized = marker.get("tool_version")
+    if not isinstance(initialized, str) or not re.fullmatch(VERSION_PATTERN, initialized):
+        initialized = UNKNOWN
+    relation = compare_versions(project, installed)
+    advice = {
+        "BEHIND": "專案工具較舊，先保存 checkpoint 與證據，依移轉說明更新副本後執行 check 和 render",
+        "AHEAD": "專案工具較新，請確認發行來源，避免用舊安裝副本覆蓋",
+        "MATCH": "工具版號一致，仍需另外核對內容與專案資料",
+        UNKNOWN: "無法比較版號，請指定 --install-dir 並確認專案工具的 VERSION",
+    }[relation]
+    if relation != "MATCH":
+        warnings.append(advice)
+    if project != UNKNOWN and project != VERSION:
+        warnings.append("本次執行工具與專案工具版號不同，請確認實際呼叫的路徑")
+    if manual == UNKNOWN or reviewer == UNKNOWN:
+        warnings.append("手冊或審查版本無法確認，可指定 --install-dir 與 --review-dir")
+    try:
+        result = subprocess.run(["git", "--version"], capture_output=True, timeout=5, check=True)
+        git_version = result.stdout.decode("utf-8", "replace").strip().removeprefix("git version ") or UNKNOWN
+    except (OSError, subprocess.SubprocessError):
+        git_version = UNKNOWN
+    if git_version == UNKNOWN:
+        warnings.append("無法取得 Git 版本，請檢查本機安裝與 PATH")
+    return {
+        "status": "ERROR" if errors else "WARN" if warnings else "OK",
+        "versions": {"manual": manual, "installed_tool": installed, "project_tool": project,
+                     "running_tool": VERSION, "initialized_with": initialized, "review": reviewer},
+        "source": {"running": str(source), "installation": str(install) if install else UNKNOWN,
+                   "installation_source": origin, "review": str(review) if review else UNKNOWN},
+        "environment": {"python": platform.python_version(), "git": git_version,
+                        "os": f"{platform.system()} {platform.release()}"},
+        "schema": {**schemas, "compatibility": compatibility},
+        "project_vs_install": relation, "advice": advice, "missing_or_invalid": missing,
+        "errors": errors, "warnings": warnings,
+    }
+
+
+def doctor(args, root):
+    report = doctor_report(root, args.install_dir, args.review_dir)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(f"專案診斷  {report['status']}  {root}")
+        versions = report["versions"]
+        for key, label in (("manual", "設計手冊"), ("installed_tool", "安裝工具"),
+                           ("project_tool", "專案工具"), ("running_tool", "本次執行工具"),
+                           ("initialized_with", "初始化時的工具（僅歷史）"), ("review", "審查手冊")):
+            print(f"{label}  {versions[key]}")
+        print("執行檔  " + report["source"]["running"])
+        print("比對來源  " + report["source"]["installation"])
+        env, schema = report["environment"], report["schema"]
+        print(f"{env['os']}  Python {env['python']}  Git {env['git']}")
+        print(f"Schema  {schema['compatibility']}  標記 {schema['marker']}  登錄檔 {schema['registry']}")
+        print("專案相對安裝版本  " + report["project_vs_install"])
+        if report["advice"] not in report["warnings"]:
+            print(report["advice"])
+        for msg in report["errors"] + report["warnings"]:
+            print("- " + msg)
+    return int(bool(report["errors"]))
+
+
 def init(args, root):
     root.mkdir(parents=True, exist_ok=True)
     if not shutil.which("git"):
@@ -1563,7 +1721,7 @@ def init(args, root):
     qa = safe(root, "qa")
     if qa.exists() and any(qa.iterdir()):
         fail("Existing nonempty qa/ without project marker; choose/resolve the layout before initialization.")
-    for folder in ("cases", "decisions", "reviews", "review-packs", "approvals", "baselines", "runs", "evidence", "tools"):
+    for folder in PROJECT_DIRS:
         safe(root, "qa/" + folder).mkdir(parents=True, exist_ok=True)
     reg = {"schema_version": 1, "project": {"name": args.name or root.name, "owner": "unassigned",
                                          "design_policy": DESIGN_POLICY, "risk_policy": RISK_POLICY, "method_policy": METHOD_POLICY,
@@ -4076,9 +4234,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
+    for name in ("init", "doctor", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
         p = sub.add_parser(name)
         p.add_argument("root", help="Accessible local project root (quote paths containing spaces)")
+        if name == "doctor":
+            p.add_argument("--json", action="store_true", help="Print machine-readable diagnostics")
+            p.add_argument("--install-dir", type=Path, help="Local strategy installation or reference directory")
+            p.add_argument("--review-dir", type=Path, help="Local review installation directory")
         if name == "select-cases":
             p.add_argument("--changed", action="append", default=[], help="Changed record ID; repeat to union impacts")
             p.add_argument("--tag", action="append", default=[], help="Add matching cases (union, not intersection)")
@@ -4125,6 +4287,7 @@ def main():
     args = parser.parse_args()
     root = Path(args.root).expanduser().resolve()
     try:
+        if args.cmd == "doctor": return doctor(args, root)
         if args.cmd == "init": init(args, root)
         elif args.cmd in ("record-qa", "record-reading"): record_registry_entry(args, root)
         elif args.cmd == "show-qa": show_qa(args, root)
