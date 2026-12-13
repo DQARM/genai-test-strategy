@@ -88,6 +88,31 @@ class EvaluationIntegrityTests(unittest.TestCase):
         (self.skill / 'scripts/qa_project.py').write_bytes((Path(__file__).resolve().parent.parent / 'scripts/qa_project.py').read_bytes())
         ev.stage(argparse.Namespace(out=self.out, strategy=self.skill, review=self.skill, cases=['case-09']))
 
+    def test_run_paths_are_portable_and_legacy_tool_key_is_readable(self):
+        self.stage_workspace()
+        run = ev.read(self.out / 'run.json')
+        case = run['cases'][0]
+        self.assertEqual(case['workspace']['path'], 'workspaces/case-09/project')
+        self.assertIn('tasks/case-09/task.txt', case['inputs'])
+        files = run['skills']['strategy']['files']
+        self.assertIn('scripts/qa_project.py', files)
+        files[r'scripts\qa_project.py'] = files.pop('scripts/qa_project.py')
+        ev.write(self.out / 'run.json', run)
+        self.assertEqual(ev.capture(self.out)['captured'], ['case-09'])
+
+    def test_missing_or_conflicting_tool_hash_never_permits_capture(self):
+        self.stage_workspace()
+        run = ev.read(self.out / 'run.json')
+        files = run['skills']['strategy']['files']
+        for keys in ({**files, r'scripts\qa_project.py': '0' * 64}, {},
+                     {r'scripts\qa_project.py': '0' * 64}):
+            with self.subTest(keys=keys):
+                run['skills']['strategy']['files'] = keys
+                ev.write(self.out / 'run.json', run)
+                with self.assertRaisesRegex(ValueError, 'tool version changed'):
+                    ev.capture(self.out)
+                self.assertFalse((self.out / 'artifacts').exists())
+
     def test_workspace_capture_preserves_seed_and_records_real_changes(self):
         self.stage_workspace()
         project = self.out / 'workspaces/case-09/project'

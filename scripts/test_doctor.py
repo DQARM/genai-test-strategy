@@ -43,6 +43,15 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout
 
+    def test_equivalent_root_spelling_preserves_project_boundary(self):
+        # Emulate a noncanonical root on all hosts, including Windows temp path aliases.
+        alias = self.root / ".." / self.root.name
+        self.assertEqual(qa.safe(alias, "qa/registry.json").resolve(), self.registry)
+        self.assertEqual(qa.inspect(alias), qa.inspect(self.root))
+        self.assertEqual(qa.doctor_report(alias, self.bundle)["status"], "OK")
+        with self.assertRaisesRegex(ValueError, "traversal"):
+            qa.safe(alias, "../outside")
+
     def test_matches_and_does_not_modify_project_or_installation(self):
         def snapshot():
             return {p: (p.stat().st_mtime_ns, p.read_bytes() if p.is_file() else None)

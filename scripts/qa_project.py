@@ -110,7 +110,8 @@ def safe(root, rel):
         current = current / part
         if current.is_symlink():
             fail(f"Symlinks are not followed: {rel}")
-    if not current.resolve().is_relative_to(root):
+    # A Windows temporary directory can arrive with a short name. Compare like with like.
+    if not current.resolve().is_relative_to(root.resolve()):
         fail(f"Path escapes project: {rel}")
     return current
 

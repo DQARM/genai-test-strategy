@@ -69,7 +69,7 @@ def skill_fingerprint(path):
     files = [path / 'SKILL.md']
     for sub in ('references', 'scripts'):
         files += sorted(p for p in (path / sub).rglob('*') if p.is_file() and p.suffix in {'.md', '.py'})
-    return {'path': str(path), 'files': {str(p.relative_to(path)): sha(p) for p in files}}
+    return {'path': str(path), 'files': {p.relative_to(path).as_posix(): sha(p) for p in files}}
 
 
 def project_hashes(project):
@@ -85,7 +85,11 @@ def project_hashes(project):
 def capture(root, selected=None):
     run = read(root / 'run.json')
     tool = Path(run['skills']['strategy']['path']) / 'scripts/qa_project.py'
-    if sha(tool) != run['skills']['strategy']['files']['scripts/qa_project.py']:
+    # Earlier Windows runs used the native separator. Validate every recorded alias.
+    files = run['skills']['strategy']['files']
+    expected = [files[k] for k in ('scripts/qa_project.py', r'scripts\qa_project.py') if k in files]
+    actual = sha(tool)
+    if not expected or any(digest != actual for digest in expected):
         raise ValueError('Evaluation tool version changed')
     rows = [c for c in run['cases'] if c.get('workspace') and (not selected or c['id'] in selected)]
     if selected and set(selected) != {c['id'] for c in rows}: raise ValueError('Unknown workspace case')
@@ -151,11 +155,11 @@ def stage(args):
             tool.write_bytes((skills['strategy'] / 'scripts/qa_project.py').read_bytes())
             env = {k: v for k, v in os.environ.items() if k not in {'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR'}}
             subprocess.run(['git', '-C', str(project), 'init', '--quiet'], check=True, env=env)
-            workspace = {'path': str(project.relative_to(out)), 'before': project_hashes(project)}
+            workspace = {'path': project.relative_to(out).as_posix(), 'before': project_hashes(project)}
         task = (source / c['task']).read_text(encoding='utf-8')
         task = task.format(skill=skills[c['skill']] / 'SKILL.md', input=target, project=project)
         (target / 'task.txt').write_text(task, encoding='utf-8')
-        files = {str(p.relative_to(out)): sha(p) for p in target.rglob('*') if p.is_file()}
+        files = {p.relative_to(out).as_posix(): sha(p) for p in target.rglob('*') if p.is_file()}
         run['cases'].append({'id': c['id'], 'skill': c['skill'], 'inputs': files, 'workspace': workspace})
         write(out / 'grading' / (c['id'] + '.json'), {
             'case_id': c['id'], 'transcript_sha256': None, 'grader': None, 'model': None, 'settings': None,
