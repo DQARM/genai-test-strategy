@@ -117,6 +117,67 @@ class ReportBrowserTests(unittest.TestCase):
             finally:
                 browser.close()
 
+    def test_release_dashboard(self):
+        from playwright.sync_api import Error, sync_playwright
+        from test_release import Synthetic, make_handover
+
+        s = Synthetic("V6", "院內部署")
+        self.addCleanup(s.f.tearDown)
+        cases = []
+        for name, code in (("空資料", 5), ("交付", 3), ("異常", 3)):
+            if name == "交付":
+                make_handover(s)
+            if name == "異常":
+                (s.runs / "broken.json").write_bytes(b"{")
+            path = s.root / ("放行 #1 & 50% " + name + ".html")
+            data = json.loads(s.cli("--json", "--html", str(path), code=code))
+            cases.append((path, data))
+        other = Synthetic()
+        self.addCleanup(other.f.tearDown)
+        other.reg["project"]["name"] = '測試 <img src="test"> </script><script>window.inserted=true</script>'
+        other.freeze()
+        other.run("BLOCKED", rid="RUN-LAB", day=12)
+        path = other.root / "放行 #1 & 50% 受阻.html"
+        cases.append((path, json.loads(other.cli("--json", "--html", str(path), code=4))))
+        other.run("PASS", rid="RUN-OK", day=13)
+        path = other.root / "放行 #1 & 50% 可送審.html"
+        cases.append((path, json.loads(other.cli("--json", "--html", str(path)))))
+        other.run("FAIL")
+        other.run("PASS", rid="RUN-002", day=15)
+        path = other.root / "放行 #1 & 50% 重測.html"
+        cases.append((path, json.loads(other.cli("--json", "--html", str(path), code=3))))
+        script = (HERE / "release_checks.js").read_text(encoding="utf-8")
+        with loopback_control() as url, sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(service_workers="block")
+                control = context.new_page()
+                self.assertEqual(control.goto(url).text(), "offline control")
+                context.set_offline(True)
+                with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
+                    control.goto(url + "before")
+                for path, report in cases:
+                    with self.subTest(name=path.name):
+                        page = context.new_page()
+                        errors = []
+                        page.on("pageerror", lambda exc: errors.append(str(exc)))
+                        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+                        page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
+                        page.goto(path.as_uri(), wait_until="load")
+                        page.locator("#kind").select_option("blocker")
+                        self.assertEqual(page.locator("[data-tags]:visible").count(),
+                                         sum(i["level"] == "blocker" for i in report["issues"]))
+                        page.get_by_role("button", name="清除篩選").click()
+                        checks = page.evaluate(script, report)
+                        self.assertTrue(checks)
+                        print(json.dumps({"dashboard": path.name, "checks": checks}, ensure_ascii=False))
+                        self.assertEqual(errors, [])
+                        page.close()
+                with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
+                    control.goto(url + "after")
+            finally:
+                browser.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

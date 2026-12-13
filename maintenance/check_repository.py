@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     "README.md", "AGENTS.md", "SKILL.md", "CONTRIBUTING.md", "CHANGELOG.md",
     "agents/openai.yaml", "assets/icon.svg", "scripts/qa_project.py", "scripts/test_qa_project.py",
+    "scripts/test_release.py", "maintenance/release_checks.js", "references/release-readiness.md",
     "scripts/test_doctor.py", "scripts/demo_counter.py", "references/records.md", "references/workflow.md",
     "references/migration.md", "references/report.md", "evals/evaluate.py", "evals/test_evaluate.py",
     "evals/README.md", "evals/suite.json", "evals/rubrics.json", "skills/genai-test-review/README.md",

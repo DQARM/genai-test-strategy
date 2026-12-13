@@ -2,9 +2,9 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.27.0 |
-| 更新日期 | 2026-12-13（Asia/Taipei） |
-| 適用專案工具 | qa_project.py 1.14.0，可用 --version 查看專案副本版本 |
+| 手冊版本 | 1.28.0 |
+| 更新日期 | 2026-12-14（Asia/Taipei） |
+| 適用專案工具 | qa_project.py 1.15.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
 | 審查入口 | genai-test-review |
 
@@ -267,6 +267,17 @@ reference 包需要原專案；portable 包包含來源副本。`verified-with-g
 
 放行報告列版本、已驗與未測範圍、阻塞／缺陷、證據及剩餘風險，由人明確決定。工具檢查通過、案例核可或所有案例 PASS 都不自動等於核准放行。
 
+### 準備放行會議
+
+在已核可的專案根目錄，用 [放行準備度評估](references/release-readiness.md) 逐條核對指定版本。以下用 B9、bench-A 示範。
+
+```sh
+python3 qa/tools/qa_project.py release-readiness . --baseline BL-001 --sut-version B9 --environment bench-A
+python3 qa/tools/qa_project.py release-readiness . --baseline BL-001 --sut-version B9 --environment bench-A --json --html "B9 放行摘要.html"
+```
+
+第一行只讀取資料。第二行另外建立指定的新檔，已有同名檔案時停止。摘要可查未測範圍、缺失證據、高風險、已確認的落差及重測歷程。READY_FOR_REVIEW 表示可以提交人工審查，最終決策由授權人員負責。
+
 ## 9. 保存、續作與變更
 
 每題立即保存原始問答、真實決策與精簡進度；收尾集中更新完整案例、檢查、報告及版本。你若指定逐題提交／同步，AI 沿用該設定。
@@ -330,6 +341,7 @@ py -3 qa/tools/qa_project.py checkpoint . -m "保存本輪規格與案例"
 
 | 命令 | 作用；詳細格式以子命令 --help 為準 |
 |---|---|
+| release-readiness | 依基線、受測版本和環境核對放行證據，可輸出文字、JSON 與獨立離線網頁 |
 | doctor | 唯讀核對工具、手冊、Python、Git、作業系統、schema 與必要檔案，支援 `--json` |
 | record-reading／show-source | 追加實讀定位／更正，或讀閱讀索引；不代替讀原檔 |
 | record-qa／show-qa | 保存原始問答，或選讀原文；不自動確認產品規則或計數 |
