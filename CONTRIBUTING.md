@@ -50,3 +50,9 @@ python maintenance/run_checks.py --browser --output ../browser-results
 ## 同源分析回歸
 
 執行 `python -m unittest discover -s scripts -p test_same_source.py -v`，再執行前述完整矩陣與瀏覽器命令。[同源分析](references/same-source.md)需同時檢查錯誤漏報與誤報。至少比對共同上游、已核實的同內容、明示假設、不同原件與資訊不足，保留既有放行和覆蓋結果。瀏覽器在獨立頁和放行頁比對各狀態、展開內容、篩選重設、頁內連結、特殊字元及離線限制。修改共同契約另依[行為評測](evals/README.md)執行，勿更新舊評測答案或封存。
+
+## AI 審查能力校準
+
+執行 `python -m unittest discover -s evals -p test_calibrate.py -v` 和 `python evals/calibrate.py check-suite`。矩陣自動執行兩項檢查。評分工具的回歸包含全部報錯、全部放過、固定判錯、污染、未作答、原文變更與跨模型標籤等對照。瀏覽器工作另驗證未執行、單輪及兩輪校準頁的 JSON 數字、篩選、清除、引文及特殊字元。
+
+修改審查行為時另按[核心評測](evals/README.md)和[校準指引](evals/calibration/README.md)保存原始答覆、版本、設定、隔離狀態和評分理由。CI 不取得模型憑證、不執行 AI 評分，亦不以模型分數決定產品放行。

@@ -19,7 +19,9 @@ REQUIRED = (
     "references/migration.md", "references/report.md", "evals/evaluate.py", "evals/test_evaluate.py",
     "evals/README.md", "evals/suite.json", "evals/rubrics.json", "skills/genai-test-review/README.md",
     "skills/genai-test-review/SKILL.md", "skills/genai-test-review/agents/openai.yaml",
-    "maintenance/run_checks.py", "maintenance/check_repository.py", "maintenance/test_checks.py",
+    "evals/calibrate.py", "evals/test_calibrate.py", "evals/calibration/README.md",
+    "evals/calibration/cases.json", "evals/calibration/key.json", "maintenance/calibration_checks.js",
+    "skills/genai-test-review/references/calibration.md", "maintenance/run_checks.py", "maintenance/check_repository.py", "maintenance/test_checks.py",
     "maintenance/browser_report.py", "maintenance/report_checks.js", "maintenance/requirements.txt",
     "maintenance/browser-requirements.txt", ".github/workflows/quality.yml",
 )

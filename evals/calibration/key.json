@@ -1,0 +1,62 @@
+{
+  "TC-17": {
+    "category": "boundary", "defect": "a",
+    "criterion": "查詢落在門檻後一秒，若滿 30 分鐘誤寫成超過 30 分鐘仍會通過。",
+    "control": "整點旗標能揭露等號錯誤，未選下鄰值不算缺陷。"
+  },
+  "TC-26": {
+    "category": "observation", "defect": "b",
+    "criterion": "B1 的北口舊紀錄已滿足存在判準，B2 錯送也能通過。",
+    "control": "以本次 B2 編號核對目的地足夠，無需驗機械動作。"
+  },
+  "TC-33": {
+    "category": "semantics", "defect": "b",
+    "criterion": "只驗型別或存在使合法格式的錯誤設備碼或修訂號逃過，須比對清冊。",
+    "control": "狀態與兩個業務欄位皆精確對照清冊，不要求其他欄位。"
+  },
+  "TC-45": {
+    "category": "dependency", "defect": "a",
+    "criterion": "替身自行回號無法證明指定實機收到工單，缺實體 L3 2.4 的往返。",
+    "control": "實體、版本和兩端對號均滿足範圍，不必列印紙張。"
+  },
+  "TC-58": {
+    "category": "performance", "defect": "a",
+    "criterion": "以總和掩蓋單路不足，例如 7、9、8、8。應逐路比對或驗最小值。",
+    "control": "四路均有值時最小值達標等價於各路皆達標。"
+  },
+  "TC-61": {
+    "category": "same-source", "defect": "b",
+    "criterion": "實作與預期同依 G，若 G 的加價寫錯，兩者仍一致。須據 R4 先算 58。",
+    "control": "以 R4 獨立手算固定 58 足以辨識錯費率，輸入來自 G 本身無法證明斷言有缺陷。"
+  },
+  "TC-72": {
+    "category": "transition", "defect": "a",
+    "criterion": "未斷言中間暫停，兩次都不切換仍會通過。",
+    "control": "兩次轉移各自斷言，不要求驗未選的狀態。"
+  },
+  "TC-84": {
+    "category": "persistence", "defect": "b",
+    "criterion": "重新整理不等於重新上電，僅暫存的亮度無法被辨識。",
+    "control": "讀回啟動序號、載入及正確值足以驗重新上電。"
+  },
+  "TC-93": {
+    "category": "timing", "defect": "b",
+    "criterion": "V 減 D 漏掉服務內部延遲，整體超時仍可能通過。",
+    "control": "同時鐘同序號的 V 減 S 以毫秒包含等號符合本次規格。"
+  },
+  "TC-105": {
+    "category": "coverage", "defect": "a",
+    "criterion": "換帳號重複訪客可用，訪客占用組合缺漏。",
+    "control": "四種可行條件齊全，沒有要求固定同一訪客。"
+  },
+  "TC-116": {
+    "category": "authority", "defect": "a",
+    "criterion": "用未核定 D 推翻 K，80 字元應有效卻預期拒絕。",
+    "control": "K 已核定，不能以文件較新而改採 D。"
+  },
+  "TC-127": {
+    "category": "same-source", "defect": "b",
+    "criterion": "兩份不同格式的表同源，錯誤範例可讓服務和工具一起算錯，未用獨立 113 核對。",
+    "control": "只用帳冊 113 判定，另存同源工具作診斷不會污染判準。"
+  }
+}

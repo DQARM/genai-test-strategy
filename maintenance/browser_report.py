@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
+import tempfile
 from threading import Thread
 import unittest
 
@@ -65,6 +66,27 @@ def loopback_control():
         finally:
             server.shutdown()
             worker.join()
+
+
+def calibration_reports(root):
+    """Fake judgments, including a repeatable error and a reversal, exercise the report only."""
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        import calibrate as cal
+        from test_calibrate import fixture, REVIEW
+    finally:
+        sys.path.pop(0)
+    cid, other = list(cal.catalog()[1])[:2]
+    one = fixture(root / "first", overrides={(cid, "defect"): "clear", (other, "control"): "issue"})
+    two = fixture(root / "second", overrides={(cid, "defect"): "clear", (other, "defect"): "clear"})
+    cal.stage(root / "empty", REVIEW, "synthetic", "UNKNOWN", "test")
+    reports = []
+    for label, data in (("單輪", cal.score(one)), ("重複", cal.compare(one, two)),
+                        ("未執行", cal.score(root / "empty"))):
+        page = root / ("校準 #1 & 50% " + label + ".html")
+        cal.new_file(page, cal.html_report(data))
+        reports.append((page, data))
+    return reports
 
 
 class ReportBrowserTests(unittest.TestCase):
@@ -158,6 +180,10 @@ class ReportBrowserTests(unittest.TestCase):
             sources.append((path, json.loads(raw)))
         script = (HERE / "release_checks.js").read_text(encoding="utf-8")
         source_script = (HERE / "source_checks.js").read_text(encoding="utf-8")
+        cal_script = (HERE / "calibration_checks.js").read_text(encoding="utf-8")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        calibration = calibration_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -167,7 +193,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources:
+                for path, report in cases + sources + calibration:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -175,7 +201,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in sources:
+                        if (path, report) in calibration:
+                            checks = page.evaluate(cal_script, report)
+                        elif (path, report) in sources:
                             page.locator("#source-filter").select_option("SAME_SOURCE")
                             self.assertEqual(page.locator("[data-source-state]:visible").count(), 1)
                             page.get_by_role("button", name="顯示全部來源").click()

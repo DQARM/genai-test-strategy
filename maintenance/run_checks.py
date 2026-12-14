@@ -40,6 +40,7 @@ def main():
     tasks = {"scripts": ("scripts", "test_*.py"), "evals": ("evals", "test_*.py"),
              "maintenance": ("maintenance", "test_*.py"),
              "check-suite": ["evals/evaluate.py", "check-suite"],
+             "calibration": ["evals/calibrate.py", "check-suite"],
              "repository": ["maintenance/check_repository.py"]}
     if args.browser:
         tasks = {"browser": ("maintenance", "browser_report.py")}
