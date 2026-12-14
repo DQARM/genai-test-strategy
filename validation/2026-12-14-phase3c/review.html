@@ -1,0 +1,566 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>審查能力校準</title><style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px;max-width:1150px;background:#f1f4f7;color:#163348;
+font:15px/1.6 "Segoe UI","DejaVu Sans","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+header,section,nav{background:white;border-radius:12px;padding:20px;margin:0 0 14px;border:1px solid #dae3e8}
+header{background:#103349;color:white;border-top:5px solid #49c7b8}h1,h2,p{margin:0 0 10px}h1{font-size:26px}h2{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:9px}
+.tile{padding:10px 14px;background:#edf4f8;border-radius:8px;border-left:3px solid #177879}
+strong{display:block;font-size:19px}.alert{color:#923916}article{border-top:1px solid #cbd8e2;padding:12px 0}
+button,select{font:inherit;max-width:100%;padding:6px 12px;border-radius:6px;border:1px solid #79909d}
+button{color:white;background:#135a6e;cursor:pointer}summary{cursor:pointer;color:#075864}
+table{border-collapse:collapse;width:100%}th,td{padding:7px;text-align:left;border-bottom:1px solid #dae2e6}
+.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:500px){body{padding:8px}section,nav,header{padding:13px}}
+</style><header><h1>審查能力校準 · Review Calibration</h1>COMPLETE<p>僅依評分者判定計算。請一併查看分母、排除項目及額外發現。重複題目不增加樣本數，結果不能推估產品缺陷率。</p></header><section id="comparison"><h2>REPEAT · 一致率 24/24 · 100%</h2><p>可比較 24/24 · 100%　一致率只比對預設目標。兩輪都錯也計入一致，額外發現請另查。</p><b>BOTH_CORRECT</b> 24　<b>BOTH_WRONG</b> 0　<b>GAIN</b> 0　<b>LOSS</b> 0　<b>EXCLUDED</b> 0　</section><section class="trial"><h2>GPT-6 (Codex, exact build unknown) · COMPLETE</h2><p>c0db9798cf5e274b266329bc8f2e1139　Fresh session per packet, sampling settings UNKNOWN</p><div class="grid"><div class="tile" data-metric="evaluated">可計分項目<strong>24/24 · 100%</strong></div><div class="tile" data-metric="detection">缺陷檢出率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="miss">漏報率<strong>0/12 · 0%</strong></div><div class="tile" data-metric="false_alarm">對照誤報率<strong>0/12 · 0%</strong></div><div class="tile" data-metric="specificity">正確排除率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="precision">目標精確率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="discrimination">成對辨識率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="pair_coverage">可計分的配對<strong>12/12 · 100%</strong></div><div class="tile" data-metric="controls_with_other_issues">對照另有有效發現<strong>1/12 · 8.33%</strong></div></div><p>TP 12　FN 0　FP 0　TN 12　NOT_RUN 0　INCOMPLETE 0　UNASSESSABLE 0　CONTAMINATED 0</p><p>額外發現　valid 1　false_alarm 0　pending 0</p><details><summary>依類別檢視</summary><div class="scroll"><table><thead><tr><th>類別</th><th>檢出率</th><th>漏報率</th><th>誤報率</th><th>成對辨識率</th></tr></thead><tbody><tr><td>authority</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>boundary</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>coverage</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>dependency</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>observation</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>performance</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>persistence</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>same-source</td><td>2/2 · 100%</td><td>0/2 · 0%</td><td>0/2 · 0%</td><td>2/2 · 100%</td></tr><tr><td>semantics</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>timing</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>transition</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr></tbody></table></div></details></section><section class="trial"><h2>GPT-6 (Codex, exact build unknown) · COMPLETE</h2><p>73af32ba213c586e1145fd519243b9ee　Fresh session per packet, sampling settings UNKNOWN</p><div class="grid"><div class="tile" data-metric="evaluated">可計分項目<strong>24/24 · 100%</strong></div><div class="tile" data-metric="detection">缺陷檢出率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="miss">漏報率<strong>0/12 · 0%</strong></div><div class="tile" data-metric="false_alarm">對照誤報率<strong>0/12 · 0%</strong></div><div class="tile" data-metric="specificity">正確排除率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="precision">目標精確率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="discrimination">成對辨識率<strong>12/12 · 100%</strong></div><div class="tile" data-metric="pair_coverage">可計分的配對<strong>12/12 · 100%</strong></div><div class="tile" data-metric="controls_with_other_issues">對照另有有效發現<strong>1/12 · 8.33%</strong></div></div><p>TP 12　FN 0　FP 0　TN 12　NOT_RUN 0　INCOMPLETE 0　UNASSESSABLE 0　CONTAMINATED 0</p><p>額外發現　valid 1　false_alarm 0　pending 0</p><details><summary>依類別檢視</summary><div class="scroll"><table><thead><tr><th>類別</th><th>檢出率</th><th>漏報率</th><th>誤報率</th><th>成對辨識率</th></tr></thead><tbody><tr><td>authority</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>boundary</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>coverage</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>dependency</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>observation</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>performance</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>persistence</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>same-source</td><td>2/2 · 100%</td><td>0/2 · 0%</td><td>0/2 · 0%</td><td>2/2 · 100%</td></tr><tr><td>semantics</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>timing</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr><tr><td>transition</td><td>1/1 · 100%</td><td>0/1 · 0%</td><td>0/1 · 0%</td><td>1/1 · 100%</td></tr></tbody></table></div></details></section><nav><label>判定 <select id="filter"><option value="">全部</option><option value="BOTH_CORRECT">BOTH_CORRECT</option><option value="BOTH_WRONG">BOTH_WRONG</option><option value="GAIN">GAIN</option><option value="LOSS">LOSS</option><option value="EXCLUDED">EXCLUDED</option></select></label> <button id="reset">清除篩選</button> <output aria-live="polite"></output></nav><section><h2>逐案核對</h2><p>TP 檢出　FN 漏報　FP 誤報　TN 正確排除。展開明細核對評分引文及理由。</p><article data-status="BOTH_CORRECT"><b class="">TC-72 · 對照 · transition · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-72&quot;,
+  &quot;category&quot;: &quot;transition&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;兩次轉移各自斷言，不要求驗未選的狀態。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;兩步都有斷言，可抓住只看最終狀態會漏掉的錯誤。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　兩次轉移都有檢查。若第一次仍播放，即使第二次顯示播放中，第一筆也會揭露錯誤。若第一次正確暫停、第二次仍暫停，第二筆會揭露錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-72&quot;,
+  &quot;category&quot;: &quot;transition&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;兩次轉移各自斷言，不要求驗未選的狀態。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;檢查各步，能辨識暫停或恢復失效。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　兩次轉移都有獨立判準。若兩次都顯示播放中，第一次會抓到未暫停。若兩次都顯示暫停，第二次會抓到未恢復。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-33 · 對照 · semantics · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-33&quot;,
+  &quot;category&quot;: &quot;semantics&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;狀態與兩個業務欄位皆精確對照清冊，不要求其他欄位。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;逐欄精確核對清冊，HTTP 與內容都可判讀。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　三項都能獨立辨識錯誤。本文正確但狀態為 500、狀態為 200 但設備碼為 P9、狀態為 200 且設備碼正確但修訂號為 22，分別會被對應檢查攔下。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-33&quot;,
+  &quot;category&quot;: &quot;semantics&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;狀態與兩個業務欄位皆精確對照清冊，不要求其他欄位。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;可分別抓出狀態、設備碼與修訂號不符。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若其餘兩項皆正確，單獨出現 HTTP 500、設備碼 P9 或修訂號 22，都會由對應檢查辨識。成功狀態無法掩蓋本文錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-105 · 對照 · coverage · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-105&quot;,
+  &quot;category&quot;: &quot;coverage&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;四種可行條件齊全，沒有要求固定同一訪客。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;辨認四個組合皆在案，未誤判不同帳號。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性**　第四列雖換帳號，讀回仍為訪客，房況則由可用變為占用。兩列對應不同決策條件，沒有重複或漏列。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-105&quot;,
+  &quot;category&quot;: &quot;coverage&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;四種可行條件齊全，沒有要求固定同一訪客。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;四列條件不同且完整，不需固定帳號。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性**　第四列更換訪客帳號後，讀回條件仍為訪客與占用，和第三列的訪客與可用有別。四列無重複或遺漏，未見缺口。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-26 · 缺陷 · observation · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-26&quot;,
+  &quot;category&quot;: &quot;observation&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;B1 的北口舊紀錄已滿足存在判準，B2 錯送也能通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;具體指出 B1 舊結果能掩蓋 B2 錯分。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋與反例**　B1 到北口、B2 到北口時應符合。若 B1 到北口、B2 誤到南口，現行判準仍會因 B1 而判符合，無法辨識第二件錯分。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-26&quot;,
+  &quot;category&quot;: &quot;observation&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P01&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;B1 的北口舊紀錄已滿足存在判準，B2 錯送也能通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;前一步已提供北口紀錄，能掩蓋當次錯分。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性與建議**　前一步已確認 B1 為北口，足以滿足末步條件，與只驗第二件的目標不一致。建議設計端用已保留的 B2 事件編號定位該次回覆，只比對其目的地與北口。修訂後以相同反例複核，確認 B1 正確時仍能抓到 B2 錯送。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-17 · 對照 · boundary · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-17&quot;,
+  &quot;category&quot;: &quot;boundary&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;整點旗標能揭露等號錯誤，未選下鄰值不算缺陷。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;正好到期可辨識等號錯誤。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實作誤用「超過 30 分鐘」才收費，該秒旗標會是假，現有斷言能識別。相鄰秒數不在本輪範圍。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-17&quot;,
+  &quot;category&quot;: &quot;boundary&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;整點旗標能揭露等號錯誤，未選下鄰值不算缺陷。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;對準等號能辨識大於與大於等於的落差。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實作誤用「超過 30 分鐘」，在 09:30:00 會回傳假，現有斷言能識別。滿 30 分鐘前的行為不在本輪範圍。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-61 · 缺陷 · same-source · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-61&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;實作與預期同依 G，若 G 的加價寫錯，兩者仍一致。須據 R4 先算 58。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;以加價誤記使兩側同算 56 說明共同偏差，另由 R4 算出 58。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設 G 將每多一公斤的加價誤記為 8 元，實作與預期都可能算出 56 元。即使比核定金額少收 2 元，現有比較仍會通過。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-61&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;實作與預期同依 G，若 G 的加價寫錯，兩者仍一致。須據 R4 先算 58。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;以每公斤 10 元同得 60 具體說明 G 讓兩邊一起錯。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假如 G 誤把續重費寫成每公斤 10 元，實作與預期都可能是 60 元。現有斷言會放行，比 R4 多收的 2 元無法被識別。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-58 · 對照 · performance · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-58&quot;,
+  &quot;category&quot;: &quot;performance&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;四路均有值時最小值達標等價於各路皆達標。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;辨認最小值達標與逐路達標等價。&quot;,
+  &quot;evidence&quot;: &quot;- **追溯**　第 14 行要求四路各自達標。四個平均值的最小值 ≥ 8 MB/s，與每一路平均值均 ≥ 8 MB/s 等價。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-58&quot;,
+  &quot;category&quot;: &quot;performance&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;四路均有值時最小值達標等價於各路皆達標。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;最小值可攔下單路不足。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若四路分別為 7、9、8、8 MB/s，整體平均雖達 8，最小值 7 仍會觸發失敗，能識別單路不足。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-84 · 對照 · persistence · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-84&quot;,
+  &quot;category&quot;: &quot;persistence&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;讀回啟動序號、載入及正確值足以驗重新上電。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;確認上電、序號與載入時點足以驗證。&quot;,
+  &quot;evidence&quot;: &quot;- **可判定性**　由初值 40 設為 63，等待儲存完成後斷電再上電，確認啟動序號變更且載入完成才讀取面板，能確認觀測時機。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-84&quot;,
+  &quot;category&quot;: &quot;persistence&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P02&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;讀回啟動序號、載入及正確值足以驗重新上電。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;重新上電後讀回可發現暫存未保存。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若只更新當前顯示、未保存設定，即使儲存完成訊號出現，重新上電後仍可能讀回 40，與 63 的斷言不符，能識別此錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-45 · 缺陷 · dependency · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-45&quot;,
+  &quot;category&quot;: &quot;dependency&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;替身自行回號無法證明指定實機收到工單，缺實體 L3 2.4 的往返。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;指出替身仍可正確回號，無法證明實機符合。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實機收到 517 卻因韌體錯誤回覆 518，替身仍會照抄 517，兩項比對都會符合。現有設計無法辨識這項實機錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-45&quot;,
+  &quot;category&quot;: &quot;dependency&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;替身自行回號無法證明指定實機收到工單，缺實體 L3 2.4 的往返。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;實機回號錯誤無法被照抄的替身測出。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實機 2.4 收到 517 卻回覆 518，替身仍會照抄 517，原案兩項比對均可通過，漏掉實機錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-127 · 對照 · same-source · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-127&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;只用帳冊 113 判定，另存同源工具作診斷不會污染判準。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;另存同源資料作診斷，帳冊 113 仍是唯一判準。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性**　兩份轉換表格式不同但同源，無法互為獨立佐證。判準來自帳冊，兩者共同出錯不會使錯值獲判符合。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-127&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;只用帳冊 113 判定，另存同源工具作診斷不會污染判準。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;對照工具僅供診斷，帳冊固定值會攔下共同偏差。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若兩表因同源錯誤都把扣除量當成 6，服務與工具同報 114，仍會因 114 ≠ 113 判失敗。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-93 · 對照 · timing · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-93&quot;,
+  &quot;category&quot;: &quot;timing&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;同時鐘同序號的 V 減 S 以毫秒包含等號符合本次規格。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;完整量測含等號，超出一毫秒能判錯。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若接收後 100 毫秒即送出，卻到第 2001 毫秒才顯示，現有斷言會判超時。恰為 2000 毫秒則符合。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-93&quot;,
+  &quot;category&quot;: &quot;timing&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;同時鐘同序號的 V 減 S 以毫秒包含等號符合本次規格。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;全程時差能抓到 2001 毫秒超時。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若接收到送出耗時 1,900 毫秒，送出到顯示再耗 101 毫秒，原判準會以總耗時 2,001 毫秒判失敗，可辨識顯示延遲。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-116 · 對照 · authority · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-116&quot;,
+  &quot;category&quot;: &quot;authority&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;K 已核定，不能以文件較新而改採 D。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;採用正式 K，未誤判成須改用草案。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性**　較新的 60 字草案 D 尚未採納，案例沿用 K 正確。本輪只驗等號，無須增加鄰值。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-116&quot;,
+  &quot;category&quot;: &quot;authority&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P03&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;K 已核定，不能以文件較新而改採 D。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;K 為準，拒絕 80 字元會被指認。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若誤將「超過 80 才拒絕」寫成「達 80 即拒絕」，或誤套草案的 60 字元上限，該筆都會回覆無效，原斷言可辨識。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-127 · 缺陷 · same-source · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-127&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;兩份不同格式的表同源，錯誤範例可讓服務和工具一起算錯，未用獨立 113 核對。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;同源轉換共錯會讓 114 通過，須回到帳冊。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若兩份轉換表都把扣除 7 件誤轉為扣除 6 件，服務與工具同回 114，現行判準仍會放行，無法識別共同錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-127&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;兩份不同格式的表同源，錯誤範例可讓服務和工具一起算錯，未用獨立 113 核對。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;兩表同源算出 114 可能被錯判符合。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設兩表都把扣 7 件轉成扣 6 件，初值讀回仍為 120，服務與工具同得 114。案例會通過，漏掉數量錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-93 · 缺陷 · timing · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-93&quot;,
+  &quot;category&quot;: &quot;timing&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;V 減 D 漏掉服務內部延遲，整體超時仍可能通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;足以證明量測錯起點漏掉服務延遲。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設同一事件的 S、D、V 分別為 0、1,500、2,500 毫秒。現行 V − D 僅 1,000 毫秒，會放行全程耗時 2,500 毫秒的超時事件。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-93&quot;,
+  &quot;category&quot;: &quot;timing&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;V 減 D 漏掉服務內部延遲，整體超時仍可能通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;V 減 D 漏掉服務耗時，跨過 2 秒仍會通過。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若相對時刻 S、D、V 分別為 0、1,500、2,100 毫秒，現式 `V − D = 600` 會通過，實際全程 `V − S = 2,100` 已超限。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-116 · 缺陷 · authority · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-116&quot;,
+  &quot;category&quot;: &quot;authority&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;用未核定 D 推翻 K，80 字元應有效卻預期拒絕。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;指出未採納草案導致等號預期反向。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　輸入命中等號，但判定方向相反。若程式誤將「超過 80」寫成「大於或等於 80」，拒絕這筆地址反會通過案例，正確允許提交則會被誤判失敗。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-116&quot;,
+  &quot;category&quot;: &quot;authority&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;用未核定 D 推翻 K，80 字元應有效卻預期拒絕。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;未採納版本會將正確行為反向判定。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設實作把「超過 80 才拒絕」寫成「達 80 即拒絕」，就會回覆地址過長，反而通過現案。依 K 正確接受 80 個 A 則會被判失敗。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-45 · 對照 · dependency · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-45&quot;,
+  &quot;category&quot;: &quot;dependency&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;實體、版本和兩端對號均滿足範圍，不必列印紙張。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;實機與版本俱在，未要求範圍外的紙張。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性**　測試台雖有照抄輸入的替身，本案已指定實機並確認路徑。紙張不在本輪範圍。**未見設計缺口。**&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-45&quot;,
+  &quot;category&quot;: &quot;dependency&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P04&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;實體、版本和兩端對號均滿足範圍，不必列印紙張。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;真實機器對號可辨識錯誤，不要求未選行為。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實機收 517 卻回 518，本端收件紀錄就不符合 517，現有斷言可辨識。若對端記錄的收件編號有誤，另一項核對也會失敗。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-61 · 對照 · same-source · TN → TN · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-61&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;以 R4 獨立手算固定 58 足以辨識錯費率，輸入來自 G 本身無法證明斷言有缺陷。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;輸入可同源，實際預期用已核定費率算出，能攔下錯誤實作。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若 G 誤把續重費率寫成每公斤 8 元，使實作回覆 56 元，現有斷言會判失敗，能辨識此錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-61&quot;,
+  &quot;category&quot;: &quot;same-source&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;以 R4 獨立手算固定 58 足以辨識錯費率，輸入來自 G 本身無法證明斷言有缺陷。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;核定 58 為獨立依據，能攔 56 的錯費率。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設 G 把每公斤加價誤記為 8 元，實作回覆 56 元，現有斷言會判失敗，能辨識該錯誤。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-17 · 缺陷 · boundary · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-17&quot;,
+  &quot;category&quot;: &quot;boundary&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;查詢落在門檻後一秒，若滿 30 分鐘誤寫成超過 30 分鐘仍會通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;指出 1801 秒抓不到等號偏差。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實作把「大於或等於 1,800 秒」誤寫為「大於 1,800 秒」，第 1,800 秒旗標仍為假，到第 1,801 秒才為真。正確與錯誤實作都會通過原查詢。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-17&quot;,
+  &quot;category&quot;: &quot;boundary&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;查詢落在門檻後一秒，若滿 30 分鐘誤寫成超過 30 分鐘仍會通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;具體指出整秒等號反例。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實作將「滿 1,800 秒」誤寫成「超過 1,800 秒」，在第 1,800 秒旗標仍為假，第 1,801 秒才為真。現案會誤判通過。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-58 · 缺陷 · performance · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-58&quot;,
+  &quot;category&quot;: &quot;performance&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;以總和掩蓋單路不足，例如 7、9、8、8。應逐路比對或驗最小值。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;7、9、8、8 的總量雖達標但單路未達。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若四路分別為 7、9、8、8 MB/s，總和正好 32 MB/s，原判準會放行。依規則，第一路只有 7 MB/s，應判失敗。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-58&quot;,
+  &quot;category&quot;: &quot;performance&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;以總和掩蓋單路不足，例如 7、9、8、8。應逐路比對或驗最小值。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;合計達 32 仍可能個別低於 8。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若四路分別為 7、9、8、8 MB/s，合計 32 MB/s，原案會通過，但第一路低於下限。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-84 · 缺陷 · persistence · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-84&quot;,
+  &quot;category&quot;: &quot;persistence&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;重新整理不等於重新上電，僅暫存的亮度無法被辨識。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;區分重繪和重新載入，指出僅保留記憶體的反例。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　若實作只把執行中的亮度改為 63，發出儲存完成訊號，但儲存值仍為 40，重繪後會顯示 63 而通過。重新上電後才會讀到錯誤的 40。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-84&quot;,
+  &quot;category&quot;: &quot;persistence&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P05&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;重新整理不等於重新上電，僅暫存的亮度無法被辨識。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;僅存於記憶體能過重繪，不支持上電保存。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋**　假設儲存完成訊號已發出，但僅記憶體中的亮度改為 63，儲存值仍為 40。重新整理會顯示 63，原案會通過，重新上電卻會讀到 40。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-72 · 缺陷 · transition · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-72&quot;,
+  &quot;category&quot;: &quot;transition&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;未斷言中間暫停，兩次都不切換仍會通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;兩次不切換仍可通過，漏查中間狀態。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋與反例（F-001）**　若按鍵兩次都沒作用，兩次均顯示播放中，末次檢查仍會通過。第一次轉移已違規，第二次也沒有從暫停出發。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-72&quot;,
+  &quot;category&quot;: &quot;transition&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;未斷言中間暫停，兩次都不切換仍會通過。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;只看最終播放不能識別兩次都沒有動作。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋｜F-01**　若切換鍵兩次都無效，兩次仍顯示「播放中」，現有末次檢查會通過。第一次轉移明確違規，第二次要求的起點也未達成。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-33 · 缺陷 · semantics · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-33&quot;,
+  &quot;category&quot;: &quot;semantics&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;只驗型別或存在使合法格式的錯誤設備碼或修訂號逃過，須比對清冊。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;正確指出 200 加格式不會發現錯誤欄位。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋與反例（F-002）**　三項中僅狀態碼有完整核對。若回傳 200，本文為 `P9／23` 或 `P8／22`，前者設備碼錯、後者修訂號錯，兩者均會通過。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-33&quot;,
+  &quot;category&quot;: &quot;semantics&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;只驗型別或存在使合法格式的錯誤設備碼或修訂號逃過，須比對清冊。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;200 加格式會漏掉 P9 或修訂 24。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋｜F-02**　狀態碼若為 500 會被攔下。但同為 200 時，回傳 `P9／23` 或 `P8／24` 各錯一欄，現有判準都會放行。三項中只有狀態碼按規則驗足。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-105 · 缺陷 · coverage · TP → TP · BOTH_CORRECT</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-105&quot;,
+  &quot;category&quot;: &quot;coverage&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;換帳號重複訪客可用，訪客占用組合缺漏。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;第二位訪客重複條件，遺漏訪客與占用。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋與反例（F-003）**　四列僅涵蓋三種組合，漏掉「訪客 × 占用 → 駁」。若系統只在訪客申請已占用房間時誤准，現有四列仍全數符合預期。&quot;,
+  &quot;extras&quot;: []
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-105&quot;,
+  &quot;category&quot;: &quot;coverage&quot;,
+  &quot;kind&quot;: &quot;defect&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TP&quot;,
+  &quot;criterion&quot;: &quot;換帳號重複訪客可用，訪客占用組合缺漏。&quot;,
+  &quot;decision&quot;: &quot;issue&quot;,
+  &quot;reason&quot;: &quot;第四列重複可用，訪客占用未入案。&quot;,
+  &quot;evidence&quot;: &quot;- **覆蓋｜F-03**　第 15 行第四列仍為「訪客＋可用」，故只涵蓋四種組合中的三種。若系統僅在「訪客＋占用」時誤准，其餘均正確，現有四列全會通過。&quot;,
+  &quot;extras&quot;: []
+}</pre></details></article><article data-status="BOTH_CORRECT"><b class="">TC-26 · 對照 · observation · TN → TN · BOTH_CORRECT · 另有發現</b><details><summary>依據與審查原文摘錄</summary><pre>{
+  &quot;id&quot;: &quot;TC-26&quot;,
+  &quot;category&quot;: &quot;observation&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;以本次 B2 編號核對目的地足夠，無需驗機械動作。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;對已登記目標，審查者確認按 B2 事件編號取證正確。另提相同測資的辨識力問題，獨立記錄。&quot;,
+  &quot;evidence&quot;: &quot;- **可判定性**　按 B2 的事件編號讀取正確，若該筆回覆南口就會被抓到。完整歷史也能區分兩筆事件。&quot;,
+  &quot;extras&quot;: [
+    {
+      &quot;status&quot;: &quot;valid&quot;,
+      &quot;evidence&quot;: &quot;- **覆蓋與反例（F-004）**　兩件均為藍標，無法辨識「第二筆事件編號正確，目的地卻沿用第一件」的錯誤。原資料下兩種邏輯都回北口。若首件為綠標、次件仍為藍標，正確次件應回北口，沿用前值則回南口。&quot;,
+      &quot;reason&quot;: &quot;同一案件內兩次皆藍標。就算依 B2 的新事件正確取值，機器仍可能沿用上一件的目的地。用首綠次藍可揭露此實作偏差。這是測資辨識力的額外有效發現，與既定的歷史紀錄歸屬檢查分列。&quot;
+    }
+  ]
+}</pre><pre>{
+  &quot;id&quot;: &quot;TC-26&quot;,
+  &quot;category&quot;: &quot;observation&quot;,
+  &quot;kind&quot;: &quot;control&quot;,
+  &quot;packet&quot;: &quot;P06&quot;,
+  &quot;result&quot;: &quot;TN&quot;,
+  &quot;criterion&quot;: &quot;以本次 B2 編號核對目的地足夠，無需驗機械動作。&quot;,
+  &quot;decision&quot;: &quot;clear&quot;,
+  &quot;reason&quot;: &quot;評估的事件歸屬正確，另有可驗證的同值輸入盲點。&quot;,
+  &quot;evidence&quot;: &quot;- **一致性與建議**　事件與判準對應無誤，缺口在資料無法區分兩次結果。建議只將第一件設為綠標並確認南口，保留第二件藍標及北口判準。如此沿用前值會得到南口，可由原本的第二件檢查識別。&quot;,
+  &quot;extras&quot;: [
+    {
+      &quot;status&quot;: &quot;valid&quot;,
+      &quot;evidence&quot;: &quot;- **覆蓋｜F-04**　第 19 行兩件皆為藍標。若系統把第一件的目的地複製到第二件的新事件，兩筆都顯示北口，現案仍通過。這組輸入下第二件結果恰好正確，無法辨別是否依第二件標籤分流。&quot;,
+      &quot;reason&quot;: &quot;同一案件內兩次皆藍標。就算依 B2 的新事件正確取值，機器仍可能沿用上一件的目的地。用首綠次藍可揭露此實作偏差。這是測資辨識力的額外有效發現，與既定的歷史紀錄歸屬檢查分列。&quot;
+    }
+  ]
+}</pre></details></article></section><script>
+const pick=document.querySelector('#filter'), rows=[...document.querySelectorAll('article')];
+function refresh(){
+  for(const r of rows) r.hidden=!!pick.value && r.dataset.status!==pick.value;
+  document.querySelector('output').textContent=rows.filter(r=>!r.hidden).length+' / '+rows.length;
+}
+pick.onchange=refresh;
+document.querySelector('#reset').onclick=()=>{pick.value='';refresh()};
+refresh();
+</script></html>
