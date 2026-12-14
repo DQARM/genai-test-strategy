@@ -89,3 +89,7 @@ python3 qa/tools/qa_project.py release-readiness . --baseline BL-001 --sut-versi
 頂層 status、baseline、sut_version、environment、artifact_digest、assessed_at 表示評估結論與目標。execution 為每個選定案例單一狀態的計數。coverage 含 numerator、denominator、percent。trace 列需求、條件、風險、案例及其關聯，history 保存各 RUN 的原狀態、步驟、對端、適用限制及核對錯誤。issues 的 level 為 blocker、gap、unknown 或 info，列 reason、action、owner、ids、related、refs。高風險、未覆蓋項目、殘餘風險、條款、人工處置與建議另有清單。
 
 HTML 與 JSON 由同一次評估產生。以瀏覽器直接開啟 HTML，選問題類型、輸入關鍵字或清除篩選。點選紀錄 ID 追到條件、風險、案例與歷史。篩選不會重新計算統計。原有 [案例閱讀頁](report.md) 保持獨立。
+
+## 同源提示與放行判定
+
+JSON 的 `same_source` 及網頁的[同源偏誤分析](same-source.md)沿用該基線，在指定版本和環境核對契約、對端及執行紀錄。文字摘要列計數與有共同來源或假設的警示。舊版、不適用、依賴不符或未完成的執行無法補足當版實測，仍保留在歷史。若同一步驟含多個斷言，不把步驟附件直接當作每項驗收的證明。分析沒有新增放行門檻，不抵銷產品失敗、既有契約矛盾或證據缺口。發現新問題須由有權人員依原流程處理。

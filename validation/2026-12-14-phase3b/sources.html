@@ -1,0 +1,583 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>同源偏誤分析</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162e43;font:15px/1.6 "Segoe UI","DejaVu Sans","Noto Sans CJK TC","Microsoft JhengHei",Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 22px 68px}header,section,nav{border-radius:14px;background:white;
+margin-bottom:16px;padding:20px 24px;border:1px solid #dbe3eb;overflow-wrap:anywhere}
+header{background:#102e43;color:#fff;padding:26px;border:0;border-top:5px solid #43c3b6}
+h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#536776}header small{color:#c6d9e6}
+b,code{font-variant-numeric:tabular-nums}code{font-size:14px}strong{display:block;font-size:21px}
+a{color:#086b79;text-underline-offset:3px;font-weight:600}a+ a{margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px}
+.stat{background:#f0f5f9;border-radius:8px;padding:12px;border-left:3px solid #2b8395}
+#verdict{font-size:clamp(17px,3vw,30px);color:#8ce5cb}#verdict[data-stop=true]{color:#ffcc95}
+article{padding:14px 0;border-top:1px solid #e3e9ef;scroll-margin-top:12px}article:target{background:#fff1ce;outline:3px solid #c4810b}
+article p{margin:4px 0}button,input,select{font:inherit;border:1px solid #8295a4;padding:7px 10px;border-radius:6px;
+background:#fff;color:inherit;max-width:100%}button{color:white;background:#135a6e;cursor:pointer}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}summary{color:#075864;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;font-size:13px}
+.tag{display:inline-block;background:#e2eef3;padding:2px 7px;border-radius:4px;font-size:13px}
+.warn{color:#963821;font-weight:600}progress{width:100%;height:7px;accent-color:#087d79}
+@media(max-width:520px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,header{padding:14px}}
+@media print{nav{display:none}article,.stat{break-inside:avoid}header{color:#162e43;background:white}header small,#verdict{color:inherit!important}}
+</style></head><body><main><header><small>QA　 /　同源偏誤分析</small><h1>現行設計</h1><small>152ec95c580192af47ac29e5e2c5dca3c85ddab2edbd3f94c3ec5ffedf23a74e</small></header><section id="source-analysis"><h2>同源偏誤分析 · Same-Source Trap</h2><p>僅提示判準盲點。共同來源不等於產品失敗，根源不同也不證明語意獨立。審查、預期、實測須分開核對。</p><p>每列對應一個斷言與驗收條件，未有斷言的項目另列待確認。箭頭由上游原件指向衍生物。</p><div class="grid"><div class="stat" data-origin="SAME_SOURCE"><small>有共同來源</small><strong>1</strong></div><div class="stat" data-origin="SHARED_ASSUMPTION"><small>共用假設</small><strong>1</strong></div><div class="stat" data-origin="DISTINCT_ROOTS"><small>已登錄根源不同</small><strong>1</strong></div><div class="stat" data-origin="UNKNOWN"><small>來源待確認</small><strong>1</strong></div></div><br><label>來源關係 <select id="source-filter"><option value="">全部</option><option value="SAME_SOURCE">有共同來源（1）</option><option value="SHARED_ASSUMPTION">共用假設（1）</option><option value="DISTINCT_ROOTS">已登錄根源不同（1）</option><option value="UNKNOWN">來源待確認（1）</option></select></label> <button id="source-reset" type="button">顯示全部來源</button> <output id="source-count" aria-live="polite"></output><article data-source-state="SAME_SOURCE"><b>TC-001  步驟 1  斷言 1  AC-001  有共同來源 (SAME_SOURCE)</b><p>預期　output ON</p><p><span class="tag">實作　SRC-MOCK</span> <span class="tag">測試　SRC-GEN</span> <span class="tag">預期判準　SRC-ORACLE</span> <span class="tag">核定依據　SRC-SPEC</span></p><p class="warn">實作 SRC-MOCK ← SRC-API　／　測試 SRC-GEN ← SRC-API　(ID)</p><p class="warn">實作 SRC-MOCK ← SRC-API ← SRC-MANUAL　／　測試 SRC-GEN ← SRC-API ← SRC-MANUAL　(ID)</p><p class="warn">實作 SRC-MOCK ← SRC-API　／　預期判準 SRC-ORACLE ← SRC-API　(ID)</p><p class="warn">實作 SRC-MOCK ← SRC-API ← SRC-MANUAL　／　預期判準 SRC-ORACLE ← SRC-API ← SRC-MANUAL　(ID)</p><p class="warn">測試 SRC-GEN ← SRC-API　／　預期判準 SRC-ORACLE ← SRC-API　(ID)</p><p class="warn">測試 SRC-GEN ← SRC-API ← SRC-MANUAL　／　預期判準 SRC-ORACLE ← SRC-API ← SRC-MANUAL　(ID)</p><p class="warn">可交叉核對的規範候選 SRC-SPEC</p><p>先從已確認需求獨立建立預期，再以可辨識實作偏差的反例複核。</p><details><summary>判準、角色與上游路徑</summary><pre>{
+  &quot;roles&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-MOCK&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-GEN&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-ORACLE&quot;
+    ],
+    &quot;observation&quot;: [],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;derived&quot;: []
+  },
+  &quot;roots&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-MANUAL&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-MANUAL&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-MANUAL&quot;
+    ],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ]
+  },
+  &quot;pairs&quot;: [
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;test&quot;,
+      &quot;status&quot;: &quot;SAME_SOURCE&quot;,
+      &quot;matches&quot;: [
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-API&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-MOCK&quot;,
+            &quot;SRC-API&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-GEN&quot;,
+            &quot;SRC-API&quot;
+          ]
+        },
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-MANUAL&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-MOCK&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-GEN&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;SAME_SOURCE&quot;,
+      &quot;matches&quot;: [
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-API&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-MOCK&quot;,
+            &quot;SRC-API&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-ORACLE&quot;,
+            &quot;SRC-API&quot;
+          ]
+        },
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-MANUAL&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-MOCK&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-ORACLE&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;SAME_SOURCE&quot;,
+      &quot;matches&quot;: [
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-API&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-GEN&quot;,
+            &quot;SRC-API&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-ORACLE&quot;,
+            &quot;SRC-API&quot;
+          ]
+        },
+        {
+          &quot;by&quot;: &quot;ID&quot;,
+          &quot;value&quot;: &quot;SRC-MANUAL&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-GEN&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-ORACLE&quot;,
+            &quot;SRC-API&quot;,
+            &quot;SRC-MANUAL&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    }
+  ],
+  &quot;comparisons&quot;: [],
+  &quot;decision_refs&quot;: [
+    &quot;DEC-001&quot;
+  ],
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-001&quot;
+  ]
+}</pre></details><details><summary>誰審過這個設計版本</summary><pre>[
+  {
+    &quot;id&quot;: &quot;REV-001&quot;,
+    &quot;reviewer&quot;: &quot;synthetic-reviewer&quot;,
+    &quot;independence&quot;: &quot;human&quot;,
+    &quot;rounds&quot;: [
+      &quot;traceability&quot;,
+      &quot;executable&quot;,
+      &quot;coverage&quot;,
+      &quot;consistency&quot;
+    ]
+  }
+]</pre></details><details><summary>該步驟的實際觀察（不推定各項斷言符合）</summary><pre>&quot;UNKNOWN&quot;</pre></details></article><article data-source-state="DISTINCT_ROOTS"><b>TC-001  步驟 1  斷言 2  AC-001  已登錄根源不同 (DISTINCT_ROOTS)</b><p>預期　output ON</p><p><span class="tag">實作　SRC-IMPL</span> <span class="tag">測試　SRC-TEST</span> <span class="tag">預期判準　SRC-SPEC</span> <span class="tag">核定依據　SRC-SPEC</span></p><p class="warn">可交叉核對的規範候選 SRC-SPEC</p><p>確認不同原件是否真的獨立、適用同一條款，並檢查斷言能否辨識錯誤。</p><details><summary>判準、角色與上游路徑</summary><pre>{
+  &quot;roles&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-IMPL&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-TEST&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;observation&quot;: [],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;derived&quot;: []
+  },
+  &quot;roots&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-IMPL&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-TEST&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ]
+  },
+  &quot;pairs&quot;: [
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;test&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    }
+  ],
+  &quot;comparisons&quot;: [],
+  &quot;decision_refs&quot;: [
+    &quot;DEC-001&quot;
+  ],
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-001&quot;
+  ]
+}</pre></details><details><summary>誰審過這個設計版本</summary><pre>[
+  {
+    &quot;id&quot;: &quot;REV-001&quot;,
+    &quot;reviewer&quot;: &quot;synthetic-reviewer&quot;,
+    &quot;independence&quot;: &quot;human&quot;,
+    &quot;rounds&quot;: [
+      &quot;traceability&quot;,
+      &quot;executable&quot;,
+      &quot;coverage&quot;,
+      &quot;consistency&quot;
+    ]
+  }
+]</pre></details><details><summary>該步驟的實際觀察（不推定各項斷言符合）</summary><pre>&quot;UNKNOWN&quot;</pre></details></article><article data-source-state="SHARED_ASSUMPTION"><b>TC-001  步驟 1  斷言 3  AC-001  共用假設 (SHARED_ASSUMPTION)</b><p>預期　output ON</p><p><span class="tag">實作　SRC-MODULE</span> <span class="tag">測試　SRC-BENCH</span> <span class="tag">預期判準　SRC-SPEC</span> <span class="tag">核定依據　SRC-SPEC</span></p><p class="warn">實作 SRC-MODULE　／　測試 SRC-BENCH　(ASSUMPTION DEFAULT-OFF)</p><p class="warn">可交叉核對的規範候選 SRC-SPEC</p><p>用不依賴該假設的資料設計反例，再請有權人員核對原始規則。</p><details><summary>判準、角色與上游路徑</summary><pre>{
+  &quot;roles&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-MODULE&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-BENCH&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;observation&quot;: [],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;derived&quot;: []
+  },
+  &quot;roots&quot;: {
+    &quot;implementation&quot;: [
+      &quot;SRC-MODULE&quot;
+    ],
+    &quot;test&quot;: [
+      &quot;SRC-BENCH&quot;
+    ],
+    &quot;expected&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ]
+  },
+  &quot;pairs&quot;: [
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;test&quot;,
+      &quot;status&quot;: &quot;SHARED_ASSUMPTION&quot;,
+      &quot;matches&quot;: [
+        {
+          &quot;by&quot;: &quot;ASSUMPTION&quot;,
+          &quot;value&quot;: &quot;DEFAULT-OFF&quot;,
+          &quot;left_path&quot;: [
+            &quot;SRC-MODULE&quot;
+          ],
+          &quot;right_path&quot;: [
+            &quot;SRC-BENCH&quot;
+          ]
+        }
+      ]
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;implementation&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;expected&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    },
+    {
+      &quot;left&quot;: &quot;test&quot;,
+      &quot;right&quot;: &quot;rule&quot;,
+      &quot;status&quot;: &quot;DISTINCT_ROOTS&quot;,
+      &quot;matches&quot;: []
+    }
+  ],
+  &quot;comparisons&quot;: [],
+  &quot;decision_refs&quot;: [
+    &quot;DEC-001&quot;
+  ],
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-001&quot;
+  ]
+}</pre></details><details><summary>誰審過這個設計版本</summary><pre>[
+  {
+    &quot;id&quot;: &quot;REV-001&quot;,
+    &quot;reviewer&quot;: &quot;synthetic-reviewer&quot;,
+    &quot;independence&quot;: &quot;human&quot;,
+    &quot;rounds&quot;: [
+      &quot;traceability&quot;,
+      &quot;executable&quot;,
+      &quot;coverage&quot;,
+      &quot;consistency&quot;
+    ]
+  }
+]</pre></details><details><summary>該步驟的實際觀察（不推定各項斷言符合）</summary><pre>&quot;UNKNOWN&quot;</pre></details></article><article data-source-state="UNKNOWN"><b>TC-001  步驟 1  斷言 4  AC-001  來源待確認 (UNKNOWN)</b><p>預期　output ON</p><p><span class="tag">核定依據　SRC-SPEC</span></p><p class="warn">來源待補 實作、測試、預期判準</p><p>補登實作、測試與預期的來源、產生方式和依據。缺觀察時另補實測。</p><details><summary>判準、角色與上游路徑</summary><pre>{
+  &quot;roles&quot;: {
+    &quot;implementation&quot;: [],
+    &quot;test&quot;: [],
+    &quot;expected&quot;: [],
+    &quot;observation&quot;: [],
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ],
+    &quot;derived&quot;: []
+  },
+  &quot;roots&quot;: {
+    &quot;rule&quot;: [
+      &quot;SRC-SPEC&quot;
+    ]
+  },
+  &quot;pairs&quot;: [],
+  &quot;comparisons&quot;: [],
+  &quot;decision_refs&quot;: [
+    &quot;DEC-001&quot;
+  ],
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-001&quot;
+  ]
+}</pre></details><details><summary>誰審過這個設計版本</summary><pre>[
+  {
+    &quot;id&quot;: &quot;REV-001&quot;,
+    &quot;reviewer&quot;: &quot;synthetic-reviewer&quot;,
+    &quot;independence&quot;: &quot;human&quot;,
+    &quot;rounds&quot;: [
+      &quot;traceability&quot;,
+      &quot;executable&quot;,
+      &quot;coverage&quot;,
+      &quot;consistency&quot;
+    ]
+  }
+]</pre></details><details><summary>該步驟的實際觀察（不推定各項斷言符合）</summary><pre>&quot;UNKNOWN&quot;</pre></details></article><details><summary>來源索引、產生方式與指紋</summary><pre>{
+  &quot;SRC-MOCK&quot;: {
+    &quot;id&quot;: &quot;SRC-MOCK&quot;,
+    &quot;method&quot;: &quot;generated&quot;,
+    &quot;parents&quot;: [
+      &quot;SRC-API&quot;
+    ],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-MOCK&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;bbb8a8681375ad3321d5dca4445d5c3e35efa09248a78ccf84c0d694ed228b07&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-MOCK 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-API&quot;: {
+    &quot;id&quot;: &quot;SRC-API&quot;,
+    &quot;method&quot;: &quot;generated&quot;,
+    &quot;parents&quot;: [
+      &quot;SRC-MANUAL&quot;
+    ],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-API&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;dcc5729afbc9ef020ce0a740b952658179aba5c726dd6e8ce6224e62cf64438c&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-API 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-MANUAL&quot;: {
+    &quot;id&quot;: &quot;SRC-MANUAL&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-MANUAL&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;8565e21b4c97dfc33ad88dbae7b380c0d93e3ed953aa20f6a01523e2ac4f5c7e&quot;,
+    &quot;kind&quot;: &quot;normative&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-MANUAL 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-GEN&quot;: {
+    &quot;id&quot;: &quot;SRC-GEN&quot;,
+    &quot;method&quot;: &quot;generated&quot;,
+    &quot;parents&quot;: [
+      &quot;SRC-API&quot;
+    ],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-GEN&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;c5ab755634c1b649b5264deaee6df6e7cd6352af7ac83fda429830bd842ffae7&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-GEN 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-ORACLE&quot;: {
+    &quot;id&quot;: &quot;SRC-ORACLE&quot;,
+    &quot;method&quot;: &quot;generated&quot;,
+    &quot;parents&quot;: [
+      &quot;SRC-API&quot;
+    ],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-ORACLE&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;33f2c1655d1b6039d0931515a002720d4633bc4ea6c0ea9c9fae78a0cb6bad19&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-ORACLE 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-SPEC&quot;: {
+    &quot;id&quot;: &quot;SRC-SPEC&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;已簽認的產品承諾&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;f574cfbae3eedc1dc70434c467a38a47a2b550511edfdef06c16521d9c0ba691&quot;,
+    &quot;kind&quot;: &quot;normative&quot;,
+    &quot;path&quot;: &quot;inputs/spec.md&quot;,
+    &quot;locator&quot;: &quot;whole file&quot;,
+    &quot;version&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-IMPL&quot;: {
+    &quot;id&quot;: &quot;SRC-IMPL&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-IMPL&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;3ca7d8549d96b96a94f69efbcaec2e76ed5a39cac9f963d72a05a44a779eecba&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-IMPL 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-TEST&quot;: {
+    &quot;id&quot;: &quot;SRC-TEST&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;合成案例 &lt;img src=\&quot;x\&quot; onerror=\&quot;window.unsafe=1\&quot;&gt; &lt;/script&gt;&quot;,
+    &quot;assumptions&quot;: [],
+    &quot;sha256&quot;: &quot;e46011a025e2990e17e2db348545b60d723b61420633863fe6ae5e5a6c51d781&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-TEST 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-MODULE&quot;: {
+    &quot;id&quot;: &quot;SRC-MODULE&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-MODULE&quot;,
+    &quot;assumptions&quot;: [
+      &quot;DEFAULT-OFF&quot;
+    ],
+    &quot;sha256&quot;: &quot;02185cc49d53dbfb2d2dffe23cb44e825b740e48bafe902d508ddc11461cb754&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-MODULE 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  },
+  &quot;SRC-BENCH&quot;: {
+    &quot;id&quot;: &quot;SRC-BENCH&quot;,
+    &quot;method&quot;: &quot;original&quot;,
+    &quot;parents&quot;: [],
+    &quot;note&quot;: &quot;合成產生紀錄 SRC-BENCH&quot;,
+    &quot;assumptions&quot;: [
+      &quot;DEFAULT-OFF&quot;
+    ],
+    &quot;sha256&quot;: &quot;ac1422eb7e142baf18213ed97e99b2cb4c9554747191dff9d83498bc609840d0&quot;,
+    &quot;kind&quot;: &quot;harness&quot;,
+    &quot;path&quot;: &quot;inputs/SRC-BENCH 測試 &amp; 50%.txt&quot;,
+    &quot;locator&quot;: &quot;完整合成文件&quot;,
+    &quot;version&quot;: &quot;1&quot;,
+    &quot;observed_build&quot;: &quot;UNKNOWN&quot;,
+    &quot;observed_environment&quot;: &quot;UNKNOWN&quot;,
+    &quot;problems&quot;: []
+  }
+}</pre></details></section></main><script>
+const stateFilter=document.querySelector('#source-filter');
+function filterSources(){
+  const rows=document.querySelectorAll('[data-source-state]');
+  for(const row of rows) row.hidden=!!stateFilter.value && row.dataset.sourceState!==stateFilter.value;
+  document.querySelector('#source-count').textContent=Array.from(rows).filter(row=>!row.hidden).length+' / '+rows.length+' 項';
+}
+stateFilter.addEventListener('change',filterSources);
+document.querySelector('#source-reset').addEventListener('click',()=>{stateFilter.value='';filterSources()});
+filterSources();
+</script></body></html>

@@ -120,6 +120,7 @@ class ReportBrowserTests(unittest.TestCase):
     def test_release_dashboard(self):
         from playwright.sync_api import Error, sync_playwright
         from test_release import Synthetic, make_handover
+        from test_same_source import demo
 
         s = Synthetic("V6", "院內部署")
         self.addCleanup(s.f.tearDown)
@@ -146,7 +147,17 @@ class ReportBrowserTests(unittest.TestCase):
         other.run("PASS", rid="RUN-002", day=15)
         path = other.root / "放行 #1 & 50% 重測.html"
         cases.append((path, json.loads(other.cli("--json", "--html", str(path), code=3))))
+        specimen = Synthetic()
+        self.addCleanup(specimen.f.tearDown)
+        demo(specimen)
+        sources = []
+        for name, command in (("判準", "same-source"), ("放行", "release-readiness")):
+            path = specimen.root / ("同源 #1 & 50% " + name + ".html")
+            raw = (specimen.f.run_tool(command, "--json", "--html", str(path)).stdout if command == "same-source"
+                   else specimen.cli("--json", "--html", str(path)))
+            sources.append((path, json.loads(raw)))
         script = (HERE / "release_checks.js").read_text(encoding="utf-8")
+        source_script = (HERE / "source_checks.js").read_text(encoding="utf-8")
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -156,7 +167,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases:
+                for path, report in cases + sources:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -164,11 +175,17 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        page.locator("#kind").select_option("blocker")
-                        self.assertEqual(page.locator("[data-tags]:visible").count(),
-                                         sum(i["level"] == "blocker" for i in report["issues"]))
-                        page.get_by_role("button", name="清除篩選").click()
-                        checks = page.evaluate(script, report)
+                        if (path, report) in sources:
+                            page.locator("#source-filter").select_option("SAME_SOURCE")
+                            self.assertEqual(page.locator("[data-source-state]:visible").count(), 1)
+                            page.get_by_role("button", name="顯示全部來源").click()
+                            checks = page.evaluate(source_script, report)
+                        else:
+                            page.locator("#kind").select_option("blocker")
+                            self.assertEqual(page.locator("[data-tags]:visible").count(),
+                                             sum(i["level"] == "blocker" for i in report["issues"]))
+                            page.get_by_role("button", name="清除篩選").click()
+                            checks = page.evaluate(script, report)
                         self.assertTrue(checks)
                         print(json.dumps({"dashboard": path.name, "checks": checks}, ensure_ascii=False))
                         self.assertEqual(errors, [])

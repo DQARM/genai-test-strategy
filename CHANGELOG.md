@@ -2,6 +2,12 @@
 
 本文件保存功能沿革；使用目前流程見 [README.md](README.md)，舊專案處理見 [migration.md](references/migration.md)。手冊與 Python 工具的版號分開。
 
+## 手冊 1.29.0／工具 1.16.0 — 2026-12-14
+
+- 新增 [same-source](references/same-source.md)，離線比對每項斷言與驗收條件的來源、共同上游、相同內容及明示假設，保留未知與可交叉核對的規範候選。
+- schema 1 可選填來源履歷及斷言角色。放行摘要分列同版審查和適用實測，提示不改變原有門檻、狀態與覆蓋率。
+- 加入正反對照、舊專案與離線瀏覽器驗證，見[第三階段 B 紀錄](validation/2026-12-14-phase3b/README.md)。
+
 ## 手冊 1.28.0／工具 1.15.0 — 2026-12-14
 
 - 新增 [release-readiness](references/release-readiness.md)，按核定基線、受測版本及環境彙整需求、條件、風險、實測與證據，分開列出阻塞、歷史及待補資料。

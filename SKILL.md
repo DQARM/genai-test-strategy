@@ -1,6 +1,6 @@
 ---
 name: genai-test-strategy
-description: 協助使用者從需求草稿或口頭規則釐清需求、補可驗證規格、評估風險、產生有具體步驟與判準的 Test Case，接回審查發現修正設計，或核對指定版本的放行準備度。適用軟體、系統、設備與人工測試，不需原始碼或 CI/CD。支援專案資料夾、本機／Git server 版控、來源與問答追溯、HTML 閱讀報告；已有案例的獨立審查交由 genai-test-review。
+description: 協助使用者從需求草稿或口頭規則釐清需求、補可驗證規格、評估風險、產生有具體步驟與判準的 Test Case，接回審查發現修正設計、追溯實作和測試判準的共同來源（Same-Source Trap），或核對指定版本的放行準備度。適用軟體、系統、設備與人工測試，不需原始碼或 CI/CD。支援專案資料夾、本機／Git server 版控、來源與問答追溯、HTML 閱讀報告；已有案例的獨立審查交由 genai-test-review。
 ---
 
 # GenAI 測試策略
@@ -47,6 +47,7 @@ description: 協助使用者從需求草稿或口頭規則釐清需求、補可�
 | 保存版本或備份 | [local-versioning.md](references/local-versioning.md)：init、checkpoint、版本綁定、備份及復原 |
 | 使用 Git server | 僅所選模式需要時讀 [git-server.md](references/git-server.md)，協助登入與同步並讀回結果 |
 | 交接、接回審查或建立基線 | [review.md](references/review.md)：prepare-review、核對實際 HANDOFF、修正及新版本重審 |
+| 同源偏誤、測試或預期是否只重複實作假設 | 依[同源分析](references/same-source.md)逐項追溯依據、實作、測試、預期及觀察。分開說明審查者、上游原件及實測。缺資料保留未知，提出能區辨錯誤的反例與補證方法。 |
 | 放行審查、交付會議或指定版本的驗證缺口 | 依[放行準備度評估](references/release-readiness.md)對照核定範圍及當版觀察。列已確認的落差、受阻、證據不足與下一步，保留歷史及剩餘風險。不得代替人員核准。 |
 | 安排手動執行或回歸 | [execution-selection.md](references/execution-selection.md)：選填排程、選取理由、版本與剩餘風險；執行依 [workflow.md](references/workflow.md#執行與放行) |
 | 案例涉及實機、模擬器或外部服務 | 設計時寫明驗收所需的對端；執行時記錄實際使用的對端、替代範圍及證據。依[驗證範圍與證據](references/evidence-scope.md)逐項說明能判定的行為，例如連線成功、資料正確或實體動作。 |

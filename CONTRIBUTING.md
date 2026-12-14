@@ -46,3 +46,7 @@ python maintenance/run_checks.py --browser --output ../browser-results
 ## 放行準備度回歸
 
 [放行評估](references/release-readiness.md)沿用上述兩項維護命令及 CI 矩陣。單獨重跑可用 `python -m unittest discover -s scripts -p test_release.py -v`。檢查凍結範圍、唯讀性、不適用的舊證據、失敗與重測處置及逐項追溯。瀏覽器工作在原報告之外另開合成交付、空資料、損壞紀錄、受阻、可送審與重測頁面，核對計數、跳轉、篩選與離線限制。測試均不得連接產品。行為驗證另依 [評測流程](evals/README.md)。
+
+## 同源分析回歸
+
+執行 `python -m unittest discover -s scripts -p test_same_source.py -v`，再執行前述完整矩陣與瀏覽器命令。[同源分析](references/same-source.md)需同時檢查錯誤漏報與誤報。至少比對共同上游、已核實的同內容、明示假設、不同原件與資訊不足，保留既有放行和覆蓋結果。瀏覽器在獨立頁和放行頁比對各狀態、展開內容、篩選重設、頁內連結、特殊字元及離線限制。修改共同契約另依[行為評測](evals/README.md)執行，勿更新舊評測答案或封存。

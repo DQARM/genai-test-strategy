@@ -96,3 +96,7 @@ python3 "/path/to/genai-test-strategy/scripts/qa_project.py" doctor "/path/to/ex
 ## 使用 1.15.0 的放行準備度
 
 保留 schema 1，無須改寫既有紀錄。可從新版目錄呼叫 `python3 scripts/qa_project.py release-readiness "/path/to/project" --baseline BL-001 --sut-version B9 --environment bench-A`。歷史基線缺核可指紋、舊執行缺完整事件或必要對端時，保留歷史資料並列為待核對。先取得適用的原件、核可及實測，勿回填猜測值。[判定與限制](release-readiness.md)列出各種狀態及示例。
+
+## 使用 1.16.0 的同源分析
+
+不必先換掉專案工具或補資料。可以從新版儲存庫執行 `python3 scripts/qa_project.py same-source "/path/to/project" --json`。若只想看先前基線，加上 `--baseline BL-001`。舊 schema 1 可沿用已登記的來源及契約衍生關係，缺失部分保留 UNKNOWN。新顯示的提示不改放行門檻。要登記[來源履歷與角色](same-source.md)時只在現行設計依變更流程處理，重新審查及建立新基線，保留歷史原件、審查和執行紀錄。
