@@ -216,6 +216,27 @@ def sequence_reports(root):
     return reports
 
 
+def risk_calibration_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        from discovery import protocol, calibration, calibration_demo, calibration_report
+    finally:
+        sys.path.pop(0)
+    manifest, frozen, answers = calibration_demo.build(root / "risk-calibration")
+    grade = calibration_demo.grade(frozen, answers)
+    grade["reviewer"] = '中文 & <img src=x></script><script>window.injected=true</script>'
+    bank = protocol.examples()
+    reports = []
+    empty = [dict(a, status="NOT_RUN", cases=[], forecasts={}) for a in answers]
+    for label, attempts, marks in (("雙組", answers, grade), ("未複核", answers, None),
+                                    ("缺卷", empty[:1]+answers[1:], None), ("未測", empty, None)):
+        result = calibration.summarize(manifest, frozen, attempts, bank, marks)
+        path = root / ("探索校準 #5 & 50% " + label + ".html")
+        protocol.m.new_file(path, calibration_report.render(result))
+        reports.append((path, result))
+    return reports
+
+
 def risk_reports(root):
     sys.path.insert(0, str(HERE.parent / "evals"))
     try:
@@ -349,6 +370,8 @@ class ReportBrowserTests(unittest.TestCase):
         discovery = discovery_reports(Path(temp.name).resolve())
         sequence_script = (HERE / "sequence_checks.js").read_text(encoding="utf-8")
         sequences = sequence_reports(Path(temp.name).resolve())
+        risk_cal_script = (HERE / "risk_calibration_checks.js").read_text(encoding="utf-8")
+        risk_cal = risk_calibration_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -359,7 +382,7 @@ class ReportBrowserTests(unittest.TestCase):
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
                 for path, report in (cases + sources + calibration + mutations + plans + improvements
-                                     + risk_cases + discovery + sequences):
+                                     + risk_cases + discovery + sequences + risk_cal):
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -367,7 +390,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in sequences:
+                        if (path, report) in risk_cal:
+                            checks = page.evaluate(risk_cal_script, report)
+                        elif (path, report) in sequences:
                             checks = page.evaluate(sequence_script, report)
                         elif (path, report) in discovery:
                             checks = page.evaluate(discovery_script, report)
