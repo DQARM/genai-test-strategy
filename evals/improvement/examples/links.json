@@ -1,0 +1,10 @@
+{
+  "format":"risk-lab-v1", "product":"links", "max_cases":4,
+  "scope":"四路傳輸 L1 · 不可丟掉首路與門檻的觀測",
+  "targets":[
+    {"id":"RISK-FIRST","kind":"risk","basis":"合成驗收 · 第一條線單獨低於門檻",
+     "rules":[{"input":{"mbps":[7,8,8,8]},"expect":{"minimum":7,"slowest":1,"below":1}}]},
+    {"id":"AC-EQUAL","kind":"acceptance","basis":"合成驗收 · 每一路都等於門檻",
+     "rules":[{"input":{"mbps":[8,8,8,8]},"expect":{"ok":true,"slowest":1,"below":0}}]}
+  ]
+}

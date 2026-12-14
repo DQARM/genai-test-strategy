@@ -40,6 +40,10 @@ python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path(
 
 修改 Skill／reference 的行為規則時跑受影響任務；初始化、訪談、判準、來源權威、審查或共同契約的重大改動跑完整核心集。純錯字／連結修正做靜態檢查並記未跑原因。沒有可用模型或不能隔離時明說未跑，不以工具測試代替。單次通過不代表所有模型穩定通過；跨模型或重複次數由維護者按成本選擇並完整回報，不能只挑最好的一次。
 
+## 風險感知的案例改善
+
+[風險評測](improvement/risk.md)以獨立規則限制改寫。執行 `python3 evals/improve.py risk-check` 重播公開對照。用 risk-brief 生成的任務採用前述隔離流程，每個產品獨立交卷，原文、題目、規則、模型及首次量測分開保存。已揭題的紀錄只供探索，保留題細節與答案不得進入 CI。實例見[這次驗證](../validation/2026-12-14-phase5a/README.md)。
+
 ## AI 測試案例改善
 
 [案例改善評測](improvement/README.md)使用四個合成產品，分別請新工作階段依規格或規格加已知漏測提示改善原案。分派前先鎖定保留資料，收齊原始作答並凍結後才評分。兩組同一輪共用題目。保留退步與失敗作答，公開結果與未見結果分開。後續補救只列為探索。執行 `python3 evals/improve.py check-suite` 核對公開範例。見[首次兩輪結果](../validation/2026-12-14-phase4c/README.md)。

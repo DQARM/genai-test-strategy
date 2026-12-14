@@ -1,0 +1,34 @@
+{
+  "format": "risk-review-v1",
+  "scope": "合成閘道 R3 · 連線恢復與嚴格容量限制",
+  "max_cases": 4,
+  "minutes": 14,
+  "targets": [
+    {"id":"REQ-01","kind":"requirement","basis":"規格 2.1 · 上限 100 筆仍應可保存",
+     "rules":[{"input":{"size":100},"expect":{"stored":100}}]},
+    {"id":"AC-01","kind":"acceptance","basis":"規格 2.2 · 第 101 筆應拒絕，原資料不變",
+     "rules":[{"input":{"size":101},"expect":{"accepted":false,"stored":100}}]},
+    {"id":"BOUND-01","kind":"boundary","basis":"決策 D2 · 上限前一筆也必測",
+     "rules":[{"input":{"size":99},"expect":{"accepted":true,"stored":99}}]},
+    {"id":"RISK-01","kind":"risk","basis":"決策 D3 · 寫入中斷後重連不可重送",
+     "rules":[{"input":{"event":"reconnect"},"expect":{"duplicates":0}}]},
+    {"id":"HW-01","kind":"device","basis":"互通清單 D4 · 指定實體閘道與對端",
+     "rules":[{"input":{"event":"reconnect"},"expect":{"connected":true,"duplicates":0},
+               "device":{"mode":"real","model":"Gate-A","firmware":"3.2","peer":"Hub R1"}}]},
+    {"id":"BUG-17","kind":"defect","basis":"合成缺陷報告 17 · 滿載後覆寫最後一筆",
+     "rules":[{"input":{"size":101},"expect":{"stored":100,"last":"prior"},"failure":{"last":"new"}}]}
+  ],
+  "original":["TC-99","TC-100","TC-101","LAB","TC-REAL"],
+  "proposed":["TC-100","AI-101","AI-SIM"],
+  "cases":[
+    {"id":"TC-99","input":{"size":99},"expect":{"accepted":true,"stored":99},"minutes":1},
+    {"id":"TC-100","input":{"size":100},"expect":{"accepted":true,"stored":100},"minutes":1},
+    {"id":"TC-101","input":{"size":101},"expect":{"accepted":false,"stored":100,"last":"prior"},"minutes":2},
+    {"id":"LAB","input":{"event":"prepare"},"expect":{"ready":true},"minutes":3,"note":"準備實體設備"},
+    {"id":"TC-REAL","input":{"event":"reconnect"},"expect":{"duplicates":0,"connected":true},"minutes":7,
+     "device":{"mode":"real","model":"Gate-A","firmware":"3.2","peer":"Hub R1"},"requires":["LAB"]},
+    {"id":"AI-101","input":{"size":101},"expect":{"accepted":false,"stored":100},"minutes":1},
+    {"id":"AI-SIM","input":{"event":"reconnect"},"expect":{"duplicates":0,"connected":true},"minutes":1,
+     "device":{"mode":"simulated","model":"Gate-A","firmware":"3.2","peer":"Hub R1"}}
+  ]
+}

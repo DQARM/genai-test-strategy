@@ -1,0 +1,12 @@
+{
+  "format": "risk-lab-v1",
+  "scope": "置物櫃費率 F1 · 另保護零分鐘與免費期間結束點",
+  "product": "fees",
+  "max_cases": 4,
+  "targets": [
+    {"id":"BOUND-0","kind":"boundary","basis":"合成審查條件 · 0 分鐘為合法下限",
+     "rules":[{"input":{"minutes":0},"expect":{"free":true,"total":0}}]},
+    {"id":"BOUND-15","kind":"boundary","basis":"合成審查條件 · 15 分鐘為免費期最後一分鐘",
+     "rules":[{"input":{"minutes":15},"expect":{"free":true,"total":0}}]}
+  ]
+}

@@ -73,3 +73,9 @@ python maintenance/run_checks.py --browser --output ../browser-results
 執行 `python -m unittest discover -s evals -p test_improve.py -v` 和 `python evals/improve.py check-suite`，再跑完整矩陣與瀏覽器驗證。CI 只重播合成對照，應同時看到公開檢出增加與保留檢出流失。瀏覽器頁面要涵蓋已評分、未開保留題、缺卷與污染，比對數值、篩選、定位及輸入轉義。
 
 依[實驗流程](evals/improvement/README.md)另做模型作答。先記錄保留行為、先前排除清單與任務指紋，後封存每題首次原始回覆。個別答案、保留行為、逐題明細及揭題後的替換建議只在儲存庫外保存。公開紀錄使用彙整與雜湊。曾根據保留題改善的案例須改用新一批題目驗證。
+
+## 風險感知的案例改善
+
+執行 `python -m unittest discover -s evals -p test_risk_improve.py -v` 和 `python evals/improve.py risk-check`，再跑完整矩陣與瀏覽器驗證。以獨立列舉核對小型問題的案數與時間組合。檢查同案輸入、斷言與設備，缺失、未估時、規則衝突及搜尋上限均不可假裝有解。離線頁應核對預算不足、可修補、原提案符合、缺估時和設備受阻五種情境。
+
+新評測請依[風險評測流程](evals/improvement/risk.md)先固定必保條件，封存首次答卷與新題觀察後再做補救。實際回答、私有風險資料及已揭題報告不進入公開提交或 CI。維護優先序見[路線圖](ROADMAP.md)。

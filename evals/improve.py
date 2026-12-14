@@ -8,11 +8,11 @@ from tempfile import TemporaryDirectory
 
 if __package__:
     from .calibrate import unique_object
-    from .improvement import trial as t
+    from .improvement import risk_cmd, trial as t
     from .improvement.repair import suggest
 else:
     from calibrate import unique_object
-    from improvement import trial as t
+    from improvement import risk_cmd, trial as t
     from improvement.repair import suggest
 
 m = t.m
@@ -27,6 +27,9 @@ def demonstration():
 
 
 def summary(data):
+    if data.get("format") == risk_cmd.risk.RESULT:
+        yield from risk_cmd.lines(data)
+        return
     if data.get("format") != t.FORMAT:
         yield json.dumps(data, ensure_ascii=False)
         return
@@ -51,6 +54,8 @@ def summary(data):
 
 
 def execute(args):
+    if args.cmd in ("risk", "risk-check"):
+        return risk_cmd.execute(args)
     if args.cmd in ("demo", "check-suite"):
         data, challenge = demonstration()
         if args.cmd == "check-suite":
@@ -96,15 +101,22 @@ def main(argv=None):
         command.add_argument("--challenge", type=Path, required=command is lock)
         command.add_argument("--exclude", type=Path, required=command is lock, help="Previous behavior hashes")
     demo = group.add_parser("demo", help="Run a public synthetic example, no AI or private data")
-    for command in (demo, assess):
+    review = risk_cmd.options(group)
+    for command in (demo, assess, review):
         command.add_argument("--json", action="store_true")
         command.add_argument("--html", type=Path, help="New offline report")
+    for command in (demo, assess):
         command.add_argument("--suggest", action="store_true", help="Separate post-hoc single-case repair")
-    for command in (demo, assess, lock, freeze):
+    for command in (demo, assess, lock, freeze, review):
         command.add_argument("--out", type=Path, required=command in (lock, freeze), help="New JSON file")
     group.add_parser("check-suite", help="Verify public controls only")
     args = parser.parse_args(argv)
     try:
+        if args.cmd == "risk-brief":
+            m.require(args.out.suffix.lower() == ".txt", "Use a new .txt file")
+            m.new_file(args.out, risk_cmd.risk_lab.brief(m.load(args.policy)))
+            print(json.dumps(dict(sha256=m.sha(args.out))))
+            return 0
         output = None if args.cmd == "stage" else getattr(args, "out", None)
         page = getattr(args, "html", None)
         for path, suffix in ((output, ".json"), (page, ".html")):
@@ -113,7 +125,9 @@ def main(argv=None):
                           and path.parent.is_dir(), f"Choose a new {suffix} file in an existing directory")
         data = execute(args)
         if page:
-            if __package__:
+            if args.cmd == "risk":
+                render = risk_cmd.render
+            elif __package__:
                 from .improvement.report import render
             else:
                 from improvement.report import render
@@ -122,6 +136,8 @@ def main(argv=None):
             m.save(output, data)
         print(json.dumps(data, ensure_ascii=False, indent=2) if getattr(args, "json", False)
               else "\n".join(summary(data)))
+        if args.cmd == "risk":
+            return 0 if data["status"] == "PROTECTED" else 3
         return 3 if data.get("status") == "INCOMPLETE" else 0
     except (ValueError, TypeError, KeyError, OSError, AttributeError, RecursionError, OverflowError) as exc:
         parser.exit(2, f"Error: {exc}\n")
