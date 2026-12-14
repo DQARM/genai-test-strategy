@@ -44,6 +44,8 @@ python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path(
 
 [第五階段 B-1](discovery/README.md)為離線、確定性的設計分析。先由 QA 依規格定義因子、步距、分區、適用條件及判準，分開存放測試設計。用 `python3 evals/discover.py check-suite` 重播合成對照，再以 `analyze` 檢查輸入、邊界配對及實際欄位。空白格是審查線索，不直接登錄缺陷。若使用隔離作答，保留原檔與模型來源，另以 `--original` 和 `--proposed` 指定兩份設計。不得拿已見過的情境當成發現未知缺陷的能力證明。詳見[本次驗證](../validation/2026-12-14-phase5b-1/README.md)。
 
+[第五階段 B-2](discovery/sequence.md)接續分析狀態、相鄰序列、失效與復原、觀測來源和時窗。執行 `python3 evals/discover.py check-sequence`，再用 `sequence` 比較設計。重播合成閘道與工單不執行產品或新模型，不代表 AI 已能發現未曝光的失效。見[本次驗證](../validation/2026-12-14-phase5b-2/README.md)。
+
 ## 風險感知的案例改善
 
 [風險評測](improvement/risk.md)以獨立規則限制改寫。執行 `python3 evals/improve.py risk-check` 重播公開對照。用 risk-brief 生成的任務採用前述隔離流程，每個產品獨立交卷，原文、題目、規則、模型及首次量測分開保存。已揭題的紀錄只供探索，保留題細節與答案不得進入 CI。實例見[這次驗證](../validation/2026-12-14-phase5a/README.md)。

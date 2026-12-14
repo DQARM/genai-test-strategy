@@ -194,6 +194,28 @@ def discovery_reports(root):
     return reports
 
 
+def sequence_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        import discover
+    finally:
+        sys.path.pop(0)
+    gateway = discover.load(discover.EXAMPLES / "gateway-sequence.json")
+    queue = discover.load(discover.EXAMPLES / "dispatch-sequence.json")
+    empty = dict(queue, initial="new", states=["new"], events=["submit"], transitions=[], original=[],
+                 proposed=[], exclude=[{"id": "X", "from": "new", "event": "submit", "basis": "本輪排除"}])
+    contexts = dict(queue, contexts=["batch", "補送 & 部分"], states=queue["states"] + ["ghost"])
+    reports = []
+    for label, model, depth in (("閘道", gateway, 2), ("工單", queue, 2), ("空範圍", empty, 2),
+                                ("條件", contexts, 2), ("長序列", gateway, 4)):
+        doc = dict(model, scope=model["scope"] + ' 中文 & <img src=x></script><script>window.injected=true</script>')
+        result = discover.sequence.analyze(doc, depth=depth)
+        path = root / ("序列分析 #4 & 50% " + label + ".html")
+        discover.new_file(path, discover.sequence_report.render(result))
+        reports.append((path, result))
+    return reports
+
+
 def risk_reports(root):
     sys.path.insert(0, str(HERE.parent / "evals"))
     try:
@@ -325,6 +347,8 @@ class ReportBrowserTests(unittest.TestCase):
         risk_cases = risk_reports(Path(temp.name).resolve())
         discovery_script = (HERE / "discovery_checks.js").read_text(encoding="utf-8")
         discovery = discovery_reports(Path(temp.name).resolve())
+        sequence_script = (HERE / "sequence_checks.js").read_text(encoding="utf-8")
+        sequences = sequence_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -335,7 +359,7 @@ class ReportBrowserTests(unittest.TestCase):
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
                 for path, report in (cases + sources + calibration + mutations + plans + improvements
-                                     + risk_cases + discovery):
+                                     + risk_cases + discovery + sequences):
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -343,7 +367,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in discovery:
+                        if (path, report) in sequences:
+                            checks = page.evaluate(sequence_script, report)
+                        elif (path, report) in discovery:
                             checks = page.evaluate(discovery_script, report)
                         elif (path, report) in risk_cases:
                             checks = page.evaluate(risk_script, report)
