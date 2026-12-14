@@ -79,3 +79,9 @@ python maintenance/run_checks.py --browser --output ../browser-results
 執行 `python -m unittest discover -s evals -p test_risk_improve.py -v` 和 `python evals/improve.py risk-check`，再跑完整矩陣與瀏覽器驗證。以獨立列舉核對小型問題的案數與時間組合。檢查同案輸入、斷言與設備，缺失、未估時、規則衝突及搜尋上限均不可假裝有解。離線頁應核對預算不足、可修補、原提案符合、缺估時和設備受阻五種情境。
 
 新評測請依[風險評測流程](evals/improvement/risk.md)先固定必保條件，封存首次答卷與新題觀察後再做補救。實際回答、私有風險資料及已揭題報告不進入公開提交或 CI。維護優先序見[路線圖](ROADMAP.md)。
+
+## 風險探索與覆蓋缺口
+
+執行 `python -m unittest discover -s evals -p test_discover.py -v` 和 `python evals/discover.py check-suite`，再跑完整回歸及瀏覽器工作。[操作與判定方式](evals/discovery/README.md)包含示範刻意留下的缺口。CI 使用 check-suite 核對已知結果，正常重播回傳 0。請勿將分析時的 3 一律視為通過。
+
+維護分區與可行條件時，以獨立列舉覆核完整組合和投影分母。至少保留相同總數但流失條件、成對完整但三因子缺漏、跨界背景不同、斷言分散於不同案例、未知與衝突、合法排除和資料異常的正反例。離線頁面依 JSON 核對比例、分頁、定位、排除、篩選、清除及字元轉義。不得將私有作答或未公開的留題送入 CI，未執行新的模型行為評測時請單獨註明。

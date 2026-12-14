@@ -165,6 +165,35 @@ def improvement_reports(root):
     return reports
 
 
+def discovery_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        import discover
+    finally:
+        sys.path.pop(0)
+    fees = discover.load(discover.EXAMPLES / "fees.json")
+    network = discover.load(discover.EXAMPLES / "network.json")
+    minimal = dict(format="discovery-model-v1", product="exercise", scope="雙模式", basis="示範規格",
+                   factors={"mode": {"values": ["一般", "精簡"]}}, outputs=["visible"],
+                   rules=[dict(id="R", basis="介面契約", when={}, expect=dict(visible=True))],
+                   original=[], proposed=[dict(id=name, input=dict(mode=name), expect=dict(visible=True))
+                                           for name in ("一般", "精簡")])
+    none = dict(minimal, proposed=[], exclude=[dict(id="D", basis="不在測試範圍",
+                                                    when={"mode": ["一般", "精簡"]})])
+    grid = dict(minimal, factors={k: dict(min=0, max=4, step=1, cuts=[2] if k == "x" else [], unit="格")
+                                  for k in ("x", "y")},
+                proposed=[dict(id="左", input=dict(x=1, y=0), expect=dict(visible=True)),
+                          dict(id="右", input=dict(x=2, y=1), expect=dict(visible=True))])
+    reports = []
+    for label, doc in (("費率", fees), ("閘道", network), ("完整", minimal), ("排除", none), ("跨界", grid)):
+        doc["scope"] += ' 中文 & <img src=x></script><script>window.injected=true</script>'
+        result = discover.analysis.analyze(doc)
+        path = root / ("缺口探索 #3 & 20% " + label + ".html")
+        discover.new_file(path, discover.report.render(result))
+        reports.append((path, result))
+    return reports
+
+
 def risk_reports(root):
     sys.path.insert(0, str(HERE.parent / "evals"))
     try:
@@ -294,6 +323,8 @@ class ReportBrowserTests(unittest.TestCase):
         improvements = improvement_reports(Path(temp.name).resolve())
         risk_script = (HERE / "risk_checks.js").read_text(encoding="utf-8")
         risk_cases = risk_reports(Path(temp.name).resolve())
+        discovery_script = (HERE / "discovery_checks.js").read_text(encoding="utf-8")
+        discovery = discovery_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -303,7 +334,8 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources + calibration + mutations + plans + improvements + risk_cases:
+                for path, report in (cases + sources + calibration + mutations + plans + improvements
+                                     + risk_cases + discovery):
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -311,7 +343,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in risk_cases:
+                        if (path, report) in discovery:
+                            checks = page.evaluate(discovery_script, report)
+                        elif (path, report) in risk_cases:
                             checks = page.evaluate(risk_script, report)
                         elif (path, report) in improvements:
                             checks = page.evaluate(improvement_script, report)

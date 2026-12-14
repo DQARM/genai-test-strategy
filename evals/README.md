@@ -40,6 +40,10 @@ python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path(
 
 修改 Skill／reference 的行為規則時跑受影響任務；初始化、訪談、判準、來源權威、審查或共同契約的重大改動跑完整核心集。純錯字／連結修正做靜態檢查並記未跑原因。沒有可用模型或不能隔離時明說未跑，不以工具測試代替。單次通過不代表所有模型穩定通過；跨模型或重複次數由維護者按成本選擇並完整回報，不能只挑最好的一次。
 
+## 規格範圍與覆蓋缺口
+
+[第五階段 B-1](discovery/README.md)為離線、確定性的設計分析。先由 QA 依規格定義因子、步距、分區、適用條件及判準，分開存放測試設計。用 `python3 evals/discover.py check-suite` 重播合成對照，再以 `analyze` 檢查輸入、邊界配對及實際欄位。空白格是審查線索，不直接登錄缺陷。若使用隔離作答，保留原檔與模型來源，另以 `--original` 和 `--proposed` 指定兩份設計。不得拿已見過的情境當成發現未知缺陷的能力證明。詳見[本次驗證](../validation/2026-12-14-phase5b-1/README.md)。
+
 ## 風險感知的案例改善
 
 [風險評測](improvement/risk.md)以獨立規則限制改寫。執行 `python3 evals/improve.py risk-check` 重播公開對照。用 risk-brief 生成的任務採用前述隔離流程，每個產品獨立交卷，原文、題目、規則、模型及首次量測分開保存。已揭題的紀錄只供探索，保留題細節與答案不得進入 CI。實例見[這次驗證](../validation/2026-12-14-phase5a/README.md)。
