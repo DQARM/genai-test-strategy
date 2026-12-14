@@ -89,3 +89,9 @@ python maintenance/run_checks.py --browser --output ../browser-results
 ## 狀態轉移與復原設計
 
 執行 `python3 -m unittest discover -s evals -p test_sequence.py -v` 及 `python3 evals/discover.py check-sequence`，再跑完整回歸與瀏覽器工作。詳見[模型與命令](evals/discovery/sequence.md)。不得讓缺席轉移、未定拒絕、同源回覆或計時不明變成完整證據。用較小狀態圖逐一展開事件序列，核對連續路徑的分母。保留循環、相鄰、不同條件、復原中斷與跨界誤差的正反對照。瀏覽器須驗證離線矩陣、案例定位、來源提示、空範圍與頁面切換。
+
+## AI 風險探索能力校準
+
+執行 `python3 -m unittest discover -s evals -p test_risk_calibrate.py -v` 及 `python3 evals/risk_calibrate.py check-suite`，再跑完整回歸和離線瀏覽器工作。詳見[評測契約](evals/discovery/calibration.md)。CI 僅用公開對照，不呼叫模型。驗證改題、改卷、舊行為換名、重複計分、缺題與污染會被識別。以 JSON 核對儀表板、機率分組、原案流失、空資料、篩選、定位與輸出轉義。
+
+影響受測提示或評分語意時，另行安排獲授權的全新隔離對話和獨立評分，先鎖定清單及未曝光題。未執行須標 NOT_RUN。記錄真實模型及未知設定、首次作答、可見資訊、識別摘要、實際檢出與逐案理由。公開提交只包含彙總及合成對照，私有原文、鍵值、變體和含明細的報告均勿送進 CI。

@@ -45,6 +45,7 @@ def main():
              "optimization": ["evals/optimize.py", "check-suite"],
              "improvement": ["evals/improve.py", "check-suite"],
              "risk-review": ["evals/improve.py", "risk-check"],
+             "risk-calibration": ["evals/risk_calibrate.py", "check-suite"],
              "sequence": ["evals/discover.py", "check-sequence"],
              "discovery": ["evals/discover.py", "check-suite"],
              "repository": ["maintenance/check_repository.py"]}
