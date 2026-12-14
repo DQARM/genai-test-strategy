@@ -92,3 +92,7 @@ python3 "/path/to/genai-test-strategy/scripts/qa_project.py" doctor "/path/to/ex
 若舊測試在建立「規格 #1?.md」時中斷，是檔名含 Windows 保留字元，尚未測到 HTML 連結。現行共用測試使用合法的中文、空白、#、% 與 & 檔名；? 變體只在非 Windows 執行。這是測試資料修正，不更改產品規則。
 
 在技能目錄執行 `py -3 -m unittest discover -s scripts -p "test_qa_project.py" -v`。Symlinks unavailable 或其他 skipped 依實際原因記錄，不當通過；Linux 成功不代表已完成 Windows 驗證。保留升級前版本及可重現錯誤，按實際環境修復再驗證。
+
+## 使用 1.15.0 的放行準備度
+
+保留 schema 1，無須改寫既有紀錄。可從新版目錄呼叫 `python3 scripts/qa_project.py release-readiness "/path/to/project" --baseline BL-001 --sut-version B9 --environment bench-A`。歷史基線缺核可指紋、舊執行缺完整事件或必要對端時，保留歷史資料並列為待核對。先取得適用的原件、核可及實測，勿回填猜測值。[判定與限制](release-readiness.md)列出各種狀態及示例。

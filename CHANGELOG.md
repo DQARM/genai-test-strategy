@@ -2,6 +2,12 @@
 
 本文件保存功能沿革；使用目前流程見 [README.md](README.md)，舊專案處理見 [migration.md](references/migration.md)。手冊與 Python 工具的版號分開。
 
+## 手冊 1.28.0／工具 1.15.0 — 2026-12-14
+
+- 新增 [release-readiness](references/release-readiness.md)，按核定基線、受測版本及環境彙整需求、條件、風險、實測與證據，分開列出阻塞、歷史及待補資料。
+- 新增一頁式離線放行摘要、文字及 JSON 報告。start-run 可選填基線。支援讀取人工重測處置與共用步驟的證據歸屬，沿用 schema 1。
+- 加入合成交付、控制模組與瀏覽器回歸。見[第三階段 A 驗證紀錄](validation/2026-12-14-phase3a/README.md)。
+
 ## 手冊 1.27.0／工具 1.14.0 — 2026-12-13
 
 - 新增 [doctor 離線診斷](references/migration.md#離線版本診斷)。分開顯示安裝來源、執行檔、專案副本與初始化版本。既有 schema 1 不需移轉。

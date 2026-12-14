@@ -1,0 +1,694 @@
+{
+  "baseline": "BL-001",
+  "sut_version": "V6",
+  "environment": "院內部署",
+  "assessed_at": "2026-12-13T19:03:06+00:00",
+  "tool_version": "1.15.0",
+  "status": "NOT_READY",
+  "project": "班務交接系統 · 合成驗證",
+  "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+  "issues": [
+    {
+      "kind": "contract_gap",
+      "level": "blocker",
+      "reason": "部署指紋確認 V6 院內配置，正確身分直連匯出端點回覆 404，維護團隊簽認本版路由未實作匯出端點",
+      "action": "修復已確認的實作落差或提交產品負責人處置",
+      "ids": [
+        "AC-003"
+      ],
+      "refs": [
+        "CMP-001",
+        "SRC-OBS1",
+        "SRC-OBS2",
+        "SRC-OBS3"
+      ],
+      "owner": "維護團隊",
+      "related": [
+        "REQ-003",
+        "RISK-003",
+        "TC-003"
+      ]
+    },
+    {
+      "kind": "history",
+      "level": "info",
+      "reason": "歷史資料不適用 BUILD",
+      "action": "另查指定版本、環境與凍結案例的結果",
+      "ids": [
+        "TC-002"
+      ],
+      "refs": [
+        "RUN-OLD"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "AC-002",
+        "REQ-002",
+        "RISK-002"
+      ]
+    },
+    {
+      "kind": "inconclusive",
+      "level": "gap",
+      "reason": "觀察不足或同時有矛盾結果",
+      "action": "補足同版可判定的觀察",
+      "ids": [
+        "AC-001",
+        "RISK-001",
+        "TC-001"
+      ],
+      "refs": [
+        "RUN-SUMMARY"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "REQ-001"
+      ]
+    },
+    {
+      "kind": "blocked",
+      "level": "gap",
+      "reason": "執行環境或操作受阻",
+      "action": "排除環境問題後補驗",
+      "ids": [
+        "AC-002",
+        "RISK-002",
+        "TC-002"
+      ],
+      "refs": [
+        "RUN-LAB",
+        "RUN-MOCK"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "REQ-002"
+      ]
+    },
+    {
+      "kind": "dependency",
+      "level": "gap",
+      "reason": "peer：缺少本次對端紀錄。",
+      "action": "補驗指定設備、韌體與對端",
+      "ids": [
+        "AC-002",
+        "TC-002"
+      ],
+      "refs": [
+        "RUN-LAB"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "REQ-002",
+        "RISK-002"
+      ]
+    },
+    {
+      "kind": "dependency",
+      "level": "info",
+      "reason": "peer：實際對端模式與案例要求不符。",
+      "action": "補驗指定設備、韌體與對端",
+      "ids": [
+        "AC-002",
+        "TC-002"
+      ],
+      "refs": [
+        "RUN-MOCK"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "REQ-002",
+        "RISK-002"
+      ]
+    },
+    {
+      "kind": "not_run",
+      "level": "gap",
+      "reason": "缺可用的當版執行結果",
+      "action": "安排指定版本及環境的測試",
+      "ids": [
+        "AC-003",
+        "RISK-003",
+        "TC-003"
+      ],
+      "refs": [
+        "RUN-EXPORT"
+      ],
+      "owner": "UNKNOWN",
+      "related": [
+        "REQ-003"
+      ]
+    },
+    {
+      "kind": "risk",
+      "level": "gap",
+      "reason": "高風險尚未驗證",
+      "action": "核對風險與補驗範圍",
+      "ids": [
+        "RISK-001",
+        "TC-001"
+      ],
+      "refs": [],
+      "owner": "合成測試團隊",
+      "related": [
+        "AC-001",
+        "REQ-001"
+      ]
+    },
+    {
+      "kind": "risk",
+      "level": "gap",
+      "reason": "高風險尚未驗證",
+      "action": "核對風險與補驗範圍",
+      "ids": [
+        "RISK-002",
+        "TC-002"
+      ],
+      "refs": [],
+      "owner": "合成測試團隊",
+      "related": [
+        "AC-002",
+        "REQ-002"
+      ]
+    },
+    {
+      "kind": "risk",
+      "level": "gap",
+      "reason": "高風險尚未驗證",
+      "action": "核對風險與補驗範圍",
+      "ids": [
+        "RISK-003",
+        "TC-003"
+      ],
+      "refs": [],
+      "owner": "合成測試團隊",
+      "related": [
+        "AC-003",
+        "REQ-003"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "id": "RUN-EXPORT",
+      "case_id": "TC-003",
+      "status": "NOT_RUN",
+      "sut_version": "V6",
+      "environment": "院內部署",
+      "applicable": true,
+      "valid": true,
+      "errors": [],
+      "excluded": [],
+      "dependencies": [],
+      "steps": [
+        {
+          "n": 1,
+          "actual": null,
+          "status": "NOT_RUN",
+          "at": null,
+          "evidence": []
+        }
+      ],
+      "finished_at": "UNKNOWN",
+      "corrections": [],
+      "sha256": "c0ac2cfe9e423f072de019c141ee0eb956eb02580816894a6ba7961ceb8281b4",
+      "revision": 1,
+      "started_at": "UNKNOWN",
+      "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+      "baseline_id": "UNKNOWN",
+      "operator": "UNKNOWN",
+      "binding": "DESIGN_DIGEST",
+      "dependency_gaps": []
+    },
+    {
+      "id": "RUN-LAB",
+      "case_id": "TC-002",
+      "status": "BLOCKED",
+      "sut_version": "V6",
+      "environment": "院內部署",
+      "applicable": true,
+      "valid": true,
+      "errors": [],
+      "excluded": [],
+      "dependencies": [],
+      "steps": [
+        {
+          "n": 1,
+          "status": "BLOCKED",
+          "actual": "出口代理在送件前拒絕連線",
+          "at": "2026-11-15T10:00:01Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-LAB 觀測 #1 & 50%.log",
+              "sha256": "68e104c746b937fc05f16261af2d7357797c49099bab781694895b0ffc612612"
+            }
+          ]
+        }
+      ],
+      "finished_at": "2026-11-15T10:00:30Z",
+      "corrections": [],
+      "sha256": "c8c5f8e892e9a49d1bcf4c1a382595f569e90205574e17658c4c39db5676845c",
+      "revision": 1,
+      "started_at": "2026-11-15T10:00:00Z",
+      "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+      "baseline_id": "UNKNOWN",
+      "operator": "synthetic-operator",
+      "binding": "DESIGN_DIGEST",
+      "dependency_gaps": [
+        "peer：缺少本次對端紀錄。"
+      ]
+    },
+    {
+      "id": "RUN-MOCK",
+      "case_id": "TC-002",
+      "status": "INCONCLUSIVE",
+      "sut_version": "V6",
+      "environment": "院內部署",
+      "applicable": true,
+      "valid": true,
+      "errors": [],
+      "excluded": [],
+      "dependencies": [
+        {
+          "key": "peer",
+          "target": "DW-5 / FW 2.3",
+          "mode": "simulated",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-MOCK 觀測 #1 & 50%.log",
+              "sha256": "3e49f0401315473eea26c0cd4523be3f7e45248c27929461124c757d94cfc0ae"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "status": "PASS",
+          "actual": "固定回應 LAB-001",
+          "at": "2026-11-14T10:00:01Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-MOCK 觀測 #1 & 50%.log",
+              "sha256": "3e49f0401315473eea26c0cd4523be3f7e45248c27929461124c757d94cfc0ae"
+            }
+          ]
+        }
+      ],
+      "finished_at": "2026-11-14T10:00:30Z",
+      "corrections": [],
+      "sha256": "263e45bcee459ec19f647c9e5239920e662e83f7b8ed2929f4a6817768d88510",
+      "revision": 1,
+      "started_at": "2026-11-14T10:00:00Z",
+      "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+      "baseline_id": "UNKNOWN",
+      "operator": "synthetic-operator",
+      "binding": "DESIGN_DIGEST",
+      "dependency_gaps": [
+        "peer：實際對端模式與案例要求不符。"
+      ]
+    },
+    {
+      "id": "RUN-OLD",
+      "case_id": "TC-002",
+      "status": "PASS",
+      "sut_version": "V5",
+      "environment": "院內部署",
+      "applicable": false,
+      "valid": true,
+      "errors": [],
+      "excluded": [
+        "BUILD"
+      ],
+      "dependencies": [
+        {
+          "key": "peer",
+          "target": "DW-5 / FW 2.3",
+          "mode": "real",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-OLD 觀測 #1 & 50%.log",
+              "sha256": "ece7f61a7ff9a32f04fb80ed62d24723d6223c6afdca8e3df022d684199d63cb"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "status": "PASS",
+          "actual": "V5 實體站收件",
+          "at": "2026-11-14T10:00:01Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-OLD 觀測 #1 & 50%.log",
+              "sha256": "ece7f61a7ff9a32f04fb80ed62d24723d6223c6afdca8e3df022d684199d63cb"
+            }
+          ]
+        }
+      ],
+      "finished_at": "2026-11-14T10:00:30Z",
+      "corrections": [],
+      "sha256": "f13b2f7ab2241c6812a7db6139c8e3f2148425149a4cad5b85a623a71d8b3585",
+      "revision": 1,
+      "started_at": "2026-11-14T10:00:00Z",
+      "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+      "baseline_id": "UNKNOWN",
+      "operator": "synthetic-operator",
+      "binding": "DESIGN_DIGEST",
+      "dependency_gaps": []
+    },
+    {
+      "id": "RUN-SUMMARY",
+      "case_id": "TC-001",
+      "status": "INCONCLUSIVE",
+      "sut_version": "V6",
+      "environment": "院內部署",
+      "applicable": true,
+      "valid": true,
+      "errors": [],
+      "excluded": [],
+      "dependencies": [],
+      "steps": [
+        {
+          "n": 1,
+          "status": "PASS",
+          "actual": "HTTP 200",
+          "at": "2026-11-14T10:00:01Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-SUMMARY 觀測 #1 & 50%.log",
+              "sha256": "b5c11451b9c48104cdac7429597ca067d21d6ce8885dd1a45e7ccf8f885bf3a8"
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "status": "INCONCLUSIVE",
+          "actual": "無摘要本文，無法比對 T8",
+          "at": "2026-11-14T10:00:02Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-SUMMARY 觀測 #1 & 50%.log",
+              "sha256": "b5c11451b9c48104cdac7429597ca067d21d6ce8885dd1a45e7ccf8f885bf3a8"
+            }
+          ]
+        }
+      ],
+      "finished_at": "2026-11-14T10:00:30Z",
+      "corrections": [],
+      "sha256": "cbb46530930da24fff0567f8494aa61b2fb81eee562a68aff5eb0c01d4c98218",
+      "revision": 1,
+      "started_at": "2026-11-14T10:00:00Z",
+      "artifact_digest": "de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf",
+      "baseline_id": "UNKNOWN",
+      "operator": "synthetic-operator",
+      "binding": "DESIGN_DIGEST",
+      "dependency_gaps": []
+    }
+  ],
+  "coverage": {
+    "requirements": {
+      "numerator": 0,
+      "denominator": 3,
+      "percent": 0.0
+    },
+    "acceptance": {
+      "numerator": 0,
+      "denominator": 3,
+      "percent": 0.0
+    },
+    "risks": {
+      "numerator": 0,
+      "denominator": 3,
+      "percent": 0.0
+    },
+    "design": {
+      "numerator": 3,
+      "denominator": 3,
+      "percent": 100.0
+    },
+    "created": {
+      "numerator": 3,
+      "denominator": 3,
+      "percent": 100.0
+    },
+    "reviewed": {
+      "numerator": 3,
+      "denominator": 3,
+      "percent": 100.0
+    },
+    "baselined": {
+      "numerator": 3,
+      "denominator": 3,
+      "percent": 100.0
+    },
+    "execution": {
+      "numerator": 1,
+      "denominator": 3,
+      "percent": 33.33
+    },
+    "valid_evidence": {
+      "numerator": 0,
+      "denominator": 3,
+      "percent": 0.0
+    }
+  },
+  "trace": [
+    {
+      "id": "AC-001",
+      "type": "acceptance",
+      "label": "只列已決事項，含設備 K9 與工單 407",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "case_ids": [
+        "TC-001"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "AC-002",
+      "type": "acceptance",
+      "label": "DW-5 韌體 2.3 回傳可追溯的收件編號",
+      "requirement_ids": [
+        "REQ-002"
+      ],
+      "case_ids": [
+        "TC-002"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "AC-003",
+      "type": "acceptance",
+      "label": "提供已約定的匯出端點及交接單",
+      "requirement_ids": [
+        "REQ-003"
+      ],
+      "case_ids": [
+        "TC-003"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "REQ-001",
+      "type": "requirement",
+      "label": "摘要保留已決派工",
+      "ac_ids": [
+        "AC-001"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "REQ-002",
+      "type": "requirement",
+      "label": "實體派工站收件",
+      "ac_ids": [
+        "AC-002"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "REQ-003",
+      "type": "requirement",
+      "label": "院內版匯出交接單",
+      "ac_ids": [
+        "AC-003"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "RISK-001",
+      "type": "risk",
+      "label": "摘要保留已決派工不符合交付約定",
+      "severity": "high",
+      "priority": "P1",
+      "high": true,
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "case_ids": [
+        "TC-001"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "RISK-002",
+      "type": "risk",
+      "label": "實體派工站收件不符合交付約定",
+      "severity": "high",
+      "priority": "P1",
+      "high": true,
+      "requirement_ids": [
+        "REQ-002"
+      ],
+      "case_ids": [
+        "TC-002"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "RISK-003",
+      "type": "risk",
+      "label": "院內版匯出交接單不符合交付約定",
+      "severity": "high",
+      "priority": "P1",
+      "high": true,
+      "requirement_ids": [
+        "REQ-003"
+      ],
+      "case_ids": [
+        "TC-003"
+      ],
+      "satisfied": false
+    },
+    {
+      "id": "TC-001",
+      "label": "摘要保留已決派工",
+      "type": "case",
+      "status": "INCONCLUSIVE",
+      "ac_ids": [
+        "AC-001"
+      ],
+      "risk_ids": [
+        "RISK-001"
+      ],
+      "run_ids": [
+        "RUN-SUMMARY"
+      ],
+      "assertions": {
+        "AC-001": [
+          1,
+          2
+        ]
+      },
+      "supported": [],
+      "required_dependencies": [],
+      "reviewed": true,
+      "executed": true,
+      "valid_evidence": false,
+      "satisfied": false
+    },
+    {
+      "id": "TC-002",
+      "label": "實體派工站收件",
+      "type": "case",
+      "status": "BLOCKED",
+      "ac_ids": [
+        "AC-002"
+      ],
+      "risk_ids": [
+        "RISK-002"
+      ],
+      "run_ids": [
+        "RUN-LAB",
+        "RUN-MOCK"
+      ],
+      "assertions": {
+        "AC-002": [
+          1
+        ]
+      },
+      "supported": [],
+      "required_dependencies": [
+        {
+          "key": "peer",
+          "target": "DW-5 / FW 2.3",
+          "mode": "real"
+        }
+      ],
+      "reviewed": true,
+      "executed": false,
+      "valid_evidence": false,
+      "satisfied": false
+    },
+    {
+      "id": "TC-003",
+      "label": "院內版匯出交接單",
+      "type": "case",
+      "status": "NOT_RUN",
+      "ac_ids": [
+        "AC-003"
+      ],
+      "risk_ids": [
+        "RISK-003"
+      ],
+      "run_ids": [
+        "RUN-EXPORT"
+      ],
+      "assertions": {
+        "AC-003": [
+          1
+        ]
+      },
+      "supported": [],
+      "required_dependencies": [],
+      "reviewed": true,
+      "executed": false,
+      "valid_evidence": false,
+      "satisfied": false
+    }
+  ],
+  "high_risk_unverified": [
+    "RISK-001",
+    "RISK-002",
+    "RISK-003"
+  ],
+  "residual_risks": [],
+  "resolutions": [],
+  "execution": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "INCONCLUSIVE": 1,
+    "NOT_RUN": 1,
+    "IN_PROGRESS": 0
+  },
+  "uncovered_requirements": [],
+  "uncovered_acceptance": [],
+  "unverified_cases": [
+    "TC-001",
+    "TC-002",
+    "TC-003"
+  ],
+  "contracts": [
+    {
+      "id": "CMP-001",
+      "status": "gap",
+      "ids": [
+        "AC-003"
+      ],
+      "observed": "部署指紋確認 V6 院內配置，正確身分直連匯出端點回覆 404，維護團隊簽認本版路由未實作匯出端點",
+      "errors": []
+    }
+  ],
+  "note": "僅供人工放行審查。未執行產品、核准出貨或接受風險。",
+  "actions": [
+    "修復已確認的實作落差或提交產品負責人處置",
+    "補足同版可判定的觀察",
+    "排除環境問題後補驗",
+    "補驗指定設備、韌體與對端",
+    "安排指定版本及環境的測試",
+    "核對風險與補驗範圍"
+  ]
+}

@@ -42,3 +42,7 @@ python maintenance/run_checks.py --browser --output ../browser-results
 - 文件採 CommonMark 解析並支援表格、圖片、參考式連結與 HTML 的 href、src。檢查根目錄、references、scripts、skills、evals、maintenance 及 validation 各批次 README。排除封存內的原始回覆、工作區和程式碼範例。只解析連結，不執行 Markdown 指令，不連線查外站。一般標題、重名標題和自訂 HTML ID 可核對，特殊表情或標點的錨點仍可能與 GitHub 有差異。
 - 語法解析不代表完成 Python 3.10 的執行環境測試。篩選與連結以瀏覽器實際操作，未做逐像素版面比對。
 - 歷史重算使用封存回覆與原判定，沒有重新呼叫模型或操作產品。變更行為規則時另依 [行為評測](evals/README.md) 執行。工具診斷與升級見 [移轉說明](references/migration.md)。
+
+## 放行準備度回歸
+
+[放行評估](references/release-readiness.md)沿用上述兩項維護命令及 CI 矩陣。單獨重跑可用 `python -m unittest discover -s scripts -p test_release.py -v`。檢查凍結範圍、唯讀性、不適用的舊證據、失敗與重測處置及逐項追溯。瀏覽器工作在原報告之外另開合成交付、空資料、損壞紀錄、受阻、可送審與重測頁面，核對計數、跳轉、篩選與離線限制。測試均不得連接產品。行為驗證另依 [評測流程](evals/README.md)。

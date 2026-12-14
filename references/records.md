@@ -233,3 +233,11 @@ python3 qa/tools/qa_project.py record-run . --id RUN-001 --input qa/run-input.js
 | status | OK 無診斷異常，WARN 需注意，皆傳回 0。ERROR 表示必要結構不完整或 schema 無法確認相容，傳回 1。命令列參數錯誤傳回 2 |
 
 診斷僅確認所列結構與版本，無法證明檔案相同、資料內容合格或產品通過。`check`、審查及實測仍各自執行。
+
+## 放行評估輸入與輸出
+
+[放行準備度](release-readiness.md) 是從既有紀錄讀出的報告，不另建一份專案狀態。沿用 schema 1。除核定範圍外的執行建議不能縮減評估分母。
+
+- 如需明列尚無 AC 的承諾，可於基線建立前在 scope 選填 selected_requirement_ids。清單只能引用需求 ID，不能剔除由條件及風險追到的需求。可在 scope.high_risk_ids 列出專案認定的高風險 ID。兩者均應由範圍決策支持，屬於設計指紋的一部分。
+- start-run 選填 `--baseline BL-001`，核對凍結內容及選定案例後在新 RUN 記 baseline_id。既有資料不回填。未明列基線時，放行評估以完整設計和案例快照核對適用性。
+- 選填的人工處置輸入獨立於 registry 及既有 RUN，僅於明確提供時核對。格式、參照範圍、證據、結束碼及 JSON 欄位見[使用說明](release-readiness.md)。

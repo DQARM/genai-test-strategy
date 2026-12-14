@@ -20,7 +20,7 @@ import zipfile
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 DESIGN_POLICY = "coverage-items-v1"
 METHOD_POLICY = "design-choices-v1"
 RISK_POLICY = "requirement-risk-v1"
@@ -1318,7 +1318,8 @@ def inspect(root, gate="draft"):
                 for step in charter.get(key, []):
                     require(step, ["action", "verify"], exp_id + "." + key)
     selected = scope.get("selected_case_ids", [])
-    for key, group in (("selected_ac_ids", "acceptance"), ("selected_risk_ids", "risks"),
+    for key, group in (("selected_requirement_ids", "requirements"), ("high_risk_ids", "risks"),
+                       ("selected_ac_ids", "acceptance"), ("selected_risk_ids", "risks"),
                        ("selected_scenario_ids", "scenarios")):
         refs(scope.get(key, []), group, "scope")
     for cid in selected:
@@ -3846,6 +3847,12 @@ def start_run(args, root):
            "started_at": None, "finished_at": None, "operator": None,
            "steps": initial_steps(case),
            "notes": "No test has been executed by start-run. Bind a real build; preserve relevant dirty changes separately."}
+    if getattr(args, "baseline", None):
+        bl = read(safe(root, "qa/baselines/" + valid_id(args.baseline) + ".json"))
+        if (bl.get("id") != args.baseline or bl.get("artifact_digest") != run["artifact_digest"]
+                or bl.get("snapshot") != data or args.case not in reg["scope"]["selected_case_ids"]):
+            fail("Baseline does not match the selected case or current design")
+        run["baseline_id"] = args.baseline
     write(path, run, exclusive=True)
     print(str(path))
 
@@ -4230,13 +4237,742 @@ def check_run(args, root):
     return bool(errors)
 
 
+# Release evidence is a projection. Nothing below initializes a project or updates a record.
+RELEASE_CODES = {"READY_FOR_REVIEW": 0, "NOT_READY": 3, "INSUFFICIENT_EVIDENCE": 4, UNKNOWN: 5}
+RELEASE_METRICS = {
+    "requirements": "需求符合", "acceptance": "驗收條件符合", "risks": "風險已驗證",
+    "design": "驗收條件已有斷言", "created": "已建立案例", "reviewed": "四輪獨立審查",
+    "baselined": "已納入基線", "execution": "已有實測", "valid_evidence": "具有效判定證據",
+}
+RELEASE_STATES = ("PASS", "FAIL", "BLOCKED", "INCONCLUSIVE", "NOT_RUN", "IN_PROGRESS")
+RECORD_ERRORS = (ValueError, KeyError, AttributeError, TypeError, OSError, RecursionError, IndexError)
+
+
+def release_metric(n, total):
+    return {"numerator": n, "denominator": total, "percent": round(n * 100 / total, 2) if total else None}
+
+
+def release_ids(values):
+    if not isinstance(values, list) or any(not isinstance(v, str) or not meaningful(v) for v in values):
+        fail("Expected a list of record identifiers")
+    if len(set(values)) != len(values):
+        fail("Duplicate identifiers in the release scope")
+    return set(values)
+
+
+def release_maps(reg):
+    groups = {}
+    for group in GROUPS:
+        rows = reg.get(group, [])
+        keys = release_ids([r["id"] for r in rows])
+        if keys.intersection(key for index in groups.values() for key in index):
+            fail("Duplicate registry identifier")
+        groups[group] = {r["id"]: r for r in rows}
+    return groups
+
+
+def release_review(root, baseline, selected, issue):
+    """Check frozen review coverage and human dispositions, never infer release approval."""
+    rounds = {cid: set() for cid in selected}
+    residual = []
+    for review in baseline.get("reviews", []):
+        if review.get("artifact_digest") != baseline["artifact_digest"]:
+            continue
+        checked = release_ids(review.get("checked_case_ids", [])) & selected
+        if review.get("independence") in ("human", "fresh-session") and all(
+                meaningful(review.get(k)) for k in ("reviewer", "session", "at", "rounds")):
+            for cid in checked:
+                rounds[cid].update(review["rounds"])
+        for finding in review.get("findings", []):
+            disposition = finding.get("disposition", {})
+            targets = release_ids(finding.get("case_ids", []))
+            if targets and not targets & selected and not finding.get("rule_refs"):
+                continue
+            status = finding.get("status")
+            accepted = status == "accepted-risk" and meaningful(finding.get("residual_risk"))
+            refs = [review.get("id", UNKNOWN), finding.get("id", UNKNOWN)]
+            if not approval_ok(root, disposition) or not (accepted or status in ("fixed", "dismissed")):
+                issue("review_disposition", "審查發現缺有效處置依據", "核對處置原文及決策人", targets, refs)
+            elif accepted:
+                residual.append({"id": refs[1], "case_ids": sorted(targets or checked),
+                                 "reason": finding["residual_risk"], "by": disposition["by"],
+                                 "evidence_ref": disposition["evidence_ref"], "type": "accepted-risk"})
+    return {cid for cid, done in rounds.items() if set(ROUNDS) <= done}, residual
+
+
+def release_run(root, path, baseline, build, environment, selected):
+    """Separate the original verdict from its admissibility for this release."""
+    row = {"id": path.stem, "case_id": UNKNOWN, "status": UNKNOWN, "sut_version": UNKNOWN,
+           "environment": UNKNOWN, "applicable": False, "valid": False, "errors": [], "excluded": [],
+           "dependencies": [], "steps": [], "finished_at": UNKNOWN, "corrections": []}
+    try:
+        run = read(safe(root, path.relative_to(root)))
+        cid = run["case_id"]
+        if not isinstance(cid, str):
+            fail("Invalid case identifier")
+        row.update(case_id=cid, sha256=file_hash(path), revision=run["case_snapshot"].get("revision", UNKNOWN),
+                   started_at=run.get("started_at") or UNKNOWN, finished_at=run.get("finished_at") or UNKNOWN,
+                   sut_version=run.get("sut_version") or UNKNOWN, environment=run.get("environment") or UNKNOWN,
+                   status=run.get("status", UNKNOWN), dependencies=run.get("actual_dependencies", []),
+                   steps=run.get("steps", []), artifact_digest=run.get("artifact_digest", UNKNOWN),
+                   baseline_id=run.get("baseline_id", UNKNOWN), operator=run.get("operator") or UNKNOWN)
+        if run.get("recording_status") == "in-progress":
+            row["status"] = "IN_PROGRESS"
+        row["corrections"] = [{"reason": e["reason"], "before": e["before"]["status"],
+                               "after": e["after"]["status"], "by": e["operator"]}
+                              for e in run.get("recording_events", []) if e.get("reason")]
+        row["binding"] = "EXPLICIT" if "baseline_id" in run else "DESIGN_DIGEST"
+        excluded = row["excluded"]
+        if cid not in selected:
+            excluded.append("OUT_OF_SCOPE")
+        for key, expected, code in (("sut_version", build, "BUILD"), ("environment", environment, "ENVIRONMENT"),
+                                    ("artifact_digest", baseline["artifact_digest"], "DESIGN")):
+            if row[key] != expected:
+                excluded.append(code)
+        if "baseline_id" in run and run["baseline_id"] != baseline["id"]:
+            excluded.append("BASELINE")
+        if cid in selected and run.get("case_snapshot") != baseline["snapshot"]["cases"].get(cid):
+            excluded.append("CASE_REVISION")
+        row["applicable"] = not excluded
+        errors = row["errors"]
+        errors.extend(run_problems(root, run, path.stem))
+        row["dependency_gaps"] = dependency_gaps(run["case_snapshot"], row["dependencies"])
+        for entry in row["steps"] + row["dependencies"]:
+            for e in entry.get("evidence", []):
+                if nonblank_hash(safe(root, e["path"])) is None:
+                    errors.append("Empty or missing evidence: " + e["path"])
+        if row["status"] not in RELEASE_STATES:
+            errors.append("Invalid result")
+        if row["status"] not in ("NOT_RUN", "IN_PROGRESS"):
+            if run.get("recording_status") != "finalized":
+                errors.append("缺少明確的完成事件，舊紀錄保留供核對")
+            if not all(isinstance(run.get(k), str) and meaningful(run[k])
+                       for k in ("operator", "started_at", "finished_at")):
+                errors.append("缺少執行人或時間")
+        if any(e.get("before") == "FAIL" and e.get("after") != "FAIL" for e in row["corrections"]):
+            errors.append("曾更正已完成的失敗，請核對更正原因與原始證據")
+        row["valid"] = not errors
+    except RECORD_ERRORS as exc:
+        row["errors"].append(f"無法核對執行紀錄 {path.name} ({type(exc).__name__})")
+        if not isinstance(row["steps"], list) or any(not isinstance(s, dict) for s in row["steps"]):
+            row["steps"] = []
+    return row
+
+
+class ReleaseAssessment:
+    """A frozen design, a specific SUT/environment and the evidence supporting that claim."""
+
+    def __init__(self, root, baseline, build, environment, decisions=None):
+        self.root = root.resolve()
+        self.target = {"baseline": valid_id(baseline), "sut_version": build, "environment": environment}
+        self.decisions = decisions
+        self.issues = []
+        self.history = []
+        self.traces = []
+        self.report = {
+            **self.target, "assessed_at": now(), "tool_version": VERSION, "status": UNKNOWN,
+            "project": UNKNOWN, "artifact_digest": UNKNOWN, "issues": self.issues, "history": self.history,
+            "coverage": {k: release_metric(0, 0) for k in RELEASE_METRICS}, "trace": self.traces,
+            "high_risk_unverified": [], "residual_risks": [], "resolutions": [],
+            "execution": dict.fromkeys(RELEASE_STATES, 0), "uncovered_requirements": [],
+            "uncovered_acceptance": [], "unverified_cases": [], "contracts": [],
+            "note": "僅供人工放行審查。未執行產品、核准出貨或接受風險。",
+        }
+
+    def issue(self, kind, reason, action, ids=(), refs=(), owner=UNKNOWN, level="gap"):
+        self.issues.append({"kind": kind, "level": level, "reason": reason, "action": action,
+                            "ids": sorted(set(ids)), "refs": sorted(set(refs)), "owner": owner or UNKNOWN})
+
+    def evaluate(self):
+        try:
+            if not all(meaningful(x) for x in self.target.values()):
+                fail("請提供明確的基線、產品版本及環境")
+            self.load_baseline()
+            self.check_scope()
+            self.check_design()
+            self.check_questions_and_contracts()
+            self.check_execution()
+            self.summarize()
+        except RECORD_ERRORS as exc:
+            detail = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+            self.issue("unknown", "無法建立可靠範圍或讀取紀錄 " + detail,
+                       "檢查專案、基線、資料格式及原始證據", level="unknown")
+        levels = {x["level"] for x in self.issues}
+        self.report["status"] = ("NOT_READY" if "blocker" in levels else UNKNOWN if "unknown" in levels
+                                 else "INSUFFICIENT_EVIDENCE" if "gap" in levels else "READY_FOR_REVIEW")
+        # Make each finding directly navigable without counting related items twice.
+        for issue in self.issues:
+            related = set(issue["ids"])
+            for kind, fields in (("case", ("ac_ids", "risk_ids")), ("acceptance", ("requirement_ids",))):
+                linked_to = related.copy()
+                for row in self.traces:
+                    if row["type"] == kind and (row["id"] in linked_to or any(
+                            linked_to.intersection(row.get(k, [])) for k in fields)):
+                        related.add(row["id"])
+                        for field in fields:
+                            related.update(row.get(field, []))
+            issue["related"] = sorted(related - set(issue["ids"]))
+        self.report["actions"] = list(dict.fromkeys(x["action"] for x in self.issues if x["level"] != "info"))
+        if not self.report["actions"]:
+            self.report["actions"].append("提交授權人員核對原始觀察、限制與剩餘風險")
+        return self.report
+
+    def load_baseline(self):
+        root = self.root
+        marker = read(safe(root, ".qa-project.json"))
+        self.bl = read(safe(root, "qa/baselines/" + self.target["baseline"] + ".json"))
+        snap = self.bl["snapshot"]
+        self.reg = snap["registry"]
+        self.cases = snap["cases"]
+        self.current = artifacts(root)
+        for obj in (marker, self.reg, self.current["registry"]):
+            if type(obj.get("schema_version")) is not int or obj["schema_version"] != 1:
+                fail("僅支援 schema 1")
+        if self.bl["id"] != self.target["baseline"] or self.bl["artifact_digest"] != digest(snap):
+            fail("基線編號或設計指紋不符")
+        self.report.update(artifact_digest=self.bl["artifact_digest"], project=self.reg["project"].get("name", UNKNOWN))
+        self.maps = release_maps(self.reg)
+        self.live = release_maps(self.current["registry"])
+        self.scope = self.reg["scope"]
+        self.selected = release_ids(self.scope["selected_case_ids"])
+        if self.selected.intersection(k for index in self.maps.values() for k in index):
+            fail("案例與登錄項目編號重複")
+        approval = self.bl["approval"]
+        if (approval.get("artifact_digest") != self.bl["artifact_digest"]
+                or release_ids(approval["case_ids"]) != self.selected):
+            fail("案例核可範圍或指紋不符")
+        if not approval.get("evidence_sha256") or not approval_ok(root, approval):
+            self.issue("approval", "缺少可核對的基線核可原文或指紋", "核對凍結核可與原件")
+        self.reviewed, risks = release_review(root, self.bl, self.selected, self.issue)
+        self.report["residual_risks"].extend(risks)
+        for cid in sorted(self.selected - self.reviewed):
+            self.issue("review", "缺完整四輪獨立審查", "核對選定案例的審查紀錄", [cid])
+
+    def check_scope(self):
+        scope = self.scope
+        self.acs = release_ids(scope["selected_ac_ids"])
+        self.risks = release_ids(scope["selected_risk_ids"])
+        self.reqs, linked_risks = risk_scope(self.reg, self.cases)
+        self.reqs.update(release_ids(scope.get("selected_requirement_ids", [])))
+        if not self.acs or not self.selected or not self.reqs:
+            self.issue("scope", "缺少可評估的核定範圍", "確認需求、驗收條件及案例分母", level="unknown")
+        self.risk_links = linked_risks | self.risks | {
+            rid for rid, row in self.maps["risks"].items()
+            if self.reqs.intersection(ref_list(row.get("requirement_ids")))}
+        if release_ids(scope.get("high_risk_ids", [])) - self.maps["risks"].keys():
+            fail("高風險清單無法對應登錄資料")
+        self.flat = {k: v for index in self.maps.values() for k, v in index.items()}
+        self.flat.update(self.cases)
+        seeds = self.acs | self.reqs | self.risks | self.selected | release_ids(scope.get("selected_scenario_ids", []))
+        seeds.add(scope["decision_ref"])
+        for group in ("coverage_items", "design_choices", "contract_assessments"):
+            for key, row in self.maps[group].items():
+                if seeds.intersection(record_dependencies(row)):
+                    seeds.add(key)
+        self.active = dependency_closure(self.flat, seeds)
+        if not self.scope.get("decision_ref") or self.scope["decision_ref"] not in self.maps["decisions"]:
+            fail("缺少基線範圍的決策")
+        for key in sorted(self.active - self.flat.keys()):
+            self.issue("missing", "核定範圍內缺少紀錄", "補齊原始資料或確認範圍", [key])
+        # Unassigned requirements remain visible, separate from a deliberately excluded AC.
+        linked = {r for ac in self.maps["acceptance"].values() for r in ac["requirement_ids"]}
+        for rid, row in self.maps["requirements"].items():
+            if rid not in self.reqs and rid not in linked and row.get("status") != "superseded":
+                level = "info" if "selected_requirement_ids" in scope else "gap"
+                self.issue("unassigned", "需求無驗收條件，未納入核定分母", "確認是否納入放行範圍", [rid], level=level)
+        for risk_id in sorted(self.risk_links - self.risks):
+            risk = self.maps["risks"].get(risk_id, {})
+            if risk.get("disposition") == "defer" and meaningful(risk.get("residual_risk")) and any(
+                    approval_ok(self.root, self.maps["decisions"].get(d)) for d in risk.get("decision_refs", [])):
+                self.report["residual_risks"].append({"id": risk_id, "type": "defer", "reason": risk["residual_risk"],
+                                                      "by": risk.get("owner", UNKNOWN), "evidence_ref": risk["decision_refs"]})
+            else:
+                self.issue("risk_scope", "關聯風險未選取且缺明確處置", "確認風險取捨及殘餘風險", [risk_id])
+
+    def check_design(self):
+        """A newer unrelated question must not invalidate a frozen case."""
+        snap = self.bl["snapshot"]
+        changed = set()
+        for key in ("plan", "strategy"):
+            if snap.get(key) != self.current.get(key):
+                changed.add(key)
+        for key in ("project", "scope"):
+            if self.reg.get(key) != self.current["registry"].get(key):
+                changed.add(key)
+        for cid in self.selected:
+            if self.cases.get(cid) != self.current["cases"].get(cid):
+                changed.add(cid)
+        for group in GROUPS:
+            if group in ("questions", "contract_assessments"):
+                continue
+            for key in self.active & self.maps[group].keys():
+                if self.maps[group][key] != self.live[group].get(key):
+                    changed.add(key)
+        for key in self.active & self.flat.keys():
+            row = self.flat[key]
+            for item in (row, row.get("confirmation") or {}):
+                if item.get("evidence_ref"):
+                    ref = item["evidence_ref"].split("#")[0]
+                    expected = snap.get("decision_evidence_hashes", {}).get(ref)
+                    if not expected or self.current["decision_evidence_hashes"].get(ref) != expected:
+                        changed.add(key)
+        for sid in self.active & self.maps["sources"].keys():
+            source = self.maps["sources"][sid]
+            for entry in source.get("readings", []):
+                for item in entry.get("evidence_refs", []):
+                    rel = item["path"]
+                    expected = snap.get("source_reading_evidence_hashes", {}).get(rel)
+                    if not expected or self.current.get("source_reading_evidence_hashes", {}).get(rel) != expected:
+                        changed.add(sid)
+            try:
+                if not source.get("sha256") or file_hash(safe(self.root, source["path"])) != source["sha256"]:
+                    changed.add(sid)
+            except RECORD_ERRORS:
+                changed.add(sid)
+        self.changed = changed
+        if changed:
+            self.issue("design_changed", "設計、依據或範圍與基線不一致", "核對變更影響，必要時重審、重建基線及補驗",
+                       changed, [self.bl["id"]])
+        for group, ids in (("requirements", self.reqs), ("acceptance", self.acs)):
+            for key in sorted(ids):
+                obj = self.maps[group].get(key, {})
+                if obj.get("status") != "confirmed" or not approval_ok(self.root, obj.get("confirmation")):
+                    self.issue("unconfirmed", "需求或驗收條件缺確認依據", "取得原始確認並核對版次", [key])
+                    self.changed.add(key)
+
+    def check_questions_and_contracts(self):
+        known = self.flat.keys() | self.current["cases"].keys()
+        for index in self.live.values():
+            known = known | index.keys()
+        for qid, question in {**self.maps["questions"], **self.live["questions"]}.items():
+            # Removing a flag or narrowing an open question is not a disposition.
+            frozen = self.maps["questions"].get(qid, {})
+            stages = release_ids(question.get("blocks", []))
+            affected = []
+            for version in (frozen, question):
+                if "release" in release_ids(version.get("blocks", [])):
+                    affected.append(release_ids(version.get("impact_ids", [])) or {"ALL"})
+            if stages - {"baseline", "execution", "release"}:
+                self.issue("unknown_stage", "無法辨認問題的阻塞階段", "核對問題階段", refs=[qid])
+            if not affected:
+                continue
+            targets = set().union(*affected)
+            if targets and "ALL" not in targets and not targets & self.active:
+                if not targets <= known:
+                    self.issue("unknown_impact", "放行問題的影響對象不明", "確認影響範圍", targets, [qid])
+                continue
+            if question.get("status") == "resolved" and any(
+                    approval_ok(self.root, self.live["decisions"].get(d)) for d in question.get("decision_refs", [])):
+                continue
+            self.issue("release_question", question.get("text") or "未解放行問題", "確認產品決策與處置原文",
+                       targets or ["ALL"], [qid], question.get("owner"), "blocker")
+        for key, cmp in {**self.maps["contract_assessments"], **self.live["contract_assessments"]}.items():
+            ids = release_ids(cmp.get("ac_ids", [])) | release_ids(cmp.get("requirement_ids", []))
+            if not ids.intersection(self.reqs | self.acs):
+                continue
+            if any(meaningful(cmp.get(k)) and cmp[k] != self.target[v]
+                   for k, v in (("target_build", "sut_version"), ("environment", "environment"))):
+                continue
+            refs = [key] + cmp.get("observation_refs", [])
+            problems = contract_assessment_problems(self.root, cmp, self.live)
+            for sid in cmp.get("observation_refs", []) + ([cmp["contract_ref"]] if cmp.get("contract_ref") else []):
+                src = self.live["sources"].get(sid, {})
+                try:
+                    if not src.get("sha256") or nonblank_hash(safe(self.root, src["path"])) != src["sha256"]:
+                        problems.append(sid + " 指紋不符")
+                except RECORD_ERRORS:
+                    problems.append(sid + " 缺少原件")
+            self.report["contracts"].append({"id": key, "status": cmp.get("status", UNKNOWN), "ids": sorted(ids),
+                                             "observed": cmp.get("observed") or UNKNOWN, "errors": problems})
+            if problems:
+                self.issue("contract_evidence", "條款比對證據不足 " + " / ".join(problems),
+                           "複核契約版本、觀測與來源", ids, refs)
+            elif cmp["status"] == "gap":
+                self.issue("contract_gap", cmp["observed"], "修復已確認的實作落差或提交產品負責人處置",
+                           ids, refs, cmp.get("owner"), "blocker")
+            elif cmp["status"] != "match":
+                self.issue("contract_" + cmp["status"], cmp.get("scope_basis") or "未完成條款比對",
+                           "補齊同版同環境的直接觀察", ids, refs)
+        # A changed or removed finding must never silently erase an earlier product gap.
+        for key, old in self.maps["contract_assessments"].items():
+            if (old.get("status") == "gap" and key in self.active and old != self.live["contract_assessments"].get(key)
+                    and (old.get("target_build"), old.get("environment")) ==
+                    (self.target["sut_version"], self.target["environment"])):
+                self.issue("contract_change", "基線的產品落差紀錄已變更", "核對處置並重建適用基線",
+                           old.get("ac_ids", []), [key], level="blocker")
+
+    def check_execution(self):
+        directory = safe(self.root, "qa/runs")
+        if not directory.is_dir():
+            self.issue("run_store", "缺少執行紀錄目錄", "尋回紀錄或安排實測")
+        for path in sorted(directory.glob("*.json")):
+            run = release_run(self.root, path, self.bl, self.target["sut_version"], self.target["environment"], self.selected)
+            self.history.append(run)
+            cid = run["case_id"]
+            if cid not in self.selected and cid != UNKNOWN:
+                continue
+            if run["errors"]:
+                level = "info" if run["excluded"] and run["sut_version"] != UNKNOWN else "gap"
+                self.issue("invalid_run", " / ".join(run["errors"]), "核對原始紀錄、事件與證據指紋",
+                           [cid], [run["id"]], level=level)
+            if run["excluded"]:
+                self.issue("history", "歷史資料不適用 " + ", ".join(run["excluded"]),
+                           "另查指定版本、環境與凍結案例的結果", [cid], [run["id"]], level="info")
+        self.closed = set()
+        self.confirmed = set()
+        if self.decisions:
+            try:
+                self.read_decisions()
+            except RECORD_ERRORS:
+                self.closed.clear()
+                self.confirmed.clear()
+                self.report["resolutions"].clear()
+                self.issue("invalid_decisions", "無法核對人工判讀檔與本次目標",
+                           "確認檔案格式、基線、版本與環境", refs=[self.decisions], level="unknown")
+        self.by_case = {cid: [] for cid in self.selected}
+        for row in self.history:
+            if row["applicable"] and row["valid"]:
+                self.by_case[row["case_id"]].append(row)
+
+    def read_decisions(self):
+        """Optional out-of-band evidence, bound to the exact target and original RUN bytes."""
+        doc = read(safe(self.root, self.decisions))
+        if any(doc.get(k) != v for k, v in {**self.target, "artifact_digest": self.bl["artifact_digest"]}.items()):
+            fail("人工處置與本次評估目標不符")
+        runs = {r["id"]: r for r in self.history if r["applicable"] and r["valid"]}
+        if not isinstance(doc["decisions"], list):
+            fail("人工判讀資料須為陣列")
+        for item in doc["decisions"]:
+            try:
+                if (not approval_ok(self.root, item) or not item.get("evidence_sha256")
+                        or not isinstance(item.get("reason"), str) or not meaningful(item["reason"])):
+                    fail("缺少人工處置、理由或證據指紋")
+                row = runs[item["run_id"]]
+                if row["sha256"] != item["run_sha256"]:
+                    fail("執行紀錄已變更")
+                if item["kind"] == "resolved":
+                    retest = runs[item["retest_id"]]
+                    if (row["status"] != "FAIL" or retest["status"] != "PASS" or row["case_id"] != retest["case_id"]
+                            or retest["sha256"] != item["retest_sha256"]
+                            or execution_time(retest["started_at"]) <= execution_time(row["finished_at"])
+                            or execution_time(item["at"]) < execution_time(retest["finished_at"])):
+                        fail("缺同案有效重測或處置時序不符")
+                    self.closed.add(row["id"])
+                elif item["kind"] == "assertion":
+                    step = next((s for s in row["steps"] if s["n"] == item["n"]), None)
+                    if (row["status"] != "PASS" or not step or execution_time(item["at"]) < execution_time(row["finished_at"])
+                            or item["path"] not in [e["path"] for e in step["evidence"]]):
+                        fail("缺實測步驟與判準佐證")
+                    case = self.cases[row["case_id"]]
+                    if type(item["n"]) is not int or not any(
+                            item["ac_id"] in check["rule_refs"] for design_step in case["steps"]
+                            if design_step["n"] == item["n"] for check in design_step["checks"]):
+                        fail("非本步驟判準")
+                    self.confirmed.add((row["id"], item["n"], item["ac_id"]))
+                else:
+                    fail("未支援的處置類型")
+                self.report["resolutions"].append(item)
+            except RECORD_ERRORS:
+                self.issue("invalid_decision", "無法核對人工判讀或重測處置", "核對適用範圍、執行檔案指紋與人工原件",
+                           refs=[self.decisions])
+
+    def case_result(self, cid):
+        case = self.cases.get(cid, {})
+        rows = self.by_case[cid]
+        refs = [r["id"] for r in rows]
+        claimed = release_ids(case.get("ac_ids", [])) & self.acs
+        risks = release_ids(case.get("risk_ids", [])) & self.risks
+        checks, bindings = {}, {}
+        for step in case.get("steps", []):
+            for check in step.get("checks", []):
+                if meaningful(check.get("expected")):
+                    rules = release_ids(check["rule_refs"])
+                    bindings.setdefault(step["n"], set()).update(rules)
+                    for aid in rules & claimed:
+                        checks.setdefault(aid, set()).add(step["n"])
+        asserted = set(checks)
+        if not asserted or claimed - asserted or case.get("status") != "ready" or case.get("id") != cid:
+            self.issue("assertion", "缺少就緒案例或實際驗收斷言", "確認每項驗收條件對應的步驟與預期結果",
+                       {cid} | (claimed - asserted))
+        failed = [r["id"] for r in rows if r["status"] == "FAIL" and r["id"] not in self.closed]
+        if failed:
+            self.issue("product_failure", "產品失敗仍缺處置或有效重測", "追查失敗並保存處置與獨立重測",
+                       {cid} | claimed | risks, failed, case.get("owner"), "blocker")
+        # A later attempt can cover a previous interruption, but cannot close a failure.
+        completed = [r for r in rows if r["status"] in ("PASS", "FAIL", "BLOCKED", "INCONCLUSIVE")]
+        last = max((execution_time(r["finished_at"]) for r in completed), default=None)
+        latest = [r for r in completed if execution_time(r["finished_at"]) == last]
+        statuses = {r["status"] for r in latest or rows}
+        if failed:
+            state = "FAIL"
+        elif len(statuses) > 1 and latest:
+            state = "INCONCLUSIVE"
+        else:
+            state = next((s for s in ("BLOCKED", "INCONCLUSIVE", "PASS", "IN_PROGRESS") if s in statuses), "NOT_RUN")
+        self.report["execution"][state] += 1
+        if state not in ("PASS", "FAIL"):
+            reasons = {"BLOCKED": ("執行環境或操作受阻", "排除環境問題後補驗"),
+                       "INCONCLUSIVE": ("觀察不足或同時有矛盾結果", "補足同版可判定的觀察"),
+                       "IN_PROGRESS": ("尚在登錄", "完成本次執行並核對證據"),
+                       "NOT_RUN": ("缺可用的當版執行結果", "安排指定版本及環境的測試")}
+            self.issue(state.lower(), *reasons[state], {cid} | claimed | risks, refs, case.get("owner"))
+        for r in rows:
+            if r["dependency_gaps"]:
+                self.issue("dependency", " ".join(r["dependency_gaps"]), "補驗指定設備、韌體與對端",
+                           {cid} | claimed, [r["id"]], level="gap" if r in latest else "info")
+            if r["status"] == "IN_PROGRESS" and state != "IN_PROGRESS":
+                self.issue("unfinished", "仍有未完成的執行", "確認登錄中結果及其影響", [cid], [r["id"]])
+        supported = set()
+        if state == "PASS" and not self.changed:
+            for aid, steps in checks.items():
+                # One operator verdict per step. Sharing it across different ACs needs explicit attribution.
+                if all(all(len(bindings[n]) == 1 or (r["id"], n, aid) in self.confirmed
+                           for n in steps) for r in latest):
+                    supported.add(aid)
+                else:
+                    self.issue("shared_observation", "共用步驟缺逐項驗收證據", "核對各判準的觀察與證據歸屬",
+                               [cid, aid], [r["id"] for r in latest])
+        tested = any(not r["dependency_gaps"] and any(s["status"] in ("PASS", "FAIL", "INCONCLUSIVE")
+                     for s in r["steps"]) for r in completed)
+        valid = any(r["status"] in ("PASS", "FAIL") for r in completed) and not self.changed
+        return {"id": cid, "label": case.get("title", UNKNOWN), "type": "case", "status": state,
+                "ac_ids": sorted(claimed), "risk_ids": sorted(risks), "run_ids": refs,
+                "assertions": {aid: sorted(steps) for aid, steps in checks.items()}, "supported": sorted(supported),
+                "required_dependencies": case.get("environment", {}).get("required_dependencies", []),
+                "reviewed": cid in self.reviewed, "executed": tested, "valid_evidence": valid,
+                "satisfied": bool(claimed) and claimed <= supported and cid in self.reviewed}
+
+    def summarize(self):
+        cases = [self.case_result(cid) for cid in sorted(self.selected)]
+        good_ac, designed = set(), set()
+        for aid in sorted(self.acs):
+            ac = self.maps["acceptance"].get(aid, {})
+            linked = [c for c in cases if aid in c["ac_ids"]]
+            if any(aid in c["assertions"] for c in linked):
+                designed.add(aid)
+            else:
+                self.issue("uncovered_ac", "驗收條件缺選定案例斷言", "補足案例與可核對的觀察", [aid])
+            if not ac.get("requirement_ids"):
+                self.issue("orphan_ac", "缺父需求", "核對驗收範圍與需求", [aid])
+            if (linked and ac.get("requirement_ids") and all(aid in c["supported"] and c["reviewed"] for c in linked)
+                    and not any(i["kind"].startswith("contract_") and aid in i["ids"] and i["level"] != "info"
+                                for i in self.issues)):
+                good_ac.add(aid)
+            self.traces.append({"id": aid, "type": "acceptance", "label": ac.get("text", UNKNOWN),
+                                "requirement_ids": ac.get("requirement_ids", []), "case_ids": [c["id"] for c in linked],
+                                "satisfied": aid in good_ac})
+        good_req, high, good_risk = set(), [], set()
+        for rid in sorted(self.reqs):
+            req = self.maps["requirements"].get(rid, {})
+            aids = {a for a in self.acs if rid in self.maps["acceptance"].get(a, {}).get("requirement_ids", [])}
+            if not aids or aids - designed:
+                self.report["uncovered_requirements"].append(rid)
+                self.issue("uncovered_requirement", "需求缺驗收條件或測試設計", "確認驗收條件與案例", {rid} | aids)
+            if aids and aids <= good_ac:
+                good_req.add(rid)
+            self.traces.append({"id": rid, "type": "requirement", "label": req.get("text", UNKNOWN),
+                                "ac_ids": sorted(aids), "satisfied": rid in good_req})
+        criteria = self.reg["project"].get("risk_criteria", {})
+        explicit = release_ids(self.scope.get("high_risk_ids", []))
+        for rid in sorted(self.risks):
+            risk = self.maps["risks"].get(rid, {})
+            linked = [c for c in cases if rid in c["risk_ids"]]
+            severity = risk.get("severity", UNKNOWN)
+            is_high = rid in explicit or (criteria.get("status") == "confirmed"
+                                         and severity in criteria.get("severity", {})
+                                         and str(severity).casefold() in ("high", "高"))
+            if linked and all(c["satisfied"] and set(c["ac_ids"]) <= good_ac for c in linked):
+                good_risk.add(rid)
+            else:
+                if is_high:
+                    high.append(rid)
+                self.issue("risk", "高風險尚未驗證" if is_high else "風險未完成驗證", "核對風險與補驗範圍",
+                           {rid} | {c["id"] for c in linked}, owner=risk.get("owner"))
+            self.traces.append({"id": rid, "type": "risk", "label": risk.get("failure", UNKNOWN),
+                                "severity": severity, "priority": risk.get("priority", UNKNOWN), "high": is_high,
+                                "requirement_ids": risk.get("requirement_ids", []), "case_ids": [c["id"] for c in linked],
+                                "satisfied": rid in good_risk})
+        for row in cases:
+            row["satisfied"] = row["satisfied"] and set(row["ac_ids"]) <= good_ac
+        self.traces.extend(cases)
+        self.report.update(high_risk_unverified=high, uncovered_acceptance=sorted(self.acs - designed),
+                           unverified_cases=[c["id"] for c in cases if not c["satisfied"]])
+        counts = {"requirements": (len(good_req), len(self.reqs)), "acceptance": (len(good_ac), len(self.acs)),
+                  "risks": (len(good_risk), len(self.risks)), "design": (len(designed), len(self.acs))}
+        for k, n in (("created", len(self.selected & self.cases.keys())), ("reviewed", len(self.reviewed)),
+                     ("baselined", len(self.selected & self.cases.keys())), ("execution", sum(c["executed"] for c in cases)),
+                     ("valid_evidence", sum(c["valid_evidence"] for c in cases))):
+            counts[k] = n, len(cases)
+        self.report["coverage"] = {k: release_metric(*v) for k, v in counts.items()}
+
+
+def release_text(report):
+    lines = [f"Release Readiness  {report['status']}",
+             "  /  ".join(report[k] for k in ("baseline", "sut_version", "environment", "assessed_at")),
+             "  ".join(f"{k} {v}" for k, v in report["execution"].items())]
+    for key, metric in report["coverage"].items():
+        percent = UNKNOWN if metric["percent"] is None else f"{metric['percent']:g}%"
+        lines.append(f"{RELEASE_METRICS[key]}  {metric['numerator']}/{metric['denominator']}  {percent}")
+    for item in report["issues"]:
+        lines.append(f"[{item['level']}] {' '.join(item['ids'] + item['refs'])}  {item['reason']}  "
+                     f"{item['action']}  {item['owner']}")
+    for row in report["residual_risks"]:
+        lines.append(f"[{row['type']}] {row['id']}  {row['reason']}")
+    for row in report["resolutions"]:
+        lines.append(f"[{row['kind']}] {row['run_id']}  {row['reason']}")
+    return "\n".join(lines + [report["note"]])
+
+
+def release_html(report):
+    """Self-contained report. Only escaped text is interpolated, never executable code or raw URLs."""
+    def e(x):
+        return escape(str(x), quote=True)
+
+    traces, history = report["trace"], report["history"]
+    anchors = {r["id"]: f"item-{i}" for i, r in enumerate(traces + history)}
+    high = set(report["high_risk_unverified"])
+
+    def links(ids):
+        return " ".join(f'<a href="#{anchors[x]}">{e(x)}</a>' if x in anchors else e(x)
+                        for x in dict.fromkeys(ids)) or UNKNOWN
+
+    def details(value):
+        return e(json.dumps(value, ensure_ascii=False, indent=2))
+
+    def expand(value, label):
+        return f'<details><summary>{label}</summary><pre>{details(value)}</pre></details>'
+
+    out = ["""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>放行準備度評估 · Release Readiness</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162e43;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 22px 68px}header,section,nav{border-radius:14px;background:white;
+margin-bottom:16px;padding:20px 24px;border:1px solid #dbe3eb;overflow-wrap:anywhere}
+header{background:#102e43;color:#fff;padding:26px;border:0;border-top:5px solid #43c3b6}
+h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#536776}header small{color:#c6d9e6}
+b,code{font-variant-numeric:tabular-nums}code{font-size:14px}strong{display:block;font-size:21px}
+a{color:#086b79;text-underline-offset:3px;font-weight:600}a+ a{margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px}
+.stat{background:#f0f5f9;border-radius:8px;padding:12px;border-left:3px solid #2b8395}
+#verdict{font-size:clamp(17px,3vw,30px);color:#8ce5cb}#verdict[data-stop=true]{color:#ffcc95}
+article{padding:14px 0;border-top:1px solid #e3e9ef;scroll-margin-top:12px}article:target{background:#fff1ce;outline:3px solid #c4810b}
+article p{margin:4px 0}button,input,select{font:inherit;border:1px solid #8295a4;padding:7px 10px;border-radius:6px;
+background:#fff;color:inherit;max-width:100%}button{color:white;background:#135a6e;cursor:pointer}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}summary{color:#075864;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;font-size:13px}
+.tag{display:inline-block;background:#e2eef3;padding:2px 7px;border-radius:4px;font-size:13px}
+.warn{color:#963821;font-weight:600}progress{width:100%;height:7px;accent-color:#087d79}
+@media(max-width:520px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,header{padding:14px}}
+@media print{nav{display:none}article,.stat{break-inside:avoid}header{color:#162e43;background:white}header small,#verdict{color:inherit!important}}
+</style></head><body><main><header><small>QA　 /　 RELEASE READINESS</small>"""]
+    status = report["status"]
+    reason = next((i["reason"] for level in ("blocker", "unknown", "gap") for i in report["issues"]
+                   if i["level"] == level), "核定範圍已有相符的驗證證據，可送人工審查。")
+    out.append(f'<h1>{e(report["project"])}　放行準備度</h1>'
+               f'<strong id="verdict" data-stop="{str(status != "READY_FOR_REVIEW").lower()}">{e(status)}</strong>'
+               f'<p id="reason">{e(reason)}</p>'
+               f'<p>版本 {e(report["sut_version"])}　環境 {e(report["environment"])}　基線 {e(report["baseline"])}</p>'
+               f'<small>{e(report["assessed_at"])}　·　工具 {e(report["tool_version"])}　·　{e(report["note"])}</small></header>')
+    for group, heading in (("execution", "案例執行結果"), ("coverage", "核定範圍與覆蓋率")):
+        out.append(f'<section><h2>{heading}</h2><div class="grid">')
+        for k, value in report[group].items():
+            if group == "execution":
+                body = f'<small>{k}</small><strong>{value}</strong>'
+            else:
+                n, total, pct = value["numerator"], value["denominator"], value["percent"]
+                percent = UNKNOWN if pct is None else f"{pct:g}%"
+                body = f'<small>{RELEASE_METRICS[k]}</small><strong>{n} / {total}</strong><b>{percent}</b>'
+                if total:
+                    body += f'<progress max="{total}" value="{n}" aria-label="{RELEASE_METRICS[k]}"></progress>'
+            out.append(f'<div class="stat" id="{group}-{k}">{body}</div>')
+        out.append("</div></section>")
+    out.append("""<nav aria-label="問題篩選"><label>問題類型 <select id="kind">
+<option value="">全部</option><option value="blocker">放行阻塞</option><option value="high">未驗高風險</option>
+<option value="gap">證據缺口</option><option value="info">歷史與提示</option></select></label>
+<input id="search" type="search" placeholder="編號或關鍵字" aria-label="編號或關鍵字">
+<button type="button" id="clear">清除篩選</button><output id="count" aria-live="polite"></output>
+<a href="#trace">追溯</a><a href="#history">執行歷史</a></nav>""")
+    out.append('<section><h2>未驗證的高風險</h2>' + (links(sorted(high)) if high else "無已辨識項目") + "</section>")
+    for key, label in (("blocker", "放行阻塞"), ("gap", "證據缺口與未知事項"), ("info", "歷史與適用限制")):
+        out.append(f'<section id="{key}"><h2>{label}</h2>')
+        items = [i for i in report["issues"] if ("gap" if i["level"] == "unknown" else i["level"]) == key]
+        for i in items:
+            tags = key + (" high" if high.intersection(i["ids"]) else "")
+            out.append(f'<article data-tags="{tags}"><span class="tag">{e(i["kind"])}</span> '
+                       f'<b>{e(i["reason"])}</b><p>{links(i["ids"] + i["related"] + i["refs"])}</p>'
+                       f'<small>{e(i["action"])}　·　負責人 {e(i["owner"])}</small></article>')
+        if not items:
+            out.append("無已列項目")
+        out.append("</section>")
+    out.append('<section id="trace"><h2>需求、條件、風險與案例追溯</h2>')
+    for i, row in enumerate(traces):
+        ids = [v for k in ("requirement_ids", "ac_ids", "risk_ids", "case_ids", "run_ids") for v in row.get(k, [])]
+        label = "有符合證據" if row["satisfied"] else "待核對"
+        out.append(f'<article id="item-{i}"><b>{e(row["id"])}　{e(row["label"])}</b> '
+                   f'<span class="tag">{label}</span><p>{links(ids)}</p>{expand(row, "查看依據")}</article>')
+    for cmp in report["contracts"]:
+        out.append(f'<article>{e(cmp["id"])}　{e(cmp["status"])}　{links(cmp["ids"])}'
+                   f'{expand(cmp, "檢視條款比對")}</article>')
+    out.append('</section><section id="history"><h2>歷史結果及重測</h2>')
+    if not history:
+        out.append("無可用紀錄")
+    for i, row in enumerate(history, len(traces)):
+        note = "不適用" if row["excluded"] else "紀錄異常" if row["errors"] else "目標相符"
+        out.append(f'<article id="item-{i}"><b>{e(row["id"])}　{e(row["status"])}</b>　{e(row["sut_version"])}'
+                   f'　{e(row["environment"])}　{links([row["case_id"]])}　<span class="tag">{note}</span>'
+                   f'<p>{e(row["finished_at"])}　{e(", ".join(row["excluded"]))}</p>'
+                   f'{expand(row, "檢視觀察、對端、證據及更正")}</article>')
+    out.append('</section><section><h2>剩餘風險、例外與處置</h2>')
+    for row in report["residual_risks"] + report["resolutions"]:
+        out.append(f'<article>{e(row["reason"])}　{e(row["by"])}{expand(row, "處置紀錄")}</article>')
+    if not report["residual_risks"] and not report["resolutions"]:
+        out.append("未登錄可核對的處置")
+    out.append('</section><section><h2>建議下一步</h2><ol>')
+    out.extend(f'<li>{e(action)}</li>' for action in report["actions"])
+    out.append("""</ol></section></main><script>
+const kind=document.querySelector('#kind'), search=document.querySelector('#search');
+const items=Array.from(document.querySelectorAll('[data-tags]'));
+function filterIssues(){
+  const term=search.value.trim().toLowerCase();
+  for(const item of items) item.hidden=(kind.value && !item.dataset.tags.split(' ').includes(kind.value))
+    || !item.textContent.toLowerCase().includes(term);
+  document.querySelector('#count').textContent=items.filter(i=>!i.hidden).length+' / '+items.length+' 項';
+}
+kind.addEventListener('change',filterIssues);
+search.addEventListener('input',filterIssues);
+document.querySelector('#clear').addEventListener('click',()=>{kind.value='';search.value='';filterIssues()});
+filterIssues();
+</script></body></html>""")
+    return "".join(out)
+
+
+def release_readiness(args, root):
+    result = ReleaseAssessment(root, args.baseline, args.sut_version, args.environment, args.decisions).evaluate()
+    if args.html:
+        if args.html.suffix.lower() not in (".html", ".htm"):
+            fail("Use a new .html or .htm report path")
+        html = release_html(result)
+        with args.html.open("x", encoding="utf-8") as out:
+            out.write(html)
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else release_text(result))
+    return RELEASE_CODES[result["status"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "doctor", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
+    for name in ("init", "doctor", "release-readiness", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
         p = sub.add_parser(name)
         p.add_argument("root", help="Accessible local project root (quote paths containing spaces)")
+        if name == "release-readiness":
+            p.add_argument("--baseline", required=True, help="Frozen case baseline ID")
+            p.add_argument("--sut-version", required=True, help="Exact SUT build")
+            p.add_argument("--environment", required=True, help="Exact deployment/test environment")
+            p.add_argument("--json", action="store_true", help="Print JSON instead of text")
+            p.add_argument("--html", type=Path, help="Create a new standalone report at this path")
+            p.add_argument("--decisions", help="Optional project-relative, human-authored decisions JSON")
         if name == "doctor":
             p.add_argument("--json", action="store_true", help="Print machine-readable diagnostics")
             p.add_argument("--install-dir", type=Path, help="Local strategy installation or reference directory")
@@ -4281,12 +5017,14 @@ def main():
         if name == "baseline":
             p.add_argument("--approval", required=True, help="Project-relative human approval JSON")
         if name == "start-run":
+            p.add_argument("--baseline", help="Optionally bind the run to this exact matching baseline")
             p.add_argument("--case", required=True)
             p.add_argument("--sut-version", required=True)
             p.add_argument("--environment", required=True)
     args = parser.parse_args()
     root = Path(args.root).expanduser().resolve()
     try:
+        if args.cmd == "release-readiness": return release_readiness(args, root)
         if args.cmd == "doctor": return doctor(args, root)
         if args.cmd == "init": init(args, root)
         elif args.cmd in ("record-qa", "record-reading"): record_registry_entry(args, root)

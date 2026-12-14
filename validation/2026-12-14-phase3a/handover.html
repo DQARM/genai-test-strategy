@@ -1,0 +1,444 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>放行準備度評估 · Release Readiness</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162e43;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 22px 68px}header,section,nav{border-radius:14px;background:white;
+margin-bottom:16px;padding:20px 24px;border:1px solid #dbe3eb;overflow-wrap:anywhere}
+header{background:#102e43;color:#fff;padding:26px;border:0;border-top:5px solid #43c3b6}
+h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#536776}header small{color:#c6d9e6}
+b,code{font-variant-numeric:tabular-nums}code{font-size:14px}strong{display:block;font-size:21px}
+a{color:#086b79;text-underline-offset:3px;font-weight:600}a+ a{margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px}
+.stat{background:#f0f5f9;border-radius:8px;padding:12px;border-left:3px solid #2b8395}
+#verdict{font-size:clamp(17px,3vw,30px);color:#8ce5cb}#verdict[data-stop=true]{color:#ffcc95}
+article{padding:14px 0;border-top:1px solid #e3e9ef;scroll-margin-top:12px}article:target{background:#fff1ce;outline:3px solid #c4810b}
+article p{margin:4px 0}button,input,select{font:inherit;border:1px solid #8295a4;padding:7px 10px;border-radius:6px;
+background:#fff;color:inherit;max-width:100%}button{color:white;background:#135a6e;cursor:pointer}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}summary{color:#075864;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;font-size:13px}
+.tag{display:inline-block;background:#e2eef3;padding:2px 7px;border-radius:4px;font-size:13px}
+.warn{color:#963821;font-weight:600}progress{width:100%;height:7px;accent-color:#087d79}
+@media(max-width:520px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,header{padding:14px}}
+@media print{nav{display:none}article,.stat{break-inside:avoid}header{color:#162e43;background:white}header small,#verdict{color:inherit!important}}
+</style></head><body><main><header><small>QA　 /　 RELEASE READINESS</small><h1>班務交接系統 · 合成驗證　放行準備度</h1><strong id="verdict" data-stop="true">NOT_READY</strong><p id="reason">部署指紋確認 V6 院內配置，正確身分直連匯出端點回覆 404，維護團隊簽認本版路由未實作匯出端點</p><p>版本 V6　環境 院內部署　基線 BL-001</p><small>2026-12-13T19:03:06+00:00　·　工具 1.15.0　·　僅供人工放行審查。未執行產品、核准出貨或接受風險。</small></header><section><h2>案例執行結果</h2><div class="grid"><div class="stat" id="execution-PASS"><small>PASS</small><strong>0</strong></div><div class="stat" id="execution-FAIL"><small>FAIL</small><strong>0</strong></div><div class="stat" id="execution-BLOCKED"><small>BLOCKED</small><strong>1</strong></div><div class="stat" id="execution-INCONCLUSIVE"><small>INCONCLUSIVE</small><strong>1</strong></div><div class="stat" id="execution-NOT_RUN"><small>NOT_RUN</small><strong>1</strong></div><div class="stat" id="execution-IN_PROGRESS"><small>IN_PROGRESS</small><strong>0</strong></div></div></section><section><h2>核定範圍與覆蓋率</h2><div class="grid"><div class="stat" id="coverage-requirements"><small>需求符合</small><strong>0 / 3</strong><b>0%</b><progress max="3" value="0" aria-label="需求符合"></progress></div><div class="stat" id="coverage-acceptance"><small>驗收條件符合</small><strong>0 / 3</strong><b>0%</b><progress max="3" value="0" aria-label="驗收條件符合"></progress></div><div class="stat" id="coverage-risks"><small>風險已驗證</small><strong>0 / 3</strong><b>0%</b><progress max="3" value="0" aria-label="風險已驗證"></progress></div><div class="stat" id="coverage-design"><small>驗收條件已有斷言</small><strong>3 / 3</strong><b>100%</b><progress max="3" value="3" aria-label="驗收條件已有斷言"></progress></div><div class="stat" id="coverage-created"><small>已建立案例</small><strong>3 / 3</strong><b>100%</b><progress max="3" value="3" aria-label="已建立案例"></progress></div><div class="stat" id="coverage-reviewed"><small>四輪獨立審查</small><strong>3 / 3</strong><b>100%</b><progress max="3" value="3" aria-label="四輪獨立審查"></progress></div><div class="stat" id="coverage-baselined"><small>已納入基線</small><strong>3 / 3</strong><b>100%</b><progress max="3" value="3" aria-label="已納入基線"></progress></div><div class="stat" id="coverage-execution"><small>已有實測</small><strong>1 / 3</strong><b>33.33%</b><progress max="3" value="1" aria-label="已有實測"></progress></div><div class="stat" id="coverage-valid_evidence"><small>具有效判定證據</small><strong>0 / 3</strong><b>0%</b><progress max="3" value="0" aria-label="具有效判定證據"></progress></div></div></section><nav aria-label="問題篩選"><label>問題類型 <select id="kind">
+<option value="">全部</option><option value="blocker">放行阻塞</option><option value="high">未驗高風險</option>
+<option value="gap">證據缺口</option><option value="info">歷史與提示</option></select></label>
+<input id="search" type="search" placeholder="編號或關鍵字" aria-label="編號或關鍵字">
+<button type="button" id="clear">清除篩選</button><output id="count" aria-live="polite"></output>
+<a href="#trace">追溯</a><a href="#history">執行歷史</a></nav><section><h2>未驗證的高風險</h2><a href="#item-6">RISK-001</a> <a href="#item-7">RISK-002</a> <a href="#item-8">RISK-003</a></section><section id="blocker"><h2>放行阻塞</h2><article data-tags="blocker"><span class="tag">contract_gap</span> <b>部署指紋確認 V6 院內配置，正確身分直連匯出端點回覆 404，維護團隊簽認本版路由未實作匯出端點</b><p><a href="#item-2">AC-003</a> <a href="#item-5">REQ-003</a> <a href="#item-8">RISK-003</a> <a href="#item-11">TC-003</a> CMP-001 SRC-OBS1 SRC-OBS2 SRC-OBS3</p><small>修復已確認的實作落差或提交產品負責人處置　·　負責人 維護團隊</small></article></section><section id="gap"><h2>證據缺口與未知事項</h2><article data-tags="gap high"><span class="tag">inconclusive</span> <b>觀察不足或同時有矛盾結果</b><p><a href="#item-0">AC-001</a> <a href="#item-6">RISK-001</a> <a href="#item-9">TC-001</a> <a href="#item-3">REQ-001</a> <a href="#item-16">RUN-SUMMARY</a></p><small>補足同版可判定的觀察　·　負責人 UNKNOWN</small></article><article data-tags="gap high"><span class="tag">blocked</span> <b>執行環境或操作受阻</b><p><a href="#item-1">AC-002</a> <a href="#item-7">RISK-002</a> <a href="#item-10">TC-002</a> <a href="#item-4">REQ-002</a> <a href="#item-13">RUN-LAB</a> <a href="#item-14">RUN-MOCK</a></p><small>排除環境問題後補驗　·　負責人 UNKNOWN</small></article><article data-tags="gap"><span class="tag">dependency</span> <b>peer：缺少本次對端紀錄。</b><p><a href="#item-1">AC-002</a> <a href="#item-10">TC-002</a> <a href="#item-4">REQ-002</a> <a href="#item-7">RISK-002</a> <a href="#item-13">RUN-LAB</a></p><small>補驗指定設備、韌體與對端　·　負責人 UNKNOWN</small></article><article data-tags="gap high"><span class="tag">not_run</span> <b>缺可用的當版執行結果</b><p><a href="#item-2">AC-003</a> <a href="#item-8">RISK-003</a> <a href="#item-11">TC-003</a> <a href="#item-5">REQ-003</a> <a href="#item-12">RUN-EXPORT</a></p><small>安排指定版本及環境的測試　·　負責人 UNKNOWN</small></article><article data-tags="gap high"><span class="tag">risk</span> <b>高風險尚未驗證</b><p><a href="#item-6">RISK-001</a> <a href="#item-9">TC-001</a> <a href="#item-0">AC-001</a> <a href="#item-3">REQ-001</a></p><small>核對風險與補驗範圍　·　負責人 合成測試團隊</small></article><article data-tags="gap high"><span class="tag">risk</span> <b>高風險尚未驗證</b><p><a href="#item-7">RISK-002</a> <a href="#item-10">TC-002</a> <a href="#item-1">AC-002</a> <a href="#item-4">REQ-002</a></p><small>核對風險與補驗範圍　·　負責人 合成測試團隊</small></article><article data-tags="gap high"><span class="tag">risk</span> <b>高風險尚未驗證</b><p><a href="#item-8">RISK-003</a> <a href="#item-11">TC-003</a> <a href="#item-2">AC-003</a> <a href="#item-5">REQ-003</a></p><small>核對風險與補驗範圍　·　負責人 合成測試團隊</small></article></section><section id="info"><h2>歷史與適用限制</h2><article data-tags="info"><span class="tag">history</span> <b>歷史資料不適用 BUILD</b><p><a href="#item-10">TC-002</a> <a href="#item-1">AC-002</a> <a href="#item-4">REQ-002</a> <a href="#item-7">RISK-002</a> <a href="#item-15">RUN-OLD</a></p><small>另查指定版本、環境與凍結案例的結果　·　負責人 UNKNOWN</small></article><article data-tags="info"><span class="tag">dependency</span> <b>peer：實際對端模式與案例要求不符。</b><p><a href="#item-1">AC-002</a> <a href="#item-10">TC-002</a> <a href="#item-4">REQ-002</a> <a href="#item-7">RISK-002</a> <a href="#item-14">RUN-MOCK</a></p><small>補驗指定設備、韌體與對端　·　負責人 UNKNOWN</small></article></section><section id="trace"><h2>需求、條件、風險與案例追溯</h2><article id="item-0"><b>AC-001　只列已決事項，含設備 K9 與工單 407</b> <span class="tag">待核對</span><p><a href="#item-3">REQ-001</a> <a href="#item-9">TC-001</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;AC-001&quot;,
+  &quot;type&quot;: &quot;acceptance&quot;,
+  &quot;label&quot;: &quot;只列已決事項，含設備 K9 與工單 407&quot;,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-001&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-1"><b>AC-002　DW-5 韌體 2.3 回傳可追溯的收件編號</b> <span class="tag">待核對</span><p><a href="#item-4">REQ-002</a> <a href="#item-10">TC-002</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;AC-002&quot;,
+  &quot;type&quot;: &quot;acceptance&quot;,
+  &quot;label&quot;: &quot;DW-5 韌體 2.3 回傳可追溯的收件編號&quot;,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-002&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-002&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-2"><b>AC-003　提供已約定的匯出端點及交接單</b> <span class="tag">待核對</span><p><a href="#item-5">REQ-003</a> <a href="#item-11">TC-003</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;AC-003&quot;,
+  &quot;type&quot;: &quot;acceptance&quot;,
+  &quot;label&quot;: &quot;提供已約定的匯出端點及交接單&quot;,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-003&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-003&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-3"><b>REQ-001　摘要保留已決派工</b> <span class="tag">待核對</span><p><a href="#item-0">AC-001</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;REQ-001&quot;,
+  &quot;type&quot;: &quot;requirement&quot;,
+  &quot;label&quot;: &quot;摘要保留已決派工&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-001&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-4"><b>REQ-002　實體派工站收件</b> <span class="tag">待核對</span><p><a href="#item-1">AC-002</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;REQ-002&quot;,
+  &quot;type&quot;: &quot;requirement&quot;,
+  &quot;label&quot;: &quot;實體派工站收件&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-002&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-5"><b>REQ-003　院內版匯出交接單</b> <span class="tag">待核對</span><p><a href="#item-2">AC-003</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;REQ-003&quot;,
+  &quot;type&quot;: &quot;requirement&quot;,
+  &quot;label&quot;: &quot;院內版匯出交接單&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-003&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-6"><b>RISK-001　摘要保留已決派工不符合交付約定</b> <span class="tag">待核對</span><p><a href="#item-3">REQ-001</a> <a href="#item-9">TC-001</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;RISK-001&quot;,
+  &quot;type&quot;: &quot;risk&quot;,
+  &quot;label&quot;: &quot;摘要保留已決派工不符合交付約定&quot;,
+  &quot;severity&quot;: &quot;high&quot;,
+  &quot;priority&quot;: &quot;P1&quot;,
+  &quot;high&quot;: true,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-001&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-001&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-7"><b>RISK-002　實體派工站收件不符合交付約定</b> <span class="tag">待核對</span><p><a href="#item-4">REQ-002</a> <a href="#item-10">TC-002</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;RISK-002&quot;,
+  &quot;type&quot;: &quot;risk&quot;,
+  &quot;label&quot;: &quot;實體派工站收件不符合交付約定&quot;,
+  &quot;severity&quot;: &quot;high&quot;,
+  &quot;priority&quot;: &quot;P1&quot;,
+  &quot;high&quot;: true,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-002&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-002&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-8"><b>RISK-003　院內版匯出交接單不符合交付約定</b> <span class="tag">待核對</span><p><a href="#item-5">REQ-003</a> <a href="#item-11">TC-003</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;RISK-003&quot;,
+  &quot;type&quot;: &quot;risk&quot;,
+  &quot;label&quot;: &quot;院內版匯出交接單不符合交付約定&quot;,
+  &quot;severity&quot;: &quot;high&quot;,
+  &quot;priority&quot;: &quot;P1&quot;,
+  &quot;high&quot;: true,
+  &quot;requirement_ids&quot;: [
+    &quot;REQ-003&quot;
+  ],
+  &quot;case_ids&quot;: [
+    &quot;TC-003&quot;
+  ],
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-9"><b>TC-001　摘要保留已決派工</b> <span class="tag">待核對</span><p><a href="#item-0">AC-001</a> <a href="#item-6">RISK-001</a> <a href="#item-16">RUN-SUMMARY</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;TC-001&quot;,
+  &quot;label&quot;: &quot;摘要保留已決派工&quot;,
+  &quot;type&quot;: &quot;case&quot;,
+  &quot;status&quot;: &quot;INCONCLUSIVE&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-001&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-001&quot;
+  ],
+  &quot;run_ids&quot;: [
+    &quot;RUN-SUMMARY&quot;
+  ],
+  &quot;assertions&quot;: {
+    &quot;AC-001&quot;: [
+      1,
+      2
+    ]
+  },
+  &quot;supported&quot;: [],
+  &quot;required_dependencies&quot;: [],
+  &quot;reviewed&quot;: true,
+  &quot;executed&quot;: true,
+  &quot;valid_evidence&quot;: false,
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-10"><b>TC-002　實體派工站收件</b> <span class="tag">待核對</span><p><a href="#item-1">AC-002</a> <a href="#item-7">RISK-002</a> <a href="#item-13">RUN-LAB</a> <a href="#item-14">RUN-MOCK</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;TC-002&quot;,
+  &quot;label&quot;: &quot;實體派工站收件&quot;,
+  &quot;type&quot;: &quot;case&quot;,
+  &quot;status&quot;: &quot;BLOCKED&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-002&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-002&quot;
+  ],
+  &quot;run_ids&quot;: [
+    &quot;RUN-LAB&quot;,
+    &quot;RUN-MOCK&quot;
+  ],
+  &quot;assertions&quot;: {
+    &quot;AC-002&quot;: [
+      1
+    ]
+  },
+  &quot;supported&quot;: [],
+  &quot;required_dependencies&quot;: [
+    {
+      &quot;key&quot;: &quot;peer&quot;,
+      &quot;target&quot;: &quot;DW-5 / FW 2.3&quot;,
+      &quot;mode&quot;: &quot;real&quot;
+    }
+  ],
+  &quot;reviewed&quot;: true,
+  &quot;executed&quot;: false,
+  &quot;valid_evidence&quot;: false,
+  &quot;satisfied&quot;: false
+}</pre></details></article><article id="item-11"><b>TC-003　院內版匯出交接單</b> <span class="tag">待核對</span><p><a href="#item-2">AC-003</a> <a href="#item-8">RISK-003</a> <a href="#item-12">RUN-EXPORT</a></p><details><summary>查看依據</summary><pre>{
+  &quot;id&quot;: &quot;TC-003&quot;,
+  &quot;label&quot;: &quot;院內版匯出交接單&quot;,
+  &quot;type&quot;: &quot;case&quot;,
+  &quot;status&quot;: &quot;NOT_RUN&quot;,
+  &quot;ac_ids&quot;: [
+    &quot;AC-003&quot;
+  ],
+  &quot;risk_ids&quot;: [
+    &quot;RISK-003&quot;
+  ],
+  &quot;run_ids&quot;: [
+    &quot;RUN-EXPORT&quot;
+  ],
+  &quot;assertions&quot;: {
+    &quot;AC-003&quot;: [
+      1
+    ]
+  },
+  &quot;supported&quot;: [],
+  &quot;required_dependencies&quot;: [],
+  &quot;reviewed&quot;: true,
+  &quot;executed&quot;: false,
+  &quot;valid_evidence&quot;: false,
+  &quot;satisfied&quot;: false
+}</pre></details></article><article>CMP-001　gap　<a href="#item-2">AC-003</a><details><summary>檢視條款比對</summary><pre>{
+  &quot;id&quot;: &quot;CMP-001&quot;,
+  &quot;status&quot;: &quot;gap&quot;,
+  &quot;ids&quot;: [
+    &quot;AC-003&quot;
+  ],
+  &quot;observed&quot;: &quot;部署指紋確認 V6 院內配置，正確身分直連匯出端點回覆 404，維護團隊簽認本版路由未實作匯出端點&quot;,
+  &quot;errors&quot;: []
+}</pre></details></article></section><section id="history"><h2>歷史結果及重測</h2><article id="item-12"><b>RUN-EXPORT　NOT_RUN</b>　V6　院內部署　<a href="#item-11">TC-003</a>　<span class="tag">目標相符</span><p>UNKNOWN　</p><details><summary>檢視觀察、對端、證據及更正</summary><pre>{
+  &quot;id&quot;: &quot;RUN-EXPORT&quot;,
+  &quot;case_id&quot;: &quot;TC-003&quot;,
+  &quot;status&quot;: &quot;NOT_RUN&quot;,
+  &quot;sut_version&quot;: &quot;V6&quot;,
+  &quot;environment&quot;: &quot;院內部署&quot;,
+  &quot;applicable&quot;: true,
+  &quot;valid&quot;: true,
+  &quot;errors&quot;: [],
+  &quot;excluded&quot;: [],
+  &quot;dependencies&quot;: [],
+  &quot;steps&quot;: [
+    {
+      &quot;n&quot;: 1,
+      &quot;actual&quot;: null,
+      &quot;status&quot;: &quot;NOT_RUN&quot;,
+      &quot;at&quot;: null,
+      &quot;evidence&quot;: []
+    }
+  ],
+  &quot;finished_at&quot;: &quot;UNKNOWN&quot;,
+  &quot;corrections&quot;: [],
+  &quot;sha256&quot;: &quot;c0ac2cfe9e423f072de019c141ee0eb956eb02580816894a6ba7961ceb8281b4&quot;,
+  &quot;revision&quot;: 1,
+  &quot;started_at&quot;: &quot;UNKNOWN&quot;,
+  &quot;artifact_digest&quot;: &quot;de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf&quot;,
+  &quot;baseline_id&quot;: &quot;UNKNOWN&quot;,
+  &quot;operator&quot;: &quot;UNKNOWN&quot;,
+  &quot;binding&quot;: &quot;DESIGN_DIGEST&quot;,
+  &quot;dependency_gaps&quot;: []
+}</pre></details></article><article id="item-13"><b>RUN-LAB　BLOCKED</b>　V6　院內部署　<a href="#item-10">TC-002</a>　<span class="tag">目標相符</span><p>2026-11-15T10:00:30Z　</p><details><summary>檢視觀察、對端、證據及更正</summary><pre>{
+  &quot;id&quot;: &quot;RUN-LAB&quot;,
+  &quot;case_id&quot;: &quot;TC-002&quot;,
+  &quot;status&quot;: &quot;BLOCKED&quot;,
+  &quot;sut_version&quot;: &quot;V6&quot;,
+  &quot;environment&quot;: &quot;院內部署&quot;,
+  &quot;applicable&quot;: true,
+  &quot;valid&quot;: true,
+  &quot;errors&quot;: [],
+  &quot;excluded&quot;: [],
+  &quot;dependencies&quot;: [],
+  &quot;steps&quot;: [
+    {
+      &quot;n&quot;: 1,
+      &quot;status&quot;: &quot;BLOCKED&quot;,
+      &quot;actual&quot;: &quot;出口代理在送件前拒絕連線&quot;,
+      &quot;at&quot;: &quot;2026-11-15T10:00:01Z&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-LAB 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;68e104c746b937fc05f16261af2d7357797c49099bab781694895b0ffc612612&quot;
+        }
+      ]
+    }
+  ],
+  &quot;finished_at&quot;: &quot;2026-11-15T10:00:30Z&quot;,
+  &quot;corrections&quot;: [],
+  &quot;sha256&quot;: &quot;c8c5f8e892e9a49d1bcf4c1a382595f569e90205574e17658c4c39db5676845c&quot;,
+  &quot;revision&quot;: 1,
+  &quot;started_at&quot;: &quot;2026-11-15T10:00:00Z&quot;,
+  &quot;artifact_digest&quot;: &quot;de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf&quot;,
+  &quot;baseline_id&quot;: &quot;UNKNOWN&quot;,
+  &quot;operator&quot;: &quot;synthetic-operator&quot;,
+  &quot;binding&quot;: &quot;DESIGN_DIGEST&quot;,
+  &quot;dependency_gaps&quot;: [
+    &quot;peer：缺少本次對端紀錄。&quot;
+  ]
+}</pre></details></article><article id="item-14"><b>RUN-MOCK　INCONCLUSIVE</b>　V6　院內部署　<a href="#item-10">TC-002</a>　<span class="tag">目標相符</span><p>2026-11-14T10:00:30Z　</p><details><summary>檢視觀察、對端、證據及更正</summary><pre>{
+  &quot;id&quot;: &quot;RUN-MOCK&quot;,
+  &quot;case_id&quot;: &quot;TC-002&quot;,
+  &quot;status&quot;: &quot;INCONCLUSIVE&quot;,
+  &quot;sut_version&quot;: &quot;V6&quot;,
+  &quot;environment&quot;: &quot;院內部署&quot;,
+  &quot;applicable&quot;: true,
+  &quot;valid&quot;: true,
+  &quot;errors&quot;: [],
+  &quot;excluded&quot;: [],
+  &quot;dependencies&quot;: [
+    {
+      &quot;key&quot;: &quot;peer&quot;,
+      &quot;target&quot;: &quot;DW-5 / FW 2.3&quot;,
+      &quot;mode&quot;: &quot;simulated&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-MOCK 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;3e49f0401315473eea26c0cd4523be3f7e45248c27929461124c757d94cfc0ae&quot;
+        }
+      ]
+    }
+  ],
+  &quot;steps&quot;: [
+    {
+      &quot;n&quot;: 1,
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;actual&quot;: &quot;固定回應 LAB-001&quot;,
+      &quot;at&quot;: &quot;2026-11-14T10:00:01Z&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-MOCK 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;3e49f0401315473eea26c0cd4523be3f7e45248c27929461124c757d94cfc0ae&quot;
+        }
+      ]
+    }
+  ],
+  &quot;finished_at&quot;: &quot;2026-11-14T10:00:30Z&quot;,
+  &quot;corrections&quot;: [],
+  &quot;sha256&quot;: &quot;263e45bcee459ec19f647c9e5239920e662e83f7b8ed2929f4a6817768d88510&quot;,
+  &quot;revision&quot;: 1,
+  &quot;started_at&quot;: &quot;2026-11-14T10:00:00Z&quot;,
+  &quot;artifact_digest&quot;: &quot;de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf&quot;,
+  &quot;baseline_id&quot;: &quot;UNKNOWN&quot;,
+  &quot;operator&quot;: &quot;synthetic-operator&quot;,
+  &quot;binding&quot;: &quot;DESIGN_DIGEST&quot;,
+  &quot;dependency_gaps&quot;: [
+    &quot;peer：實際對端模式與案例要求不符。&quot;
+  ]
+}</pre></details></article><article id="item-15"><b>RUN-OLD　PASS</b>　V5　院內部署　<a href="#item-10">TC-002</a>　<span class="tag">不適用</span><p>2026-11-14T10:00:30Z　BUILD</p><details><summary>檢視觀察、對端、證據及更正</summary><pre>{
+  &quot;id&quot;: &quot;RUN-OLD&quot;,
+  &quot;case_id&quot;: &quot;TC-002&quot;,
+  &quot;status&quot;: &quot;PASS&quot;,
+  &quot;sut_version&quot;: &quot;V5&quot;,
+  &quot;environment&quot;: &quot;院內部署&quot;,
+  &quot;applicable&quot;: false,
+  &quot;valid&quot;: true,
+  &quot;errors&quot;: [],
+  &quot;excluded&quot;: [
+    &quot;BUILD&quot;
+  ],
+  &quot;dependencies&quot;: [
+    {
+      &quot;key&quot;: &quot;peer&quot;,
+      &quot;target&quot;: &quot;DW-5 / FW 2.3&quot;,
+      &quot;mode&quot;: &quot;real&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-OLD 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;ece7f61a7ff9a32f04fb80ed62d24723d6223c6afdca8e3df022d684199d63cb&quot;
+        }
+      ]
+    }
+  ],
+  &quot;steps&quot;: [
+    {
+      &quot;n&quot;: 1,
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;actual&quot;: &quot;V5 實體站收件&quot;,
+      &quot;at&quot;: &quot;2026-11-14T10:00:01Z&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-OLD 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;ece7f61a7ff9a32f04fb80ed62d24723d6223c6afdca8e3df022d684199d63cb&quot;
+        }
+      ]
+    }
+  ],
+  &quot;finished_at&quot;: &quot;2026-11-14T10:00:30Z&quot;,
+  &quot;corrections&quot;: [],
+  &quot;sha256&quot;: &quot;f13b2f7ab2241c6812a7db6139c8e3f2148425149a4cad5b85a623a71d8b3585&quot;,
+  &quot;revision&quot;: 1,
+  &quot;started_at&quot;: &quot;2026-11-14T10:00:00Z&quot;,
+  &quot;artifact_digest&quot;: &quot;de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf&quot;,
+  &quot;baseline_id&quot;: &quot;UNKNOWN&quot;,
+  &quot;operator&quot;: &quot;synthetic-operator&quot;,
+  &quot;binding&quot;: &quot;DESIGN_DIGEST&quot;,
+  &quot;dependency_gaps&quot;: []
+}</pre></details></article><article id="item-16"><b>RUN-SUMMARY　INCONCLUSIVE</b>　V6　院內部署　<a href="#item-9">TC-001</a>　<span class="tag">目標相符</span><p>2026-11-14T10:00:30Z　</p><details><summary>檢視觀察、對端、證據及更正</summary><pre>{
+  &quot;id&quot;: &quot;RUN-SUMMARY&quot;,
+  &quot;case_id&quot;: &quot;TC-001&quot;,
+  &quot;status&quot;: &quot;INCONCLUSIVE&quot;,
+  &quot;sut_version&quot;: &quot;V6&quot;,
+  &quot;environment&quot;: &quot;院內部署&quot;,
+  &quot;applicable&quot;: true,
+  &quot;valid&quot;: true,
+  &quot;errors&quot;: [],
+  &quot;excluded&quot;: [],
+  &quot;dependencies&quot;: [],
+  &quot;steps&quot;: [
+    {
+      &quot;n&quot;: 1,
+      &quot;status&quot;: &quot;PASS&quot;,
+      &quot;actual&quot;: &quot;HTTP 200&quot;,
+      &quot;at&quot;: &quot;2026-11-14T10:00:01Z&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-SUMMARY 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;b5c11451b9c48104cdac7429597ca067d21d6ce8885dd1a45e7ccf8f885bf3a8&quot;
+        }
+      ]
+    },
+    {
+      &quot;n&quot;: 2,
+      &quot;status&quot;: &quot;INCONCLUSIVE&quot;,
+      &quot;actual&quot;: &quot;無摘要本文，無法比對 T8&quot;,
+      &quot;at&quot;: &quot;2026-11-14T10:00:02Z&quot;,
+      &quot;evidence&quot;: [
+        {
+          &quot;path&quot;: &quot;qa/evidence/RUN-SUMMARY 觀測 #1 &amp; 50%.log&quot;,
+          &quot;sha256&quot;: &quot;b5c11451b9c48104cdac7429597ca067d21d6ce8885dd1a45e7ccf8f885bf3a8&quot;
+        }
+      ]
+    }
+  ],
+  &quot;finished_at&quot;: &quot;2026-11-14T10:00:30Z&quot;,
+  &quot;corrections&quot;: [],
+  &quot;sha256&quot;: &quot;cbb46530930da24fff0567f8494aa61b2fb81eee562a68aff5eb0c01d4c98218&quot;,
+  &quot;revision&quot;: 1,
+  &quot;started_at&quot;: &quot;2026-11-14T10:00:00Z&quot;,
+  &quot;artifact_digest&quot;: &quot;de33bfb84a19a435a6e52df79e5daedafede840a44cd538617f2e63be45bcaaf&quot;,
+  &quot;baseline_id&quot;: &quot;UNKNOWN&quot;,
+  &quot;operator&quot;: &quot;synthetic-operator&quot;,
+  &quot;binding&quot;: &quot;DESIGN_DIGEST&quot;,
+  &quot;dependency_gaps&quot;: []
+}</pre></details></article></section><section><h2>剩餘風險、例外與處置</h2>未登錄可核對的處置</section><section><h2>建議下一步</h2><ol><li>修復已確認的實作落差或提交產品負責人處置</li><li>補足同版可判定的觀察</li><li>排除環境問題後補驗</li><li>補驗指定設備、韌體與對端</li><li>安排指定版本及環境的測試</li><li>核對風險與補驗範圍</li></ol></section></main><script>
+const kind=document.querySelector('#kind'), search=document.querySelector('#search');
+const items=Array.from(document.querySelectorAll('[data-tags]'));
+function filterIssues(){
+  const term=search.value.trim().toLowerCase();
+  for(const item of items) item.hidden=(kind.value && !item.dataset.tags.split(' ').includes(kind.value))
+    || !item.textContent.toLowerCase().includes(term);
+  document.querySelector('#count').textContent=items.filter(i=>!i.hidden).length+' / '+items.length+' 項';
+}
+kind.addEventListener('change',filterIssues);
+search.addEventListener('input',filterIssues);
+document.querySelector('#clear').addEventListener('click',()=>{kind.value='';search.value='';filterIssues()});
+filterIssues();
+</script></body></html>
