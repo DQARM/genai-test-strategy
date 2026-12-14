@@ -40,6 +40,10 @@ python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path(
 
 修改 Skill／reference 的行為規則時跑受影響任務；初始化、訪談、判準、來源權威、審查或共同契約的重大改動跑完整核心集。純錯字／連結修正做靜態檢查並記未跑原因。沒有可用模型或不能隔離時明說未跑，不以工具測試代替。單次通過不代表所有模型穩定通過；跨模型或重複次數由維護者按成本選擇並完整回報，不能只挑最好的一次。
 
+## 案例集最佳化
+
+[最佳化工具](optimization/README.md)使用已保存的案例及公開檢出矩陣，先用 `python3 evals/optimize.py freeze --out ../plans.json` 確定選案再評估。實際保留突變與公開測試對照分開保存，不能根據保留結果回頭調整原方案。CI 僅重播公開資料，既有設計重用不計新模型作答。見[七組方案比較](../validation/2026-12-14-phase4b/README.md)。
+
 ## 選用突變測試
 
 [突變測試](mutation/README.md)使用獨立的四個合成產品，評估設計者交付的黑箱測試。以 `python3 evals/mutate.py stage --out ../design` 取得各自隔離的規格及作答格式。每題另開工作階段，只給指定的任務和一般設計指引。保留原始 JSON、模型與設定，在設計凍結後比對正常版、各個突變版本及實際欄位斷言。這組有自己的分數，與核心 15 題及審查校準分開。

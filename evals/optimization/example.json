@@ -1,0 +1,18 @@
+{
+  "format": "suite-pool-v1",
+  "targets": [
+    {"id": "RISK-01", "kind": "risk", "priority": 1, "minimum": 2},
+    {"id": "AC-01", "kind": "acceptance", "priority": 1},
+    {"id": "REQ-02", "kind": "requirement", "priority": 2},
+    {"id": "AC-02", "kind": "acceptance", "priority": 2},
+    {"id": "RISK-03", "kind": "risk", "priority": 1}
+  ],
+  "cases": [
+    {"id": "TC-01", "covers": ["AC-01"], "minutes": 3, "required": true, "note": "確認基準設定"},
+    {"id": "TC-02", "covers": ["RISK-01"], "minutes": 5, "requires": ["TC-01"], "note": "主路徑恢復"},
+    {"id": "TC-03", "covers": ["RISK-01", "REQ-02"], "minutes": 6, "note": "備援路徑恢復"},
+    {"id": "TC-04", "covers": ["AC-02"], "minutes": 7, "note": "切換期間的顯示"},
+    {"id": "TC-05", "covers": ["AC-02"], "minutes": 4, "note": "切換完成後的顯示"},
+    {"id": "TC-06", "covers": ["RISK-01"], "minutes": null, "available": false, "note": "設備未到"}
+  ]
+}

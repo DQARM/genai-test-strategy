@@ -63,3 +63,7 @@ python maintenance/run_checks.py --browser --output ../browser-results
 在儲存庫根目錄執行 `python -m unittest discover -s evals -p test_mutate.py -v`、`python evals/mutate.py check-suite` 及前述完整矩陣。依[突變測試指引](evals/mutation/README.md)核對正常版、有限輸入域、等價、漏測、錯誤預期與逐案觀察。CI 以兩批已保存的 JSON 執行本機函式，沒有 AI 連線或外部產品操作。瀏覽器另查截短、只驗狀態碼、補測、錯誤預期及未作答五個畫面，對照 JSON 的欄位差異、未知值與篩選結果。
 
 新增合成產品時先固定規格、正常版、另一種規格計算法和可完整列舉的輸入域。用獨立變更及可重跑的反例驗證檢出，保留有效對照，禁止從外來案例載入程式或指令。版本變更請另存新批次，保留舊資料。即使有漏測也須完整回報，不得刪除漏測項目提高分數。
+
+## 案例集最佳化
+
+執行 `python -m unittest discover -s evals -p test_optimize.py -v` 及 `python evals/optimize.py check-suite`，再跑完整矩陣和瀏覽器驗證。CI 只需[公開資料](evals/optimization/README.md)。以小型窮舉解交叉檢查最佳性，核對無解、未估時、覆蓋與備援、舊選案匯入、預算試算、保留突變資料契約及污染防護。正式保留題和逐題結果不得出現在儲存庫、CI 附件或模型題包。先保存選案與指紋，再透過 assess 檢查另存的觀察。公開報告分列原有缺口和選案造成的流失。

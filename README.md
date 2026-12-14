@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.31.0 |
+| 手冊版本 | 1.32.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
 | 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
@@ -425,6 +425,8 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+[測試案例集最佳化](evals/optimization/README.md)可在案數及時間上限下比較選案，保留必測、前置與目標最低案數，並以離線 HTML 逐案試算。在儲存庫根目錄執行 `python3 evals/optimize.py plan --max-cases 16 --conditions --html ../plan.html`。也可讀取既有 select-cases 匯出資料，僅分析風險連結。詳見[已知與保留突變對照](validation/2026-12-14-phase4b/README.md)。
 
 [突變測試](evals/mutation/README.md)可實際檢查 AI 所設計的案例能否抓到缺陷。在儲存庫根目錄執行 `python3 evals/mutate.py run --limit 4 --html ../mutation.html`，用瀏覽器離線開啟，篩選 SURVIVED 追查原因。四個合成產品只在本機執行。詳見[相同案例數的兩種選案結果](validation/2026-12-14-phase4a/README.md)。
 

@@ -110,6 +110,30 @@ def mutation_reports(root):
     return reports
 
 
+def optimization_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        from optimization import experiment as exp
+        from optimization.report import render
+        from test_optimize import example, control
+    finally:
+        sys.path.pop(0)
+    data = example()
+    data["cases"][0]["note"] = "中文 <img src=x></script><script>window.injected=true</script>"
+    plan = exp.solve(data, minutes=14)
+    rejected = exp.solve(data, minutes=10)
+    for item in (plan, rejected):
+        item["source"] = {"scope": "合成案例"}
+    frozen = exp.benchmark()
+    review = exp.assess(frozen, control(frozen))
+    reports = []
+    for label, report in (("試算", plan), ("受限", rejected), ("凍結", frozen), ("對照", review)):
+        page = root / ("最佳化 #1 & 50% " + label + ".html")
+        exp.mut.new_file(page, render(report))
+        reports.append((page, report))
+    return reports
+
+
 class ReportBrowserTests(unittest.TestCase):
     def test_offline_report(self):
         from playwright.sync_api import Error, sync_playwright
@@ -207,6 +231,8 @@ class ReportBrowserTests(unittest.TestCase):
         calibration = calibration_reports(Path(temp.name).resolve())
         mutation_script = (HERE / "mutation_checks.js").read_text(encoding="utf-8")
         mutations = mutation_reports(Path(temp.name).resolve())
+        opt_script = (HERE / "optimization_checks.js").read_text(encoding="utf-8")
+        plans = optimization_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -216,7 +242,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources + calibration + mutations:
+                for path, report in cases + sources + calibration + mutations + plans:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -224,7 +250,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in mutations:
+                        if (path, report) in plans:
+                            checks = page.evaluate(opt_script, report)
+                        elif (path, report) in mutations:
                             checks = page.evaluate(mutation_script, report)
                         elif (path, report) in calibration:
                             checks = page.evaluate(cal_script, report)
