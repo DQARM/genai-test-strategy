@@ -40,6 +40,12 @@ python3 -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path(
 
 修改 Skill／reference 的行為規則時跑受影響任務；初始化、訪談、判準、來源權威、審查或共同契約的重大改動跑完整核心集。純錯字／連結修正做靜態檢查並記未跑原因。沒有可用模型或不能隔離時明說未跑，不以工具測試代替。單次通過不代表所有模型穩定通過；跨模型或重複次數由維護者按成本選擇並完整回報，不能只挑最好的一次。
 
+## 選用突變測試
+
+[突變測試](mutation/README.md)使用獨立的四個合成產品，評估設計者交付的黑箱測試。以 `python3 evals/mutate.py stage --out ../design` 取得各自隔離的規格及作答格式。每題另開工作階段，只給指定的任務和一般設計指引。保留原始 JSON、模型與設定，在設計凍結後比對正常版、各個突變版本及實際欄位斷言。這組有自己的分數，與核心 15 題及審查校準分開。
+
+使用 `python3 evals/mutate.py check-suite` 和 `python3 evals/mutate.py run` 重跑已收錄的測試。原始設計、截短對照、刻意削弱判準與看過結果後補測須分列。對已公開案例重跑只能得到原有設計的實測結果。後續要評估新模型的泛化能力，請使用未公開、事先固定的不同變體。
+
 ## 選用審查校準
 
 需要量化漏報、誤報及重複表現時，另依[成對題操作說明](calibration/README.md)執行 `calibrate.py`。先跑 `python3 evals/calibrate.py check-suite`，用隔離工作階段分包作答，評分者綁定原文再判讀。工具檢查和合成報告測試由 CI 執行，模型答覆須另行取得。這組結果單獨報告，不併入核心題數或分數。

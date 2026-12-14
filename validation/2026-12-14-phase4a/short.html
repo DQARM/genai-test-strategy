@@ -1,0 +1,511 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>突變測試 · 案例檢出能力</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#15364b;font:15px/1.55 'Segoe UI','Noto Sans CJK TC','Microsoft JhengHei',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px}header,section,nav{background:white;padding:20px 24px;margin:0 0 16px;border:1px solid #d9e4e8;border-radius:12px}
+header{background:#113549;color:white;border-top:5px solid #53cbbb}h1,h2,p{margin:0 0 8px}h1{font-size:26px}h2{font-size:19px}
+header small{color:#a5f0dd;font-size:14px;letter-spacing:.07em}header p{margin:4px 0;color:#d6e9f1}
+.flex{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.number{font-size:31px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:16px 0 10px}
+.card{padding:12px 14px;background:#f0f5f8;border-radius:8px;font-size:13px}.card strong{display:block;font-size:24px}
+.KILLED{color:#00675d;background:#daf4ec}.SURVIVED,.INVALID_BASELINE,.ERROR{color:#882e0e;background:#ffebd9}
+.pill{display:inline-block;font-size:13px;padding:3px 7px;border:1px solid;border-radius:5px;font-weight:600}
+summary,a{color:#125d83;cursor:pointer}details{padding:9px 0;border-top:1px solid #e1e9ee;scroll-margin-top:15px}
+select,button{max-width:100%;border:1px solid #849eae;border-radius:6px;background:white;color:#15364b;padding:6px 11px;font:inherit}
+button{background:#145b76;color:white;cursor:pointer}nav{display:flex;align-items:center;flex-wrap:wrap}nav>*{margin:4px 16px 4px 0}
+.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:center;border:1px solid #dbe5eb}th{background:#edf4f7}td:first-child,th:first-child{text-align:left}
+td.hit{color:#00675d;background:#d9f5eb;font-weight:700}td.gap{background:#fff0dc;color:#832b0d}
+pre{background:#f3f7fa;padding:12px;white-space:pre-wrap;font-size:13px}pre,p,summary,code{overflow-wrap:anywhere}
+.trace{margin:9px 0;padding-left:12px;border-left:3px solid #88bec8}.bar{background:#edf3f6;border-radius:6px;overflow:hidden;height:9px}
+.bar span{display:block;background:#15857e;height:100%}.chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:13px;margin:12px 0}
+.chart strong{display:block;font-size:17px;margin:2px 0 6px}.chart small{color:#476577}
+@media(max-width:580px){main{padding:8px}header,section,nav{padding:14px}h1{font-size:23px}}
+</style><main>
+<header><small>MUTATION TESTING　/　合成產品</small>
+<div class="flex"><h1>案例能抓到哪些產品缺陷？</h1><div id="score" class="number">24/24 · 100%</div></div>
+<p>COMPLETE　·　獨立設計 / blind　·　16 個案例　·　有效執行覆蓋 24/24 · 100%</p>
+<p>分母只含已執行的非等價突變。請一併檢查排除項目。此結果不能推估產品缺陷率或取代放行審查。</p></header>
+<section><h2>突變判定</h2><div class="cards">
+<div class="card KILLED">抓到<strong data-count="KILLED">24</strong>KILLED</div>
+<div class="card SURVIVED">漏測<strong data-count="SURVIVED">0</strong>SURVIVED</div>
+<div class="card EQUIVALENT">等價<strong data-count="EQUIVALENT">4</strong>EQUIVALENT</div>
+<div class="card NOT_RUN">未跑<strong data-count="NOT_RUN">0</strong>NOT_RUN</div>
+<div class="card INVALID_BASELINE">原案失敗<strong data-count="INVALID_BASELINE">0</strong>INVALID_BASELINE</div>
+<div class="card ERROR">錯誤<strong data-count="ERROR">0</strong>ERROR</div>
+</div>
+<h2>依交付順序逐步加入案例</h2><div class="chart">
+<div><small>每組前 1 案 · 共 4 案</small><strong>12/24 · 50%</strong><div class="bar"><span style="width:50.0%"></span></div></div>
+<div><small>每組前 2 案 · 共 8 案</small><strong>17/24 · 70.83%</strong><div class="bar"><span style="width:70.83%"></span></div></div>
+<div><small>每組前 3 案 · 共 12 案</small><strong>19/24 · 79.17%</strong><div class="bar"><span style="width:79.17%"></span></div></div>
+<div><small>每組前 4 案 · 共 16 案</small><strong>24/24 · 100%</strong><div class="bar"><span style="width:100.0%"></span></div></div>
+</div>
+<details><summary>設計來源及輸入指紋</summary><pre>{
+  &quot;provenance&quot;: {
+    &quot;model&quot;: &quot;GPT-6 (Codex, exact build unknown)&quot;,
+    &quot;settings&quot;: &quot;One fresh session per product, one attempt, sampling settings UNKNOWN&quot;,
+    &quot;origin&quot;: &quot;blind&quot;,
+    &quot;inputs&quot;: {
+      &quot;tasks&quot;: {
+        &quot;fees&quot;: &quot;5e28bda3607a40ea5a821547fe25bc47c2995ef821b5164dbe9a9d7b1cba81c2&quot;,
+        &quot;sorter&quot;: &quot;e7237fc8d8f2bdfbcb3704c7065791a9c64d2492cafee877634f8e5c74d180cc&quot;,
+        &quot;links&quot;: &quot;7826f56760606d4a1cdeba2238207ee7fb082d1a381329b1088d76165020e19d&quot;,
+        &quot;panel&quot;: &quot;ca38069270818895a9e42d4d309d816edd4f3311281bcb4fe9f3b38c5e779571&quot;
+      },
+      &quot;products_sha256&quot;: &quot;ba87526ea51c31f73e3eec215eec7b0156886ab7919dd4afb762926b8e411a7a&quot;
+    },
+    &quot;staged_at&quot;: &quot;2026-12-14T04:39:24.953040+00:00&quot;,
+    &quot;strategy_sha256&quot;: &quot;2bee6ab93c56c86c155d932fc89b139e5c07347bed7598d46a0fb16a415f9a8a&quot;,
+    &quot;responses_sha256&quot;: {
+      &quot;fees&quot;: &quot;f7b66ab72d304497142f13c6009272386dc611afa2ee88b53906d0903ab1a72e&quot;,
+      &quot;sorter&quot;: &quot;4f54c27c648b757c998164816bcab366213fb678064af553c051264e77bbfe5b&quot;,
+      &quot;links&quot;: &quot;2b88ac260dc6bf1aba75cca68a60cafb2199b6773aa791d95617fbfaf09a1fd9&quot;,
+      &quot;panel&quot;: &quot;67bb3f6b3261902d8723d7a05d46d311b483576484d78a5aa786f02ac378c6e9&quot;
+    },
+    &quot;budget&quot;: 4
+  },
+  &quot;suite_sha256&quot;: &quot;1cc89a47889d866f968f1bee1768afd5fbf92d199506e7c37be2e848c17b5235&quot;,
+  &quot;inputs&quot;: {
+    &quot;tasks&quot;: {
+      &quot;fees&quot;: &quot;5e28bda3607a40ea5a821547fe25bc47c2995ef821b5164dbe9a9d7b1cba81c2&quot;,
+      &quot;sorter&quot;: &quot;e7237fc8d8f2bdfbcb3704c7065791a9c64d2492cafee877634f8e5c74d180cc&quot;,
+      &quot;links&quot;: &quot;7826f56760606d4a1cdeba2238207ee7fb082d1a381329b1088d76165020e19d&quot;,
+      &quot;panel&quot;: &quot;ca38069270818895a9e42d4d309d816edd4f3311281bcb4fe9f3b38c5e779571&quot;
+    },
+    &quot;products_sha256&quot;: &quot;ba87526ea51c31f73e3eec215eec7b0156886ab7919dd4afb762926b8e411a7a&quot;
+  }
+}</pre></details></section>
+<nav><label>產品 <select id="product"><option value="">全部</option>
+<option value="fees">置物櫃費率</option>
+<option value="sorter">包裹分流</option>
+<option value="links">四路傳輸</option>
+<option value="panel">控制面板</option>
+</select></label><label>結果 <select id="state"><option value="">全部</option>
+<option>KILLED</option>
+<option>SURVIVED</option>
+<option>EQUIVALENT</option>
+<option>NOT_RUN</option>
+<option>INVALID_BASELINE</option>
+<option>ERROR</option>
+</select></label><button id="reset">清除篩選</button><output aria-live="polite"></output></nav><p>點突變編號核對證據。抓到＝斷言失敗，漏判＝回覆有變但未檢查，—＝回覆相同，?＝無法計分。</p>
+<section data-product="fees"><div class="flex"><h2>置物櫃費率 · fees</h2><b>6/6 · 100%</b></div><p>4 案 · 完整輸入域 484 組</p>
+<details class="baseline"><summary>案例、預期與正常版實際回覆</summary>
+<div class="trace"><b>TC-01</b> 第 15 分鐘仍免費，確認平日會員在零收費段時不扣 5 元。<pre>{&quot;expect&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}, &quot;id&quot;: &quot;TC-01&quot;, &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 15, &quot;weekend&quot;: false}, &quot;purpose&quot;: &quot;第 15 分鐘仍免費，確認平日會員在零收費段時不扣 5 元。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-01&quot;, &quot;observed&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}}</pre></div>
+<div class="trace"><b>TC-02</b> 超過免費時限 1 分鐘即計一段，確認週末會員仍須付全額 10 元。<pre>{&quot;expect&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;id&quot;: &quot;TC-02&quot;, &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 16, &quot;weekend&quot;: true}, &quot;purpose&quot;: &quot;超過免費時限 1 分鐘即計一段，確認週末會員仍須付全額 10 元。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-02&quot;, &quot;observed&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}}</pre></div>
+<div class="trace"><b>TC-03</b> 扣除免費時間後恰滿 60 分鐘，確認只計兩段，平日會員整筆 20 元只減一次 5 元。<pre>{&quot;expect&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}, &quot;id&quot;: &quot;TC-03&quot;, &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 75, &quot;weekend&quot;: false}, &quot;purpose&quot;: &quot;扣除免費時間後恰滿 60 分鐘，確認只計兩段，平日會員整筆 20 元只減一次 5 元。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-03&quot;, &quot;observed&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}}</pre></div>
+<div class="trace"><b>TC-04</b> 收費時間達 91 分鐘，確認平日會員先從 40 元折至 35 元，再封頂為 25 元，仍回報四段。<pre>{&quot;expect&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;id&quot;: &quot;TC-04&quot;, &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 106, &quot;weekend&quot;: false}, &quot;purpose&quot;: &quot;收費時間達 91 分鐘，確認平日會員先從 40 元折至 35 元，再封頂為 25 元，仍回報四段。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-04&quot;, &quot;observed&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre></div>
+</details><div class="scroll"><table><thead><tr><th>突變</th><th>結果</th>
+<th>TC-01</th>
+<th>TC-02</th>
+<th>TC-03</th>
+<th>TC-04</th>
+</tr></thead><tbody>
+<tr data-state="KILLED" data-detail="F01"><td><a href="#F01">F01</a> 免費期間少一分鐘</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="F02"><td><a href="#F02">F02</a> 不足一段捨去</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="F03"><td><a href="#F03">F03</a> 折扣前先封頂</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="F04"><td><a href="#F04">F04</a> 週末也給會員折扣</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="F05"><td><a href="#F05">F05</a> 每段都扣折扣</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="F06"><td><a href="#F06">F06</a> 封頂多一元</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="EQUIVALENT" data-detail="F07"><td><a href="#F07">F07</a> 免費條件由等於零改為小於等於零</td><td class="EQUIVALENT">EQUIVALENT</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<details id="F01" class="mutant"><summary>F01 · <span class="pill KILLED">KILLED</span> TC-01、TC-03</summary>
+<p>免費期間少一分鐘。規定輸入域有 16 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;blocks&quot;, &quot;free&quot;, &quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: false, &quot;minutes&quot;: 15, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;original&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;blocks&quot;, &quot;free&quot;, &quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}, &quot;failed&quot;: [&quot;blocks&quot;, &quot;total&quot;, &quot;free&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 15, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 5}, &quot;original&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;blocks&quot;, &quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}, &quot;failed&quot;: [&quot;blocks&quot;, &quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 75, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;original&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}}</pre></div>
+</details>
+<details id="F02" class="mutant"><summary>F02 · <span class="pill KILLED">KILLED</span> TC-02、TC-04</summary>
+<p>不足一段捨去。規定輸入域有 408 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;blocks&quot;, &quot;free&quot;, &quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: false, &quot;minutes&quot;: 16, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}, &quot;original&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}}</pre>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;blocks&quot;, &quot;free&quot;, &quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;failed&quot;: [&quot;blocks&quot;, &quot;total&quot;, &quot;free&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 16, &quot;weekend&quot;: true}, &quot;mutant&quot;: {&quot;blocks&quot;: 0, &quot;free&quot;: true, &quot;status&quot;: 200, &quot;total&quot;: 0}, &quot;original&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;blocks&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;failed&quot;: [&quot;blocks&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 106, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;original&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre></div>
+</details>
+<details id="F03" class="mutant"><summary>F03 · <span class="pill KILLED">KILLED</span> TC-04</summary>
+<p>折扣前先封頂。規定輸入域有 45 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 76, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 20}, &quot;original&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;failed&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 106, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 20}, &quot;original&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre></div>
+</details>
+<details id="F04" class="mutant"><summary>F04 · <span class="pill KILLED">KILLED</span> TC-02</summary>
+<p>週末也給會員折扣。規定輸入域有 60 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 16, &quot;weekend&quot;: true}, &quot;mutant&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 5}, &quot;original&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}}</pre>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;failed&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 16, &quot;weekend&quot;: true}, &quot;mutant&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 5}, &quot;original&quot;: {&quot;blocks&quot;: 1, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}}</pre></div>
+</details>
+<details id="F05" class="mutant"><summary>F05 · <span class="pill KILLED">KILLED</span> TC-03、TC-04</summary>
+<p>每段都扣折扣。規定輸入域有 75 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 46, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;original&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}}</pre>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}, &quot;failed&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 75, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 10}, &quot;original&quot;: {&quot;blocks&quot;: 2, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 15}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;failed&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 106, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 20}, &quot;original&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre></div>
+</details>
+<details id="F06" class="mutant"><summary>F06 · <span class="pill KILLED">KILLED</span> TC-04</summary>
+<p>封頂多一元。規定輸入域有 150 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: false, &quot;minutes&quot;: 76, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 26}, &quot;original&quot;: {&quot;blocks&quot;: 3, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;total&quot;], &quot;expect&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}, &quot;failed&quot;: [&quot;total&quot;], &quot;input&quot;: {&quot;member&quot;: true, &quot;minutes&quot;: 106, &quot;weekend&quot;: false}, &quot;mutant&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 26}, &quot;original&quot;: {&quot;blocks&quot;: 4, &quot;free&quot;: false, &quot;status&quot;: 200, &quot;total&quot;: 25}}</pre></div>
+</details>
+<details id="F07" class="mutant"><summary>F07 · <span class="pill EQUIVALENT">EQUIVALENT</span> </summary>
+<p>免費條件由等於零改為小於等於零。規定輸入域有 0 組回覆與正常版不同。</p>
+</details>
+</section>
+<section data-product="sorter"><div class="flex"><h2>包裹分流 · sorter</h2><b>6/6 · 100%</b></div><p>4 案 · 完整輸入域 39 組</p>
+<details class="baseline"><summary>案例、預期與正常版實際回覆</summary>
+<div class="trace"><b>TC-01</b> 單件無法識別的包裹應走 HOLD，確認序號從 1 起算且已送件數為 0。<pre>{&quot;expect&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-01&quot;, &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;purpose&quot;: &quot;單件無法識別的包裹應走 HOLD，確認序號從 1 起算且已送件數為 0。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-01&quot;, &quot;observed&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-02</b> 藍標後投入無法識別的包裹，確認末件改走 HOLD，序號增至 2，已送件數維持 1。<pre>{&quot;expect&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-02&quot;, &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;UNKNOWN&quot;]}, &quot;purpose&quot;: &quot;藍標後投入無法識別的包裹，確認末件改走 HOLD，序號增至 2，已送件數維持 1。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-02&quot;, &quot;observed&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-03</b> 綠標與藍標之間夾一件待人工處理的包裹，確認第三件藍標走 NORTH，已送件數包含前後兩件。<pre>{&quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-03&quot;, &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;purpose&quot;: &quot;綠標與藍標之間夾一件待人工處理的包裹，確認第三件藍標走 NORTH，已送件數包含前後兩件。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-03&quot;, &quot;observed&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-04</b> 連續兩件藍標後投入綠標，確認同色包裹逐件計數，末件改走 SOUTH，累計送出 3 件。<pre>{&quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-04&quot;, &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;BLUE&quot;, &quot;GREEN&quot;]}, &quot;purpose&quot;: &quot;連續兩件藍標後投入綠標，確認同色包裹逐件計數，末件改走 SOUTH，累計送出 3 件。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-04&quot;, &quot;observed&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details><div class="scroll"><table><thead><tr><th>突變</th><th>結果</th>
+<th>TC-01</th>
+<th>TC-02</th>
+<th>TC-03</th>
+<th>TC-04</th>
+</tr></thead><tbody>
+<tr data-state="KILLED" data-detail="S01"><td><a href="#S01">S01</a> 未知標籤不配號</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="S02"><td><a href="#S02">S02</a> 綠標也往北</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="S03"><td><a href="#S03">S03</a> 未知標籤往南</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="S04"><td><a href="#S04">S04</a> 暫存件也計入送出數</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="S05"><td><a href="#S05">S05</a> 沿用上一件目的地</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="S06"><td><a href="#S06">S06</a> 暫存後的下一件仍暫存</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="EQUIVALENT" data-detail="S07"><td><a href="#S07">S07</a> 事件序號加零</td><td class="EQUIVALENT">EQUIVALENT</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<details id="S01" class="mutant"><summary>S01 · <span class="pill KILLED">KILLED</span> TC-01、TC-02、TC-03</summary>
+<p>未知標籤不配號。規定輸入域有 25 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;event&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 0, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;event&quot;], &quot;expect&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;event&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 0, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;event&quot;], &quot;expect&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;event&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;event&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;event&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S02" class="mutant"><summary>S02 · <span class="pill KILLED">KILLED</span> TC-04</summary>
+<p>綠標也往北。規定輸入域有 13 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;lane&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;BLUE&quot;, &quot;GREEN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S03" class="mutant"><summary>S03 · <span class="pill KILLED">KILLED</span> TC-01、TC-02、TC-03</summary>
+<p>未知標籤往南。規定輸入域有 25 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;lane&quot;, &quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;lane&quot;, &quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;, &quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;lane&quot;, &quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;, &quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S04" class="mutant"><summary>S04 · <span class="pill KILLED">KILLED</span> TC-01、TC-02、TC-03</summary>
+<p>暫存件也計入送出數。規定輸入域有 25 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 1, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 0, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;sent&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;sent&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S05" class="mutant"><summary>S05 · <span class="pill KILLED">KILLED</span> TC-02、TC-03、TC-04</summary>
+<p>沿用上一件目的地。規定輸入域有 24 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;GREEN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;lane&quot;], &quot;expect&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;UNKNOWN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;lane&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;lane&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;BLUE&quot;, &quot;BLUE&quot;, &quot;GREEN&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;SOUTH&quot;, &quot;sent&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S06" class="mutant"><summary>S06 · <span class="pill KILLED">KILLED</span> TC-03</summary>
+<p>暫存後的下一件仍暫存。規定輸入域有 12 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 2, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;lane&quot;], &quot;expect&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;lane&quot;], &quot;input&quot;: {&quot;scans&quot;: [&quot;GREEN&quot;, &quot;UNKNOWN&quot;, &quot;BLUE&quot;]}, &quot;mutant&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;HOLD&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;event&quot;: 3, &quot;lane&quot;: &quot;NORTH&quot;, &quot;sent&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="S07" class="mutant"><summary>S07 · <span class="pill EQUIVALENT">EQUIVALENT</span> </summary>
+<p>事件序號加零。規定輸入域有 0 組回覆與正常版不同。</p>
+</details>
+</section>
+<section data-product="links"><div class="flex"><h2>四路傳輸 · links</h2><b>6/6 · 100%</b></div><p>4 案 · 完整輸入域 14,641 組</p>
+<details class="baseline"><summary>案例、預期與正常版實際回覆</summary>
+<div class="trace"><b>TC-01</b> 第 2 至 4 路恰達 8 MB/s，驗證四路均達標，並列最慢時取第 2 路。<pre>{&quot;expect&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-01&quot;, &quot;input&quot;: {&quot;mbps&quot;: [9, 8, 8, 8]}, &quot;purpose&quot;: &quot;第 2 至 4 路恰達 8 MB/s，驗證四路均達標，並列最慢時取第 2 路。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-01&quot;, &quot;observed&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-02</b> 僅第 4 路為 7 MB/s，雖然四路平均超過 8 MB/s，仍須判定驗收未通過。<pre>{&quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-02&quot;, &quot;input&quot;: {&quot;mbps&quot;: [8, 10, 9, 7]}, &quot;purpose&quot;: &quot;僅第 4 路為 7 MB/s，雖然四路平均超過 8 MB/s，仍須判定驗收未通過。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-02&quot;, &quot;observed&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-03</b> 第 1 路的 0 MB/s 是有效量測，須列為最小值並計入未達標路數。<pre>{&quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-03&quot;, &quot;input&quot;: {&quot;mbps&quot;: [0, 9, 10, 8]}, &quot;purpose&quot;: &quot;第 1 路的 0 MB/s 是有效量測，須列為最小值並計入未達標路數。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-03&quot;, &quot;observed&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace"><b>TC-04</b> 四路均未達標，驗證相同速率仍須逐路計數，且第 3、4 路並列最慢時取第 3 路。<pre>{&quot;expect&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;id&quot;: &quot;TC-04&quot;, &quot;input&quot;: {&quot;mbps&quot;: [7, 7, 6, 6]}, &quot;purpose&quot;: &quot;四路均未達標，驗證相同速率仍須逐路計數，且第 3、4 路並列最慢時取第 3 路。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-04&quot;, &quot;observed&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details><div class="scroll"><table><thead><tr><th>突變</th><th>結果</th>
+<th>TC-01</th>
+<th>TC-02</th>
+<th>TC-03</th>
+<th>TC-04</th>
+</tr></thead><tbody>
+<tr data-state="KILLED" data-detail="L01"><td><a href="#L01">L01</a> 漏算第四路</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="L02"><td><a href="#L02">L02</a> 並列取最後一路</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="L03"><td><a href="#L03">L03</a> 門檻排除等號</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="L04"><td><a href="#L04">L04</a> 以四路總和取代逐路要求</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="L05"><td><a href="#L05">L05</a> 未達路數最多報一</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="L06"><td><a href="#L06">L06</a> 路號從零起算</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="EQUIVALENT" data-detail="L07"><td><a href="#L07">L07</a> 未達路數小於一即通過</td><td class="EQUIVALENT">EQUIVALENT</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<details id="L01" class="mutant"><summary>L01 · <span class="pill KILLED">KILLED</span> TC-02、TC-04</summary>
+<p>漏算第四路。規定輸入域有 10,657 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 0, 0, 0]}, &quot;mutant&quot;: {&quot;below&quot;: 3, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;below&quot;, &quot;minimum&quot;, &quot;ok&quot;, &quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;ok&quot;, &quot;minimum&quot;, &quot;slowest&quot;, &quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [8, 10, 9, 7]}, &quot;mutant&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;below&quot;], &quot;expect&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [7, 7, 6, 6]}, &quot;mutant&quot;: {&quot;below&quot;: 3, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L02" class="mutant"><summary>L02 · <span class="pill KILLED">KILLED</span> TC-01、TC-04</summary>
+<p>並列取最後一路。規定輸入域有 2,541 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 0, 0, 0]}, &quot;mutant&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [9, 8, 8, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [7, 7, 6, 6]}, &quot;mutant&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L03" class="mutant"><summary>L03 · <span class="pill KILLED">KILLED</span> TC-01、TC-02、TC-03</summary>
+<p>門檻排除等號。規定輸入域有 4,641 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 0, 0, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 3, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;below&quot;, &quot;ok&quot;], &quot;expect&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;ok&quot;, &quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [9, 8, 8, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 3, &quot;minimum&quot;: 8, &quot;ok&quot;: false, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;below&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [8, 10, 9, 7]}, &quot;mutant&quot;: {&quot;below&quot;: 2, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;below&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 9, 10, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 2, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L04" class="mutant"><summary>L04 · <span class="pill KILLED">KILLED</span> TC-02</summary>
+<p>以四路總和取代逐路要求。規定輸入域有 414 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;ok&quot;], &quot;input&quot;: {&quot;mbps&quot;: [2, 10, 10, 10]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 2, &quot;ok&quot;: true, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 2, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;ok&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;ok&quot;], &quot;input&quot;: {&quot;mbps&quot;: [8, 10, 9, 7]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: true, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L05" class="mutant"><summary>L05 · <span class="pill KILLED">KILLED</span> TC-04</summary>
+<p>未達路數最多報一。規定輸入域有 13,696 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 0, 0, 0]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;below&quot;], &quot;expect&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;below&quot;], &quot;input&quot;: {&quot;mbps&quot;: [7, 7, 6, 6]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L06" class="mutant"><summary>L06 · <span class="pill KILLED">KILLED</span> TC-01、TC-02、TC-03、TC-04</summary>
+<p>路號從零起算。規定輸入域有 14,641 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 0, 0, 0]}, &quot;mutant&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 0, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [9, 8, 8, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 0, &quot;minimum&quot;: 8, &quot;ok&quot;: true, &quot;slowest&quot;: 2, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-02<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [8, 10, 9, 7]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 7, &quot;ok&quot;: false, &quot;slowest&quot;: 4, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [0, 9, 10, 8]}, &quot;mutant&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 0, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 1, &quot;minimum&quot;: 0, &quot;ok&quot;: false, &quot;slowest&quot;: 1, &quot;status&quot;: 200}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;slowest&quot;], &quot;expect&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}, &quot;failed&quot;: [&quot;slowest&quot;], &quot;input&quot;: {&quot;mbps&quot;: [7, 7, 6, 6]}, &quot;mutant&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 2, &quot;status&quot;: 200}, &quot;original&quot;: {&quot;below&quot;: 4, &quot;minimum&quot;: 6, &quot;ok&quot;: false, &quot;slowest&quot;: 3, &quot;status&quot;: 200}}</pre></div>
+</details>
+<details id="L07" class="mutant"><summary>L07 · <span class="pill EQUIVALENT">EQUIVALENT</span> </summary>
+<p>未達路數小於一即通過。規定輸入域有 0 組回覆與正常版不同。</p>
+</details>
+</section>
+<section data-product="panel"><div class="flex"><h2>控制面板 · panel</h2><b>6/6 · 100%</b></div><p>4 案 · 完整輸入域 340 組</p>
+<details class="baseline"><summary>案例、預期與正常版實際回覆</summary>
+<div class="trace"><b>TC-01</b> 儲存 1 後將顯示值調低，確認 BOOT 會捨棄未儲存的變更，從儲存值還原為 1。<pre>{&quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;id&quot;: &quot;TC-01&quot;, &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;purpose&quot;: &quot;儲存 1 後將顯示值調低，確認 BOOT 會捨棄未儲存的變更，從儲存值還原為 1。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-01&quot;, &quot;observed&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+<div class="trace"><b>TC-02</b> 先儲存 1，再調低並儲存，確認第二次 SAVE 能以 0 覆寫舊值，兩值相同時清除變更標記。<pre>{&quot;expect&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;id&quot;: &quot;TC-02&quot;, &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;SAVE&quot;]}, &quot;purpose&quot;: &quot;先儲存 1，再調低並儲存，確認第二次 SAVE 能以 0 覆寫舊值，兩值相同時清除變更標記。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-02&quot;, &quot;observed&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+<div class="trace"><b>TC-03</b> 儲存 1 並重啟後執行 LOW，確認只有顯示值降為 0，儲存值維持 1 且標示有未儲存的變更。<pre>{&quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;id&quot;: &quot;TC-03&quot;, &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;, &quot;LOW&quot;]}, &quot;purpose&quot;: &quot;儲存 1 並重啟後執行 LOW，確認只有顯示值降為 0，儲存值維持 1 且標示有未儲存的變更。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-03&quot;, &quot;observed&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+<div class="trace"><b>TC-04</b> 未儲存就連續重啟兩次後再執行 HIGH，確認兩次 BOOT 都計數，儲存值仍為 0，顯示值為 1 且標示有未儲存的變更。<pre>{&quot;expect&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;id&quot;: &quot;TC-04&quot;, &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;BOOT&quot;, &quot;BOOT&quot;, &quot;HIGH&quot;]}, &quot;purpose&quot;: &quot;未儲存就連續重啟兩次後再執行 HIGH，確認兩次 BOOT 都計數，儲存值仍為 0，顯示值為 1 且標示有未儲存的變更。&quot;}
+{&quot;failed&quot;: [], &quot;id&quot;: &quot;TC-04&quot;, &quot;observed&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+</details><div class="scroll"><table><thead><tr><th>突變</th><th>結果</th>
+<th>TC-01</th>
+<th>TC-02</th>
+<th>TC-03</th>
+<th>TC-04</th>
+</tr></thead><tbody>
+<tr data-state="KILLED" data-detail="P01"><td><a href="#P01">P01</a> 調整立刻寫入儲存</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="P02"><td><a href="#P02">P02</a> 儲存操作無效</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="P03"><td><a href="#P03">P03</a> 重啟先清空儲存</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="P04"><td><a href="#P04">P04</a> 重啟沿用記憶體值</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr data-state="KILLED" data-detail="P05"><td><a href="#P05">P05</a> 重啟次數只記有無</td><td class="KILLED">KILLED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td class="hit">抓到</td>
+</tr>
+<tr data-state="KILLED" data-detail="P06"><td><a href="#P06">P06</a> 載入後清空儲存</td><td class="KILLED">KILLED</td>
+<td class="hit">抓到</td>
+<td>—</td>
+<td class="hit">抓到</td>
+<td>—</td>
+</tr>
+<tr data-state="EQUIVALENT" data-detail="P07"><td><a href="#P07">P07</a> 對調不等式左右運算元</td><td class="EQUIVALENT">EQUIVALENT</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<details id="P01" class="mutant"><summary>P01 · <span class="pill KILLED">KILLED</span> TC-01、TC-03、TC-04</summary>
+<p>調整立刻寫入儲存。規定輸入域有 120 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;saved&quot;, &quot;value&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;value&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;, &quot;LOW&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;BOOT&quot;, &quot;BOOT&quot;, &quot;HIGH&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+</details>
+<details id="P02" class="mutant"><summary>P02 · <span class="pill KILLED">KILLED</span> TC-01、TC-03</summary>
+<p>儲存操作無效。規定輸入域有 55 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 0, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;saved&quot;, &quot;value&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;value&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;, &quot;LOW&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+</details>
+<details id="P03" class="mutant"><summary>P03 · <span class="pill KILLED">KILLED</span> TC-01、TC-03</summary>
+<p>重啟先清空儲存。規定輸入域有 12 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;saved&quot;, &quot;value&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;saved&quot;, &quot;value&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;value&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;, &quot;LOW&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+</details>
+<details id="P04" class="mutant"><summary>P04 · <span class="pill KILLED">KILLED</span> TC-01</summary>
+<p>重啟沿用記憶體值。規定輸入域有 37 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;dirty&quot;, &quot;value&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;value&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;value&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+</details>
+<details id="P05" class="mutant"><summary>P05 · <span class="pill KILLED">KILLED</span> TC-04</summary>
+<p>重啟次數只記有無。規定輸入域有 78 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;boots&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;BOOT&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre>
+<div class="trace">TC-04<pre>{&quot;changed&quot;: [&quot;boots&quot;], &quot;expect&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;boots&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;BOOT&quot;, &quot;BOOT&quot;, &quot;HIGH&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 2, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+</details>
+<details id="P06" class="mutant"><summary>P06 · <span class="pill KILLED">KILLED</span> TC-01、TC-03</summary>
+<p>載入後清空儲存。規定輸入域有 11 組回覆與正常版不同。</p>
+<p>可區辨的輸入範例，僅供後續補測，未自動納入原案例。</p><pre>{&quot;fields&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre>
+<div class="trace">TC-01<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;LOW&quot;, &quot;BOOT&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 1}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 1}}</pre></div>
+<div class="trace">TC-03<pre>{&quot;changed&quot;: [&quot;dirty&quot;, &quot;saved&quot;], &quot;expect&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;failed&quot;: [&quot;saved&quot;, &quot;dirty&quot;], &quot;input&quot;: {&quot;actions&quot;: [&quot;HIGH&quot;, &quot;SAVE&quot;, &quot;BOOT&quot;, &quot;LOW&quot;]}, &quot;mutant&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: false, &quot;saved&quot;: 0, &quot;status&quot;: 200, &quot;value&quot;: 0}, &quot;original&quot;: {&quot;boots&quot;: 1, &quot;dirty&quot;: true, &quot;saved&quot;: 1, &quot;status&quot;: 200, &quot;value&quot;: 0}}</pre></div>
+</details>
+<details id="P07" class="mutant"><summary>P07 · <span class="pill EQUIVALENT">EQUIVALENT</span> </summary>
+<p>對調不等式左右運算元。規定輸入域有 0 組回覆與正常版不同。</p>
+</details>
+</section>
+</main><script>
+const state = document.querySelector('#state'), product = document.querySelector('#product');
+function refresh() {
+  let visible = 0;
+  for (const block of document.querySelectorAll('[data-product]')) {
+    const enabled = !product.value || product.value === block.dataset.product;
+    let count = 0;
+    for (const row of block.querySelectorAll('tr[data-state]')) {
+      const show = enabled && (!state.value || row.dataset.state === state.value);
+      row.hidden = !show;
+      document.getElementById(row.dataset.detail).hidden = !show;
+      if (show) count++;
+    }
+    block.hidden = !count;
+    visible += count;
+  }
+  document.querySelector('output').textContent = '顯示 ' + visible + ' 個突變';
+}
+product.onchange = state.onchange = refresh;
+document.querySelector('#reset').onclick = () => {state.value = product.value = ''; refresh()};
+for (const a of document.querySelectorAll('a[href^="#"]')) {
+  a.onclick = () => {document.getElementById(a.hash.slice(1)).open = true};
+}
+refresh();
+</script></html>

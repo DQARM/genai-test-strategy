@@ -89,6 +89,27 @@ def calibration_reports(root):
     return reports
 
 
+def mutation_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        import mutate as mut
+        from mutation.report import render
+    finally:
+        sys.path.pop(0)
+    design = mut.load(mut.BANK / "first.json")
+    invalid = {"suites": [dict(product="fees", cases=[{
+        "id": "TC-01", "purpose": "<img src=x></script><script>window.injected=true</script>",
+        "input": {"minutes": 15, "weekend": False, "member": True}, "expect": {"blocks": 1}}])]}
+    reports = []
+    for title, data in (("截短", mut.evaluate(design, 4)), ("狀態碼", mut.control(design)),
+                        ("補測", mut.augment(design, mut.load(mut.BANK / "followup.json"), 4)),
+                        ("錯誤判準", mut.evaluate(invalid)), ("未執行", mut.evaluate({"suites": []}))):
+        page = root / ("突變 #1 & 50% " + title + ".html")
+        mut.new_file(page, render(data))
+        reports.append((page, data))
+    return reports
+
+
 class ReportBrowserTests(unittest.TestCase):
     def test_offline_report(self):
         from playwright.sync_api import Error, sync_playwright
@@ -184,6 +205,8 @@ class ReportBrowserTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         calibration = calibration_reports(Path(temp.name).resolve())
+        mutation_script = (HERE / "mutation_checks.js").read_text(encoding="utf-8")
+        mutations = mutation_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -193,7 +216,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources + calibration:
+                for path, report in cases + sources + calibration + mutations:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -201,7 +224,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in calibration:
+                        if (path, report) in mutations:
+                            checks = page.evaluate(mutation_script, report)
+                        elif (path, report) in calibration:
                             checks = page.evaluate(cal_script, report)
                         elif (path, report) in sources:
                             page.locator("#source-filter").select_option("SAME_SOURCE")

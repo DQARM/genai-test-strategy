@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.30.0 |
+| 手冊版本 | 1.31.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
 | 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
@@ -425,6 +425,8 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+[突變測試](evals/mutation/README.md)可實際檢查 AI 所設計的案例能否抓到缺陷。在儲存庫根目錄執行 `python3 evals/mutate.py run --limit 4 --html ../mutation.html`，用瀏覽器離線開啟，篩選 SURVIVED 追查原因。四個合成產品只在本機執行。詳見[相同案例數的兩種選案結果](validation/2026-12-14-phase4a/README.md)。
 
 [AI 審查能力校準](evals/calibration/README.md)用 12 組成對題驗證審查者能否找出缺陷、排除錯誤指控。將同組的兩個版本交給不同工作階段，對照實際答覆後計算漏報、誤報、額外發現與重複判斷的一致性。[本次驗證](validation/2026-12-14-phase3c/README.md)示範如何讀取結果。
 

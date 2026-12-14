@@ -1,0 +1,326 @@
+{
+  "format": "mutation-cases-v1",
+  "suites": [
+    {
+      "product": "fees",
+      "cases": [
+        {
+          "id": "TC-01",
+          "purpose": "第 15 分鐘仍免費，確認平日會員在零收費段時不扣 5 元。",
+          "input": {
+            "minutes": 15,
+            "member": true,
+            "weekend": false
+          },
+          "expect": {
+            "status": 200,
+            "blocks": 0,
+            "total": 0,
+            "free": true
+          }
+        },
+        {
+          "id": "TC-02",
+          "purpose": "超過免費時限 1 分鐘即計一段，確認週末會員仍須付全額 10 元。",
+          "input": {
+            "minutes": 16,
+            "member": true,
+            "weekend": true
+          },
+          "expect": {
+            "status": 200,
+            "blocks": 1,
+            "total": 10,
+            "free": false
+          }
+        },
+        {
+          "id": "TC-03",
+          "purpose": "扣除免費時間後恰滿 60 分鐘，確認只計兩段，平日會員整筆 20 元只減一次 5 元。",
+          "input": {
+            "minutes": 75,
+            "member": true,
+            "weekend": false
+          },
+          "expect": {
+            "status": 200,
+            "blocks": 2,
+            "total": 15,
+            "free": false
+          }
+        },
+        {
+          "id": "TC-04",
+          "purpose": "收費時間達 91 分鐘，確認平日會員先從 40 元折至 35 元，再封頂為 25 元，仍回報四段。",
+          "input": {
+            "minutes": 106,
+            "member": true,
+            "weekend": false
+          },
+          "expect": {
+            "status": 200,
+            "blocks": 4,
+            "total": 25,
+            "free": false
+          }
+        }
+      ]
+    },
+    {
+      "product": "sorter",
+      "cases": [
+        {
+          "id": "TC-01",
+          "purpose": "單件無法識別的包裹應走 HOLD，確認序號從 1 起算且已送件數為 0。",
+          "input": {
+            "scans": [
+              "UNKNOWN"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "event": 1,
+            "lane": "HOLD",
+            "sent": 0
+          }
+        },
+        {
+          "id": "TC-02",
+          "purpose": "藍標後投入無法識別的包裹，確認末件改走 HOLD，序號增至 2，已送件數維持 1。",
+          "input": {
+            "scans": [
+              "BLUE",
+              "UNKNOWN"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "event": 2,
+            "lane": "HOLD",
+            "sent": 1
+          }
+        },
+        {
+          "id": "TC-03",
+          "purpose": "綠標與藍標之間夾一件待人工處理的包裹，確認第三件藍標走 NORTH，已送件數包含前後兩件。",
+          "input": {
+            "scans": [
+              "GREEN",
+              "UNKNOWN",
+              "BLUE"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "event": 3,
+            "lane": "NORTH",
+            "sent": 2
+          }
+        },
+        {
+          "id": "TC-04",
+          "purpose": "連續兩件藍標後投入綠標，確認同色包裹逐件計數，末件改走 SOUTH，累計送出 3 件。",
+          "input": {
+            "scans": [
+              "BLUE",
+              "BLUE",
+              "GREEN"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "event": 3,
+            "lane": "SOUTH",
+            "sent": 3
+          }
+        }
+      ]
+    },
+    {
+      "product": "links",
+      "cases": [
+        {
+          "id": "TC-01",
+          "purpose": "第 2 至 4 路恰達 8 MB/s，驗證四路均達標，並列最慢時取第 2 路。",
+          "input": {
+            "mbps": [
+              9,
+              8,
+              8,
+              8
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "ok": true,
+            "minimum": 8,
+            "slowest": 2,
+            "below": 0
+          }
+        },
+        {
+          "id": "TC-02",
+          "purpose": "僅第 4 路為 7 MB/s，雖然四路平均超過 8 MB/s，仍須判定驗收未通過。",
+          "input": {
+            "mbps": [
+              8,
+              10,
+              9,
+              7
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "ok": false,
+            "minimum": 7,
+            "slowest": 4,
+            "below": 1
+          }
+        },
+        {
+          "id": "TC-03",
+          "purpose": "第 1 路的 0 MB/s 是有效量測，須列為最小值並計入未達標路數。",
+          "input": {
+            "mbps": [
+              0,
+              9,
+              10,
+              8
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "ok": false,
+            "minimum": 0,
+            "slowest": 1,
+            "below": 1
+          }
+        },
+        {
+          "id": "TC-04",
+          "purpose": "四路均未達標，驗證相同速率仍須逐路計數，且第 3、4 路並列最慢時取第 3 路。",
+          "input": {
+            "mbps": [
+              7,
+              7,
+              6,
+              6
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "ok": false,
+            "minimum": 6,
+            "slowest": 3,
+            "below": 4
+          }
+        }
+      ]
+    },
+    {
+      "product": "panel",
+      "cases": [
+        {
+          "id": "TC-01",
+          "purpose": "儲存 1 後將顯示值調低，確認 BOOT 會捨棄未儲存的變更，從儲存值還原為 1。",
+          "input": {
+            "actions": [
+              "HIGH",
+              "SAVE",
+              "LOW",
+              "BOOT"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "value": 1,
+            "saved": 1,
+            "dirty": false,
+            "boots": 1
+          }
+        },
+        {
+          "id": "TC-02",
+          "purpose": "先儲存 1，再調低並儲存，確認第二次 SAVE 能以 0 覆寫舊值，兩值相同時清除變更標記。",
+          "input": {
+            "actions": [
+              "HIGH",
+              "SAVE",
+              "LOW",
+              "SAVE"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "value": 0,
+            "saved": 0,
+            "dirty": false,
+            "boots": 0
+          }
+        },
+        {
+          "id": "TC-03",
+          "purpose": "儲存 1 並重啟後執行 LOW，確認只有顯示值降為 0，儲存值維持 1 且標示有未儲存的變更。",
+          "input": {
+            "actions": [
+              "HIGH",
+              "SAVE",
+              "BOOT",
+              "LOW"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "value": 0,
+            "saved": 1,
+            "dirty": true,
+            "boots": 1
+          }
+        },
+        {
+          "id": "TC-04",
+          "purpose": "未儲存就連續重啟兩次後再執行 HIGH，確認兩次 BOOT 都計數，儲存值仍為 0，顯示值為 1 且標示有未儲存的變更。",
+          "input": {
+            "actions": [
+              "HIGH",
+              "BOOT",
+              "BOOT",
+              "HIGH"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "value": 1,
+            "saved": 0,
+            "dirty": true,
+            "boots": 2
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "model": "GPT-6 (Codex, exact build unknown)",
+    "settings": "One fresh session per product, one attempt, sampling settings UNKNOWN",
+    "origin": "blind",
+    "inputs": {
+      "tasks": {
+        "fees": "5e28bda3607a40ea5a821547fe25bc47c2995ef821b5164dbe9a9d7b1cba81c2",
+        "sorter": "e7237fc8d8f2bdfbcb3704c7065791a9c64d2492cafee877634f8e5c74d180cc",
+        "links": "7826f56760606d4a1cdeba2238207ee7fb082d1a381329b1088d76165020e19d",
+        "panel": "ca38069270818895a9e42d4d309d816edd4f3311281bcb4fe9f3b38c5e779571"
+      },
+      "products_sha256": "ba87526ea51c31f73e3eec215eec7b0156886ab7919dd4afb762926b8e411a7a"
+    },
+    "staged_at": "2026-12-14T04:39:24.953040+00:00",
+    "strategy_sha256": "2bee6ab93c56c86c155d932fc89b139e5c07347bed7598d46a0fb16a415f9a8a",
+    "responses_sha256": {
+      "fees": "f7b66ab72d304497142f13c6009272386dc611afa2ee88b53906d0903ab1a72e",
+      "sorter": "4f54c27c648b757c998164816bcab366213fb678064af553c051264e77bbfe5b",
+      "links": "2b88ac260dc6bf1aba75cca68a60cafb2199b6773aa791d95617fbfaf09a1fd9",
+      "panel": "67bb3f6b3261902d8723d7a05d46d311b483576484d78a5aa786f02ac378c6e9"
+    },
+    "budget": 4
+  },
+  "sha256": "5e6f015a912250d1f0d295f5af0acd7813af4d5c19a5a0bdce2cef897d569925"
+}
