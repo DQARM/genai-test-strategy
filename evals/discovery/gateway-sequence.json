@@ -1,0 +1,326 @@
+{
+  "format": "sequence-model-v1",
+  "product": "gateway-lab",
+  "scope": "合成閘道 · 名單寫入、重啟與斷線",
+  "basis": "G2 測試專用決策表。鏈路失效後 15000 ms 內恢復，使用實驗室時鐘。啟動時名單空白。每次對端觀測須落在相對該事件的 0 至 10000 ms 內。",
+  "contexts": ["Router"],
+  "initial": "clean",
+  "states": ["clean", "writing", "active", "off", "booting", "disconnected"],
+  "events": ["add", "commit", "power_loss", "power_on", "ready", "reboot", "link_loss", "reconnect"],
+  "state_source": "panel",
+  "sources": {
+    "panel": {"kind": "state", "group": "device"},
+    "api": {"kind": "ack", "group": "device"},
+    "client4": {"kind": "effect", "group": "peer-4"},
+    "client6": {"kind": "effect", "group": "peer-6"},
+    "meter": {"kind": "fault", "group": "lab-power"},
+    "link": {"kind": "fault", "group": "lab-link"},
+    "clock": {"kind": "measure", "group": "lab-clock"},
+    "store": {"kind": "measure", "group": "storage"}
+  },
+  "transitions": [
+    {
+      "id": "ADD",
+      "from": "clean",
+      "event": "add",
+      "to": "writing",
+      "kind": "normal",
+      "basis": "G1 新增只代表受理",
+      "checks": {"reply": {"source": "api", "value": 200}}
+    },
+    {
+      "id": "SAVE",
+      "from": "writing",
+      "event": "commit",
+      "to": "active",
+      "kind": "normal",
+      "basis": "G2 提交後兩種協定皆須限制外網",
+      "checks": {
+        "reply": {"source": "api", "value": 200},
+        "v4": {"source": "client4", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]},
+        "v6": {"source": "client6", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]}
+      }
+    },
+    {
+      "id": "CUT",
+      "from": "writing",
+      "event": "power_loss",
+      "to": "off",
+      "kind": "failure",
+      "basis": "G3 寫入中斷電，確認供電中斷",
+      "checks": {"power": {"source": "meter", "value": false}},
+      "impact": "未提交名單可能殘留",
+      "restore": {"via": "BACK", "within": 2}
+    },
+    {
+      "id": "START",
+      "from": "off",
+      "event": "power_on",
+      "to": "booting",
+      "kind": "normal",
+      "basis": "G4 重新供電後進入啟動程序",
+      "checks": {}
+    },
+    {
+      "id": "BACK",
+      "from": "booting",
+      "event": "ready",
+      "to": "clean",
+      "kind": "recovery",
+      "basis": "G5 回復空名單，外網仍可用",
+      "checks": {
+        "v4": {"source": "client4", "value": false, "by_ms": 10000, "independent_of": ["api", "panel"]},
+        "v6": {"source": "client6", "value": false, "by_ms": 10000, "independent_of": ["api", "panel"]}
+      }
+    },
+    {
+      "id": "BOOT",
+      "from": "active",
+      "event": "reboot",
+      "to": "active",
+      "kind": "normal",
+      "basis": "G6 重啟後已提交的限制仍有效",
+      "checks": {
+        "reply": {"source": "api", "value": 200},
+        "v4": {"source": "client4", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]},
+        "v6": {"source": "client6", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]}
+      }
+    },
+    {
+      "id": "DROP",
+      "from": "active",
+      "event": "link_loss",
+      "to": "disconnected",
+      "kind": "failure",
+      "basis": "G7 由測試端確認鏈路中斷",
+      "checks": {"carrier": {"source": "link", "value": false}},
+      "impact": "重新連線後限制可能丟失",
+      "restore": {"via": "UP", "within": 1, "clock": "clock", "by_ms": 15000}
+    },
+    {
+      "id": "UP",
+      "from": "disconnected",
+      "event": "reconnect",
+      "to": "active",
+      "kind": "recovery",
+      "basis": "G8 重連後兩種協定限制均保留",
+      "checks": {
+        "v4": {"source": "client4", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]},
+        "v6": {"source": "client6", "value": true, "by_ms": 10000, "independent_of": ["api", "panel"]}
+      }
+    },
+    {
+      "id": "DUP",
+      "from": "active",
+      "event": "add",
+      "to": "active",
+      "kind": "reject",
+      "basis": "G9 拒絕重複新增且不多一筆",
+      "checks": {"reply": {"source": "api", "value": 409}, "count": {"source": "store", "value": 1}}
+    }
+  ],
+  "original": [
+    {
+      "id": "PERSIST",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "commit",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        },
+        {
+          "event": "reboot",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        }
+      ]
+    },
+    {
+      "id": "CUT-1",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "power_loss",
+          "checks": {"state": {"source": "panel", "value": "off"}, "power": {"source": "meter", "value": false}}
+        },
+        {"event": "power_on", "checks": {"state": {"source": "panel", "value": "booting"}}},
+        {
+          "event": "ready",
+          "checks": {
+            "state": {"source": "panel", "value": "clean"},
+            "v4": {"source": "client4", "value": false, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": false, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        }
+      ]
+    },
+    {
+      "id": "DROP-1",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "commit",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        },
+        {
+          "event": "link_loss",
+          "checks": {"state": {"source": "panel", "value": "disconnected"}, "carrier": {"source": "link", "value": false}}
+        }
+      ]
+    }
+  ],
+  "proposed": [
+    {
+      "id": "PERSIST",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "commit",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        },
+        {
+          "event": "reboot",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "api", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        }
+      ]
+    },
+    {
+      "id": "CUT-1",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "power_loss",
+          "checks": {"state": {"source": "panel", "value": "off"}, "power": {"source": "meter", "value": false}}
+        },
+        {"event": "power_on", "checks": {"state": {"source": "panel", "value": "booting"}}}
+      ]
+    },
+    {
+      "id": "DROP-1",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "commit",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        },
+        {
+          "event": "link_loss",
+          "checks": {"state": {"source": "panel", "value": "disconnected"}, "carrier": {"source": "link", "value": false}}
+        },
+        {
+          "event": "reconnect",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9900, "uncertainty_ms": 200}
+          },
+          "recovery_time": {"clock": "clock", "at_ms": 14000, "uncertainty_ms": 200}
+        }
+      ]
+    },
+    {
+      "id": "DUP-1",
+      "context": "Router",
+      "setup": {"source": "panel", "value": "clean"},
+      "steps": [
+        {"event": "add", "checks": {"state": {"source": "panel", "value": "writing"}, "reply": {"source": "api", "value": 200}}},
+        {
+          "event": "commit",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 200},
+            "v4": {"source": "client4", "value": true, "at_ms": 9500, "uncertainty_ms": 100},
+            "v6": {"source": "client6", "value": true, "at_ms": 9500, "uncertainty_ms": 100}
+          }
+        },
+        {
+          "event": "add",
+          "checks": {
+            "state": {"source": "panel", "value": "active"},
+            "reply": {"source": "api", "value": 409},
+            "count": {"source": "store", "value": 1}
+          }
+        }
+      ]
+    }
+  ],
+  "exclude": [
+    {"id": "X02", "event": "commit", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X03", "event": "power_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X04", "event": "power_on", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X05", "event": "ready", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X06", "event": "reboot", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X07", "event": "link_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X08", "event": "reconnect", "basis": "本次合成範圍未選此初態與事件組合", "from": "clean"},
+    {"id": "X12", "event": "power_on", "basis": "本次合成範圍未選此初態與事件組合", "from": "writing"},
+    {"id": "X13", "event": "ready", "basis": "本次合成範圍未選此初態與事件組合", "from": "writing"},
+    {"id": "X14", "event": "reboot", "basis": "本次合成範圍未選此初態與事件組合", "from": "writing"},
+    {"id": "X15", "event": "link_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "writing"},
+    {"id": "X16", "event": "reconnect", "basis": "本次合成範圍未選此初態與事件組合", "from": "writing"},
+    {"id": "X18", "event": "commit", "basis": "本次合成範圍未選此初態與事件組合", "from": "active"},
+    {"id": "X20", "event": "power_on", "basis": "本次合成範圍未選此初態與事件組合", "from": "active"},
+    {"id": "X21", "event": "ready", "basis": "本次合成範圍未選此初態與事件組合", "from": "active"},
+    {"id": "X24", "event": "reconnect", "basis": "本次合成範圍未選此初態與事件組合", "from": "active"},
+    {"id": "X25", "event": "add", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X26", "event": "commit", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X27", "event": "power_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X29", "event": "ready", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X30", "event": "reboot", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X31", "event": "link_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X32", "event": "reconnect", "basis": "本次合成範圍未選此初態與事件組合", "from": "off"},
+    {"id": "X33", "event": "add", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X34", "event": "commit", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X35", "event": "power_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X36", "event": "power_on", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X38", "event": "reboot", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X39", "event": "link_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X40", "event": "reconnect", "basis": "本次合成範圍未選此初態與事件組合", "from": "booting"},
+    {"id": "X41", "event": "add", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X42", "event": "commit", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X43", "event": "power_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X44", "event": "power_on", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X45", "event": "ready", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X46", "event": "reboot", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"},
+    {"id": "X47", "event": "link_loss", "basis": "本次合成範圍未選此初態與事件組合", "from": "disconnected"}
+  ]
+}

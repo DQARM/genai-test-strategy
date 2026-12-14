@@ -1,0 +1,159 @@
+{
+  "format": "sequence-model-v1",
+  "product": "queue-lab",
+  "scope": "合成工單 · 確認逾時與重送",
+  "basis": "Q1 已收件但確認遺失。重送使用同一工單編號，接收端僅留一筆。",
+  "contexts": ["batch"],
+  "initial": "new",
+  "states": ["new", "waiting", "retrying", "done"],
+  "events": ["submit", "timeout", "retry", "confirm"],
+  "state_source": "journal",
+  "sources": {
+    "journal": {"kind": "state", "group": "worker"},
+    "sender": {"kind": "ack", "group": "worker"},
+    "timer": {"kind": "fault", "group": "test-clock"},
+    "receiver": {"kind": "effect", "group": "sink"}
+  },
+  "transitions": [
+    {
+      "id": "SEND",
+      "from": "new",
+      "event": "submit",
+      "to": "waiting",
+      "kind": "normal",
+      "basis": "Q1 接受後等候確認",
+      "checks": {"reply": {"source": "sender", "value": 202}}
+    },
+    {
+      "id": "DELAY",
+      "from": "waiting",
+      "event": "timeout",
+      "to": "retrying",
+      "kind": "failure",
+      "basis": "Q2 確認逾時後允許重送",
+      "checks": {"expired": {"source": "timer", "value": true}},
+      "impact": "同一工單重複建立",
+      "restore": {"via": "AGAIN", "within": 1}
+    },
+    {
+      "id": "AGAIN",
+      "from": "retrying",
+      "event": "retry",
+      "to": "waiting",
+      "kind": "recovery",
+      "basis": "Q3 恢復等待，重送不可新增第二筆",
+      "checks": {"copies": {"source": "receiver", "value": 1, "independent_of": ["sender"]}}
+    },
+    {
+      "id": "DONE",
+      "from": "waiting",
+      "event": "confirm",
+      "to": "done",
+      "kind": "normal",
+      "basis": "Q4 完成時核對接收端僅有一筆",
+      "checks": {"copies": {"source": "receiver", "value": 1, "independent_of": ["sender"]}}
+    }
+  ],
+  "original": [
+    {
+      "id": "DIRECT",
+      "context": "batch",
+      "setup": {"source": "journal", "value": "new"},
+      "steps": [
+        {
+          "event": "submit",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "reply": {"source": "sender", "value": 202}}
+        },
+        {
+          "event": "confirm",
+          "checks": {"state": {"source": "journal", "value": "done"}, "copies": {"source": "receiver", "value": 1}}
+        }
+      ]
+    },
+    {
+      "id": "ONCE",
+      "context": "batch",
+      "setup": {"source": "journal", "value": "new"},
+      "steps": [
+        {
+          "event": "submit",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "reply": {"source": "sender", "value": 202}}
+        },
+        {
+          "event": "timeout",
+          "checks": {"state": {"source": "journal", "value": "retrying"}, "expired": {"source": "timer", "value": true}}
+        },
+        {
+          "event": "retry",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "copies": {"source": "receiver", "value": 1}}
+        },
+        {
+          "event": "confirm",
+          "checks": {"state": {"source": "journal", "value": "done"}, "copies": {"source": "receiver", "value": 1}}
+        }
+      ]
+    }
+  ],
+  "proposed": [
+    {
+      "id": "DIRECT",
+      "context": "batch",
+      "setup": {"source": "journal", "value": "new"},
+      "steps": [
+        {
+          "event": "submit",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "reply": {"source": "sender", "value": 202}}
+        },
+        {
+          "event": "confirm",
+          "checks": {"state": {"source": "journal", "value": "done"}, "copies": {"source": "receiver", "value": 1}}
+        }
+      ]
+    },
+    {
+      "id": "TWICE",
+      "context": "batch",
+      "setup": {"source": "journal", "value": "new"},
+      "steps": [
+        {
+          "event": "submit",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "reply": {"source": "sender", "value": 202}}
+        },
+        {
+          "event": "timeout",
+          "checks": {"state": {"source": "journal", "value": "retrying"}, "expired": {"source": "timer", "value": true}}
+        },
+        {
+          "event": "retry",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "copies": {"source": "receiver", "value": 1}}
+        },
+        {
+          "event": "timeout",
+          "checks": {"state": {"source": "journal", "value": "retrying"}, "expired": {"source": "timer", "value": true}}
+        },
+        {
+          "event": "retry",
+          "checks": {"state": {"source": "journal", "value": "waiting"}, "copies": {"source": "receiver", "value": 1}}
+        },
+        {
+          "event": "confirm",
+          "checks": {"state": {"source": "journal", "value": "done"}, "copies": {"source": "receiver", "value": 1}}
+        }
+      ]
+    }
+  ],
+  "exclude": [
+    {"id": "X02", "event": "timeout", "basis": "本次合成範圍未選此初態與事件組合", "from": "new"},
+    {"id": "X03", "event": "retry", "basis": "本次合成範圍未選此初態與事件組合", "from": "new"},
+    {"id": "X04", "event": "confirm", "basis": "本次合成範圍未選此初態與事件組合", "from": "new"},
+    {"id": "X05", "event": "submit", "basis": "本次合成範圍未選此初態與事件組合", "from": "waiting"},
+    {"id": "X07", "event": "retry", "basis": "本次合成範圍未選此初態與事件組合", "from": "waiting"},
+    {"id": "X09", "event": "submit", "basis": "本次合成範圍未選此初態與事件組合", "from": "retrying"},
+    {"id": "X10", "event": "timeout", "basis": "本次合成範圍未選此初態與事件組合", "from": "retrying"},
+    {"id": "X12", "event": "confirm", "basis": "本次合成範圍未選此初態與事件組合", "from": "retrying"},
+    {"id": "X13", "event": "submit", "basis": "本次合成範圍未選此初態與事件組合", "from": "done"},
+    {"id": "X14", "event": "timeout", "basis": "本次合成範圍未選此初態與事件組合", "from": "done"},
+    {"id": "X15", "event": "retry", "basis": "本次合成範圍未選此初態與事件組合", "from": "done"},
+    {"id": "X16", "event": "confirm", "basis": "本次合成範圍未選此初態與事件組合", "from": "done"}
+  ]
+}
