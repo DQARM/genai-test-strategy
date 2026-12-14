@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.33.0 |
+| 手冊版本 | 1.34.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
 | 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
@@ -425,6 +425,8 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+[風險感知的測試案例改善](evals/improvement/risk.md)可在接受 AI 改寫前，核對必要需求、驗收條件、邊界、設備與歷史缺陷。執行 `python3 evals/improve.py risk --html ../risk.html` 會顯示合成閘道的 4 案預算不足，最少需要 5 案，結束碼為 3。改用 `--max-cases 5` 另做試算，查看哪些條件可以補回。[驗證結果](validation/2026-12-14-phase5a/README.md)與[路線圖](ROADMAP.md)分開記錄。
 
 [AI 測試案例改善](evals/improvement/README.md)比較相同預算下改寫前後的缺陷檢出。用 `python3 evals/improve.py demo --suggest --html ../improvement.html` 看公開範例。檢查每項退步的原始斷言，再決定是否保留舊案或另提修訂。四組首次改寫都多抓到一些未曝光的缺陷，也都漏掉了原本能抓到的兩個。見[兩輪實驗與限制](validation/2026-12-14-phase4c/README.md)。
 

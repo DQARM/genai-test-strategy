@@ -1,0 +1,10 @@
+{
+  "format":"risk-lab-v1", "product":"panel", "max_cases":4, "minutes":21,
+  "scope":"控制面板 P1 · 恢復設定與重複重啟",
+  "targets":[
+    {"id":"AC-RESTORE","kind":"acceptance","basis":"合成驗收 · 重啟讀回持久設定",
+     "rules":[{"input":{"actions":["HIGH","SAVE","LOW","BOOT"]},"expect":{"value":1,"saved":1,"dirty":false}}]},
+    {"id":"RISK-REPEAT","kind":"risk","basis":"合成驗收 · 重啟次數不可遺失",
+     "rules":[{"input":{"actions":["HIGH","HIGH","BOOT","BOOT"]},"expect":{"value":0,"boots":2}}]}
+  ]
+}

@@ -165,6 +165,32 @@ def improvement_reports(root):
     return reports
 
 
+def risk_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        from improvement import risk, risk_cmd
+    finally:
+        sys.path.pop(0)
+    demo = risk.m.load(risk_cmd.EXAMPLES / "gateway.json")
+    demo["scope"] += ' 中文 <img src=x></script><script>window.injected=true</script>'
+    demo["cases"][0]["id"] = demo["original"][0] = '案例 " & <img src=x>'
+    short = risk.evaluate(demo)
+    repair = risk.evaluate(demo, cap=5)
+    demo["proposed"] = repair["recommendation"]["ids"]
+    complete = risk.evaluate(demo, cap=5)
+    demo["cases"][3]["minutes"] = None
+    uncertain = risk.evaluate(demo, cap=5)
+    demo["cases"][3]["available"] = False
+    blocked = risk.evaluate(demo, cap=5)
+    reports = []
+    for name, obj in (("預算", short), ("修補", repair), ("符合", complete),
+                      ("缺估時", uncertain), ("設備受阻", blocked)):
+        page = root / ("風險改善 #2 & 30% " + name + ".html")
+        risk.m.new_file(page, risk_cmd.render(obj))
+        reports.append((page, obj))
+    return reports
+
+
 class ReportBrowserTests(unittest.TestCase):
     def test_offline_report(self):
         from playwright.sync_api import Error, sync_playwright
@@ -266,6 +292,8 @@ class ReportBrowserTests(unittest.TestCase):
         plans = optimization_reports(Path(temp.name).resolve())
         improvement_script = (HERE / "improvement_checks.js").read_text(encoding="utf-8")
         improvements = improvement_reports(Path(temp.name).resolve())
+        risk_script = (HERE / "risk_checks.js").read_text(encoding="utf-8")
+        risk_cases = risk_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -275,7 +303,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources + calibration + mutations + plans + improvements:
+                for path, report in cases + sources + calibration + mutations + plans + improvements + risk_cases:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -283,7 +311,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in improvements:
+                        if (path, report) in risk_cases:
+                            checks = page.evaluate(risk_script, report)
+                        elif (path, report) in improvements:
                             checks = page.evaluate(improvement_script, report)
                         elif (path, report) in plans:
                             checks = page.evaluate(opt_script, report)

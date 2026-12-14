@@ -1,0 +1,10 @@
+{
+  "format":"risk-lab-v1", "product":"sorter", "max_cases":4, "minutes":17,
+  "scope":"包裹分流 S1 · 暫存後須能恢復正確分流",
+  "targets":[
+    {"id":"REQ-HOLD","kind":"requirement","basis":"合成驗收 · 首件暫存也配號",
+     "rules":[{"input":{"scans":["UNKNOWN"]},"expect":{"lane":"HOLD","sent":0,"event":1}}]},
+    {"id":"DEF-ROUTE","kind":"defect","basis":"合成缺陷紀錄 · 第二件遭上一件暫存狀態影響",
+     "rules":[{"input":{"scans":["UNKNOWN","GREEN"]},"expect":{"lane":"SOUTH","sent":1},"failure":{"lane":"HOLD"}}]}
+  ]
+}

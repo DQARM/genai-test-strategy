@@ -44,6 +44,7 @@ def main():
              "mutation": ["evals/mutate.py", "check-suite"],
              "optimization": ["evals/optimize.py", "check-suite"],
              "improvement": ["evals/improve.py", "check-suite"],
+             "risk-review": ["evals/improve.py", "risk-check"],
              "repository": ["maintenance/check_repository.py"]}
     if args.browser:
         tasks = {"browser": ("maintenance", "browser_report.py")}
