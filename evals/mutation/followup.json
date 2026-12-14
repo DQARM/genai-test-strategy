@@ -1,0 +1,94 @@
+{
+  "suites": [
+    {
+      "product": "fees",
+      "cases": [
+        {
+          "id": "TC-08",
+          "purpose": "驗證輸入上限 120 分鐘計四段，平日會員先從 40 元減至 35 元，再封頂為 25 元，段數不變。",
+          "input": {
+            "minutes": 120,
+            "member": true,
+            "weekend": false
+          },
+          "expect": {
+            "status": 200,
+            "blocks": 4,
+            "total": 25,
+            "free": false
+          }
+        }
+      ]
+    },
+    {
+      "product": "sorter",
+      "cases": [
+        {
+          "id": "TC-06",
+          "purpose": "綠標與藍標之間插入一件無法識別的包裹，確認末件走 NORTH，已送件數保留首件並累加至 2。",
+          "input": {
+            "scans": [
+              "GREEN",
+              "UNKNOWN",
+              "BLUE"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "event": 3,
+            "lane": "NORTH",
+            "sent": 2
+          }
+        }
+      ]
+    },
+    {
+      "product": "links",
+      "cases": [
+        {
+          "id": "TC-06",
+          "purpose": "第 2、4 路並列最慢，驗證兩路都計入未達標路數，最慢路號取第 2 路。",
+          "input": {
+            "mbps": [
+              9,
+              6,
+              8,
+              6
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "ok": false,
+            "minimum": 6,
+            "slowest": 2,
+            "below": 2
+          }
+        }
+      ]
+    },
+    {
+      "product": "panel",
+      "cases": [
+        {
+          "id": "TC-05",
+          "purpose": "儲存 1 並啟動後才執行 LOW，確認顯示值變為 0、儲存值仍為 1，且 dirty 為真。",
+          "input": {
+            "actions": [
+              "HIGH",
+              "SAVE",
+              "BOOT",
+              "LOW"
+            ]
+          },
+          "expect": {
+            "status": 200,
+            "value": 0,
+            "saved": 1,
+            "dirty": true,
+            "boots": 1
+          }
+        }
+      ]
+    }
+  ]
+}

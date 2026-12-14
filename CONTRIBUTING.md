@@ -56,3 +56,10 @@ python maintenance/run_checks.py --browser --output ../browser-results
 執行 `python -m unittest discover -s evals -p test_calibrate.py -v` 和 `python evals/calibrate.py check-suite`。矩陣自動執行兩項檢查。評分工具的回歸包含全部報錯、全部放過、固定判錯、污染、未作答、原文變更與跨模型標籤等對照。瀏覽器工作另驗證未執行、單輪及兩輪校準頁的 JSON 數字、篩選、清除、引文及特殊字元。
 
 修改審查行為時另按[核心評測](evals/README.md)和[校準指引](evals/calibration/README.md)保存原始答覆、版本、設定、隔離狀態和評分理由。CI 不取得模型憑證、不執行 AI 評分，亦不以模型分數決定產品放行。
+
+
+## 突變測試
+
+在儲存庫根目錄執行 `python -m unittest discover -s evals -p test_mutate.py -v`、`python evals/mutate.py check-suite` 及前述完整矩陣。依[突變測試指引](evals/mutation/README.md)核對正常版、有限輸入域、等價、漏測、錯誤預期與逐案觀察。CI 以兩批已保存的 JSON 執行本機函式，沒有 AI 連線或外部產品操作。瀏覽器另查截短、只驗狀態碼、補測、錯誤預期及未作答五個畫面，對照 JSON 的欄位差異、未知值與篩選結果。
+
+新增合成產品時先固定規格、正常版、另一種規格計算法和可完整列舉的輸入域。用獨立變更及可重跑的反例驗證檢出，保留有效對照，禁止從外來案例載入程式或指令。版本變更請另存新批次，保留舊資料。即使有漏測也須完整回報，不得刪除漏測項目提高分數。
