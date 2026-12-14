@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.32.0 |
+| 手冊版本 | 1.33.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
 | 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
@@ -425,6 +425,8 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+[AI 測試案例改善](evals/improvement/README.md)比較相同預算下改寫前後的缺陷檢出。用 `python3 evals/improve.py demo --suggest --html ../improvement.html` 看公開範例。檢查每項退步的原始斷言，再決定是否保留舊案或另提修訂。四組首次改寫都多抓到一些未曝光的缺陷，也都漏掉了原本能抓到的兩個。見[兩輪實驗與限制](validation/2026-12-14-phase4c/README.md)。
 
 [測試案例集最佳化](evals/optimization/README.md)可在案數及時間上限下比較選案，保留必測、前置與目標最低案數，並以離線 HTML 逐案試算。在儲存庫根目錄執行 `python3 evals/optimize.py plan --max-cases 16 --conditions --html ../plan.html`。也可讀取既有 select-cases 匯出資料，僅分析風險連結。詳見[已知與保留突變對照](validation/2026-12-14-phase4b/README.md)。
 
