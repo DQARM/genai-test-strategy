@@ -67,3 +67,9 @@ python maintenance/run_checks.py --browser --output ../browser-results
 ## 案例集最佳化
 
 執行 `python -m unittest discover -s evals -p test_optimize.py -v` 及 `python evals/optimize.py check-suite`，再跑完整矩陣和瀏覽器驗證。CI 只需[公開資料](evals/optimization/README.md)。以小型窮舉解交叉檢查最佳性，核對無解、未估時、覆蓋與備援、舊選案匯入、預算試算、保留突變資料契約及污染防護。正式保留題和逐題結果不得出現在儲存庫、CI 附件或模型題包。先保存選案與指紋，再透過 assess 檢查另存的觀察。公開報告分列原有缺口和選案造成的流失。
+
+## AI 測試案例改善
+
+執行 `python -m unittest discover -s evals -p test_improve.py -v` 和 `python evals/improve.py check-suite`，再跑完整矩陣與瀏覽器驗證。CI 只重播合成對照，應同時看到公開檢出增加與保留檢出流失。瀏覽器頁面要涵蓋已評分、未開保留題、缺卷與污染，比對數值、篩選、定位及輸入轉義。
+
+依[實驗流程](evals/improvement/README.md)另做模型作答。先記錄保留行為、先前排除清單與任務指紋，後封存每題首次原始回覆。個別答案、保留行為、逐題明細及揭題後的替換建議只在儲存庫外保存。公開紀錄使用彙整與雜湊。曾根據保留題改善的案例須改用新一批題目驗證。

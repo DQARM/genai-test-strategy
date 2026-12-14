@@ -134,6 +134,37 @@ def optimization_reports(root):
     return reports
 
 
+def improvement_reports(root):
+    sys.path.insert(0, str(HERE.parent / "evals"))
+    try:
+        from improvement import trial as t
+        from improvement.repair import suggest
+        from improvement.report import render
+    finally:
+        sys.path.pop(0)
+    folder = root / "合成作答"
+    challenge = t.control()
+    note = '中文 <img src=x></script><script>window.injected=true</script>'
+    frozen = t.sample(folder, challenge, note=note)
+    full = t.assess(folder, frozen, challenge, [])
+    full["repair"] = suggest(full, challenge)
+    public = t.assess(folder, frozen)
+    # A separate negative control with a missing response and an exposed session.
+    other = root / "異常作答"
+    t.sample(other, challenge, note=note)
+    (other / "responses/Q001.json").unlink()
+    meta = t.m.load(other / "metadata.json")
+    meta["Q002"]["exposure"] = "contaminated"
+    (other / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+    invalid = t.assess(other, t.freeze(other), challenge, [])
+    reports = []
+    for label, data in (("完整", full), ("未開題", public), ("未計分", invalid)):
+        page = root / ("案例改善 #1 & 50% " + label + ".html")
+        t.m.new_file(page, render(data))
+        reports.append((page, data))
+    return reports
+
+
 class ReportBrowserTests(unittest.TestCase):
     def test_offline_report(self):
         from playwright.sync_api import Error, sync_playwright
@@ -233,6 +264,8 @@ class ReportBrowserTests(unittest.TestCase):
         mutations = mutation_reports(Path(temp.name).resolve())
         opt_script = (HERE / "optimization_checks.js").read_text(encoding="utf-8")
         plans = optimization_reports(Path(temp.name).resolve())
+        improvement_script = (HERE / "improvement_checks.js").read_text(encoding="utf-8")
+        improvements = improvement_reports(Path(temp.name).resolve())
         with loopback_control() as url, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
             try:
@@ -242,7 +275,7 @@ class ReportBrowserTests(unittest.TestCase):
                 context.set_offline(True)
                 with self.assertRaisesRegex(Error, "net::ERR_INTERNET_DISCONNECTED"):
                     control.goto(url + "before")
-                for path, report in cases + sources + calibration + mutations + plans:
+                for path, report in cases + sources + calibration + mutations + plans + improvements:
                     with self.subTest(name=path.name):
                         page = context.new_page()
                         errors = []
@@ -250,7 +283,9 @@ class ReportBrowserTests(unittest.TestCase):
                         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                         page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
                         page.goto(path.as_uri(), wait_until="load")
-                        if (path, report) in plans:
+                        if (path, report) in improvements:
+                            checks = page.evaluate(improvement_script, report)
+                        elif (path, report) in plans:
                             checks = page.evaluate(opt_script, report)
                         elif (path, report) in mutations:
                             checks = page.evaluate(mutation_script, report)
