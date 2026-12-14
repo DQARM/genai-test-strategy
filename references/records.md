@@ -241,3 +241,11 @@ python3 qa/tools/qa_project.py record-run . --id RUN-001 --input qa/run-input.js
 - 如需明列尚無 AC 的承諾，可於基線建立前在 scope 選填 selected_requirement_ids。清單只能引用需求 ID，不能剔除由條件及風險追到的需求。可在 scope.high_risk_ids 列出專案認定的高風險 ID。兩者均應由範圍決策支持，屬於設計指紋的一部分。
 - start-run 選填 `--baseline BL-001`，核對凍結內容及選定案例後在新 RUN 記 baseline_id。既有資料不回填。未明列基線時，放行評估以完整設計和案例快照核對適用性。
 - 選填的人工處置輸入獨立於 registry 及既有 RUN，僅於明確提供時核對。格式、參照範圍、證據、結束碼及 JSON 欄位見[使用說明](release-readiness.md)。
+
+## 斷言的來源關係（選填）
+
+[同源分析](same-source.md)沿用 schema 1 的來源、閱讀、判準、契約比對和審查紀錄。兩項擴充分別保存原件的來歷，以及它在這個斷言扮演的角色，同一原件可跨案例使用。
+
+- `registry.sources[].lineage` 為物件。提供時需有 `parents`（不重複的上游 SRC ID 陣列）、`method`（原件用 original 且沒有上游，衍生物填明方式並列出上游）及 `note`（履歷依據）。選填 `assumptions` 為不重複的明示假設 ID 陣列。多層上游必須可回查，保留循環、遺失及與契約矛盾的警告。
+- `steps[].checks[].source_roles` 為物件，選填 `implementation`、`test`、`expected`、`observation`。每欄用不重複的 SRC ID 陣列。用途分別是實作、測試、預期及觀察，不取代 `rule_refs`、既有判準、契約適用性或 RUN。
+- 欄位屬設計，納入原有摘要。`check` 對有登記的設計提示可達來源的資料問題。結果完整性另見 `same-source --json` 的逐條明細。舊專案無須補填，不得為消除 UNKNOWN 而編造上游。

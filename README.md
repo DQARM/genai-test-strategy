@@ -2,9 +2,9 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.28.0 |
+| 手冊版本 | 1.29.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
-| 適用專案工具 | qa_project.py 1.15.0，可用 --version 查看專案副本版本 |
+| 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
 | 審查入口 | genai-test-review |
 
@@ -267,6 +267,17 @@ reference 包需要原專案；portable 包包含來源副本。`verified-with-g
 
 放行報告列版本、已驗與未測範圍、阻塞／缺陷、證據及剩餘風險，由人明確決定。工具檢查通過、案例核可或所有案例 PASS 都不自動等於核准放行。
 
+### 測試會不會跟著實作一起錯？
+
+假設模擬器、測試和預期值都由同一份介面文件產生。文件漏了一個例外時，三者可能完全一致。請用[同源分析](references/same-source.md)找到共同上游，從已確認的客戶條款另取一個能揭露落差的例子。換一個人審查或改用另一個模型，都無法單獨證明判準獨立。
+
+```sh
+python3 qa/tools/qa_project.py same-source .
+python3 qa/tools/qa_project.py same-source . --baseline BL-001 --json --html "來源核對.html"
+```
+
+先看哪些斷言有共同來源或共用假設，再看缺哪些紀錄。舊資料沒有產生履歷時保留 UNKNOWN。放行報告另把適用的實測列在相應步驟下，方便人工比對。可下載[合成範例](validation/2026-12-14-phase3b/README.md)離線查看。
+
 ### 準備放行會議
 
 在已核可的專案根目錄，用 [放行準備度評估](references/release-readiness.md) 逐條核對指定版本。以下用 B9、bench-A 示範。
@@ -341,6 +352,7 @@ py -3 qa/tools/qa_project.py checkpoint . -m "保存本輪規格與案例"
 
 | 命令 | 作用；詳細格式以子命令 --help 為準 |
 |---|---|
+| same-source | 逐條追溯現行設計或基線的同源關係、共用假設與待補資料，可另存離線網頁 |
 | release-readiness | 依基線、受測版本和環境核對放行證據，可輸出文字、JSON 與獨立離線網頁 |
 | doctor | 唯讀核對工具、手冊、Python、Git、作業系統、schema 與必要檔案，支援 `--json` |
 | record-reading／show-source | 追加實讀定位／更正，或讀閱讀索引；不代替讀原檔 |

@@ -1,0 +1,867 @@
+{
+  "baseline": "BL-001",
+  "sut_version": "B9",
+  "environment": "bench-A",
+  "assessed_at": "2026-12-14T03:12:57+00:00",
+  "tool_version": "1.16.0",
+  "status": "READY_FOR_REVIEW",
+  "project": "設備輸出控制 · 合成驗證",
+  "artifact_digest": "152ec95c580192af47ac29e5e2c5dca3c85ddab2edbd3f94c3ec5ffedf23a74e",
+  "issues": [],
+  "history": [
+    {
+      "id": "RUN-001",
+      "case_id": "TC-001",
+      "status": "PASS",
+      "sut_version": "B9",
+      "environment": "bench-A",
+      "applicable": true,
+      "valid": true,
+      "errors": [],
+      "excluded": [],
+      "dependencies": [],
+      "steps": [
+        {
+          "n": 1,
+          "status": "PASS",
+          "actual": "Synthetic observation: output ON",
+          "at": "2026-11-14T10:00:01Z",
+          "evidence": [
+            {
+              "path": "qa/evidence/RUN-001 觀測 #1 & 50%.log",
+              "sha256": "91929975a98e93c0e52fb2370520ef56d6c31e35a2672d456374150b61ac2ecd"
+            }
+          ]
+        }
+      ],
+      "finished_at": "2026-11-14T10:00:30Z",
+      "corrections": [],
+      "sha256": "8108088aca7abe6a000789c0634fa4b9eadfbd91524eea4663d6aa5a836e9013",
+      "revision": 1,
+      "started_at": "2026-11-14T10:00:00Z",
+      "artifact_digest": "152ec95c580192af47ac29e5e2c5dca3c85ddab2edbd3f94c3ec5ffedf23a74e",
+      "baseline_id": "BL-001",
+      "operator": "synthetic-operator",
+      "binding": "EXPLICIT",
+      "dependency_gaps": []
+    }
+  ],
+  "coverage": {
+    "requirements": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "acceptance": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "risks": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "design": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "created": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "reviewed": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "baselined": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "execution": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    },
+    "valid_evidence": {
+      "numerator": 1,
+      "denominator": 1,
+      "percent": 100.0
+    }
+  },
+  "trace": [
+    {
+      "id": "AC-001",
+      "type": "acceptance",
+      "label": "Output must be ON after evaluate",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "case_ids": [
+        "TC-001"
+      ],
+      "satisfied": true
+    },
+    {
+      "id": "REQ-001",
+      "type": "requirement",
+      "label": "Output must be ON after evaluate",
+      "ac_ids": [
+        "AC-001"
+      ],
+      "satisfied": true
+    },
+    {
+      "id": "RISK-001",
+      "type": "risk",
+      "label": "OFF after evaluate",
+      "severity": "high",
+      "priority": "P1",
+      "high": true,
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "case_ids": [
+        "TC-001"
+      ],
+      "satisfied": true
+    },
+    {
+      "id": "TC-001",
+      "label": "Evaluate changes OFF to ON",
+      "type": "case",
+      "status": "PASS",
+      "ac_ids": [
+        "AC-001"
+      ],
+      "risk_ids": [
+        "RISK-001"
+      ],
+      "run_ids": [
+        "RUN-001"
+      ],
+      "assertions": {
+        "AC-001": [
+          1
+        ]
+      },
+      "supported": [
+        "AC-001"
+      ],
+      "required_dependencies": [],
+      "reviewed": true,
+      "executed": true,
+      "valid_evidence": true,
+      "satisfied": true
+    }
+  ],
+  "high_risk_unverified": [],
+  "residual_risks": [],
+  "resolutions": [],
+  "execution": {
+    "PASS": 1,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "INCONCLUSIVE": 0,
+    "NOT_RUN": 0,
+    "IN_PROGRESS": 0
+  },
+  "uncovered_requirements": [],
+  "uncovered_acceptance": [],
+  "unverified_cases": [],
+  "contracts": [],
+  "note": "僅供人工放行審查。未執行產品、核准出貨或接受風險。",
+  "same_source": {
+    "counts": {
+      "SAME_SOURCE": 1,
+      "SHARED_ASSUMPTION": 1,
+      "DISTINCT_ROOTS": 1,
+      "UNKNOWN": 1
+    },
+    "assertions": [
+      {
+        "case_id": "TC-001",
+        "step": 1,
+        "check": 1,
+        "ac_id": "AC-001",
+        "requirement_ids": [
+          "REQ-001"
+        ],
+        "risk_ids": [
+          "RISK-001"
+        ],
+        "decision_refs": [
+          "DEC-001"
+        ],
+        "expected": "output ON",
+        "roles": {
+          "implementation": [
+            "SRC-MOCK"
+          ],
+          "test": [
+            "SRC-GEN"
+          ],
+          "expected": [
+            "SRC-ORACLE"
+          ],
+          "observation": [],
+          "rule": [
+            "SRC-SPEC"
+          ],
+          "derived": []
+        },
+        "roots": {
+          "implementation": [
+            "SRC-MANUAL"
+          ],
+          "test": [
+            "SRC-MANUAL"
+          ],
+          "expected": [
+            "SRC-MANUAL"
+          ],
+          "rule": [
+            "SRC-SPEC"
+          ]
+        },
+        "comparisons": [],
+        "pairs": [
+          {
+            "left": "implementation",
+            "right": "test",
+            "status": "SAME_SOURCE",
+            "matches": [
+              {
+                "by": "ID",
+                "value": "SRC-API",
+                "left_path": [
+                  "SRC-MOCK",
+                  "SRC-API"
+                ],
+                "right_path": [
+                  "SRC-GEN",
+                  "SRC-API"
+                ]
+              },
+              {
+                "by": "ID",
+                "value": "SRC-MANUAL",
+                "left_path": [
+                  "SRC-MOCK",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ],
+                "right_path": [
+                  "SRC-GEN",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ]
+              }
+            ]
+          },
+          {
+            "left": "implementation",
+            "right": "expected",
+            "status": "SAME_SOURCE",
+            "matches": [
+              {
+                "by": "ID",
+                "value": "SRC-API",
+                "left_path": [
+                  "SRC-MOCK",
+                  "SRC-API"
+                ],
+                "right_path": [
+                  "SRC-ORACLE",
+                  "SRC-API"
+                ]
+              },
+              {
+                "by": "ID",
+                "value": "SRC-MANUAL",
+                "left_path": [
+                  "SRC-MOCK",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ],
+                "right_path": [
+                  "SRC-ORACLE",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ]
+              }
+            ]
+          },
+          {
+            "left": "implementation",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "test",
+            "right": "expected",
+            "status": "SAME_SOURCE",
+            "matches": [
+              {
+                "by": "ID",
+                "value": "SRC-API",
+                "left_path": [
+                  "SRC-GEN",
+                  "SRC-API"
+                ],
+                "right_path": [
+                  "SRC-ORACLE",
+                  "SRC-API"
+                ]
+              },
+              {
+                "by": "ID",
+                "value": "SRC-MANUAL",
+                "left_path": [
+                  "SRC-GEN",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ],
+                "right_path": [
+                  "SRC-ORACLE",
+                  "SRC-API",
+                  "SRC-MANUAL"
+                ]
+              }
+            ]
+          },
+          {
+            "left": "test",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          }
+        ],
+        "reviews": [
+          {
+            "id": "REV-001",
+            "reviewer": "synthetic-reviewer",
+            "independence": "human",
+            "rounds": [
+              "traceability",
+              "executable",
+              "coverage",
+              "consistency"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "run_id": "RUN-001",
+            "status": "PASS",
+            "evidence": [
+              {
+                "path": "qa/evidence/RUN-001 觀測 #1 & 50%.log",
+                "sha256": "91929975a98e93c0e52fb2370520ef56d6c31e35a2672d456374150b61ac2ecd"
+              }
+            ],
+            "actual": "Synthetic observation: output ON",
+            "sut_version": "B9",
+            "environment": "bench-A",
+            "dependencies": []
+          }
+        ],
+        "cross_check_candidates": [
+          "SRC-SPEC"
+        ],
+        "status": "SAME_SOURCE",
+        "missing_roles": [],
+        "problems": [],
+        "action": "先從已確認需求獨立建立預期，再以可辨識實作偏差的反例複核。"
+      },
+      {
+        "case_id": "TC-001",
+        "step": 1,
+        "check": 2,
+        "ac_id": "AC-001",
+        "requirement_ids": [
+          "REQ-001"
+        ],
+        "risk_ids": [
+          "RISK-001"
+        ],
+        "decision_refs": [
+          "DEC-001"
+        ],
+        "expected": "output ON",
+        "roles": {
+          "implementation": [
+            "SRC-IMPL"
+          ],
+          "test": [
+            "SRC-TEST"
+          ],
+          "expected": [
+            "SRC-SPEC"
+          ],
+          "observation": [],
+          "rule": [
+            "SRC-SPEC"
+          ],
+          "derived": []
+        },
+        "roots": {
+          "implementation": [
+            "SRC-IMPL"
+          ],
+          "test": [
+            "SRC-TEST"
+          ],
+          "expected": [
+            "SRC-SPEC"
+          ],
+          "rule": [
+            "SRC-SPEC"
+          ]
+        },
+        "comparisons": [],
+        "pairs": [
+          {
+            "left": "implementation",
+            "right": "test",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "implementation",
+            "right": "expected",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "implementation",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "test",
+            "right": "expected",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "test",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          }
+        ],
+        "reviews": [
+          {
+            "id": "REV-001",
+            "reviewer": "synthetic-reviewer",
+            "independence": "human",
+            "rounds": [
+              "traceability",
+              "executable",
+              "coverage",
+              "consistency"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "run_id": "RUN-001",
+            "status": "PASS",
+            "evidence": [
+              {
+                "path": "qa/evidence/RUN-001 觀測 #1 & 50%.log",
+                "sha256": "91929975a98e93c0e52fb2370520ef56d6c31e35a2672d456374150b61ac2ecd"
+              }
+            ],
+            "actual": "Synthetic observation: output ON",
+            "sut_version": "B9",
+            "environment": "bench-A",
+            "dependencies": []
+          }
+        ],
+        "cross_check_candidates": [
+          "SRC-SPEC"
+        ],
+        "status": "DISTINCT_ROOTS",
+        "missing_roles": [],
+        "problems": [],
+        "action": "確認不同原件是否真的獨立、適用同一條款，並檢查斷言能否辨識錯誤。"
+      },
+      {
+        "case_id": "TC-001",
+        "step": 1,
+        "check": 3,
+        "ac_id": "AC-001",
+        "requirement_ids": [
+          "REQ-001"
+        ],
+        "risk_ids": [
+          "RISK-001"
+        ],
+        "decision_refs": [
+          "DEC-001"
+        ],
+        "expected": "output ON",
+        "roles": {
+          "implementation": [
+            "SRC-MODULE"
+          ],
+          "test": [
+            "SRC-BENCH"
+          ],
+          "expected": [
+            "SRC-SPEC"
+          ],
+          "observation": [],
+          "rule": [
+            "SRC-SPEC"
+          ],
+          "derived": []
+        },
+        "roots": {
+          "implementation": [
+            "SRC-MODULE"
+          ],
+          "test": [
+            "SRC-BENCH"
+          ],
+          "expected": [
+            "SRC-SPEC"
+          ],
+          "rule": [
+            "SRC-SPEC"
+          ]
+        },
+        "comparisons": [],
+        "pairs": [
+          {
+            "left": "implementation",
+            "right": "test",
+            "status": "SHARED_ASSUMPTION",
+            "matches": [
+              {
+                "by": "ASSUMPTION",
+                "value": "DEFAULT-OFF",
+                "left_path": [
+                  "SRC-MODULE"
+                ],
+                "right_path": [
+                  "SRC-BENCH"
+                ]
+              }
+            ]
+          },
+          {
+            "left": "implementation",
+            "right": "expected",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "implementation",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "test",
+            "right": "expected",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          },
+          {
+            "left": "test",
+            "right": "rule",
+            "status": "DISTINCT_ROOTS",
+            "matches": []
+          }
+        ],
+        "reviews": [
+          {
+            "id": "REV-001",
+            "reviewer": "synthetic-reviewer",
+            "independence": "human",
+            "rounds": [
+              "traceability",
+              "executable",
+              "coverage",
+              "consistency"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "run_id": "RUN-001",
+            "status": "PASS",
+            "evidence": [
+              {
+                "path": "qa/evidence/RUN-001 觀測 #1 & 50%.log",
+                "sha256": "91929975a98e93c0e52fb2370520ef56d6c31e35a2672d456374150b61ac2ecd"
+              }
+            ],
+            "actual": "Synthetic observation: output ON",
+            "sut_version": "B9",
+            "environment": "bench-A",
+            "dependencies": []
+          }
+        ],
+        "cross_check_candidates": [
+          "SRC-SPEC"
+        ],
+        "status": "SHARED_ASSUMPTION",
+        "missing_roles": [],
+        "problems": [],
+        "action": "用不依賴該假設的資料設計反例，再請有權人員核對原始規則。"
+      },
+      {
+        "case_id": "TC-001",
+        "step": 1,
+        "check": 4,
+        "ac_id": "AC-001",
+        "requirement_ids": [
+          "REQ-001"
+        ],
+        "risk_ids": [
+          "RISK-001"
+        ],
+        "decision_refs": [
+          "DEC-001"
+        ],
+        "expected": "output ON",
+        "roles": {
+          "implementation": [],
+          "test": [],
+          "expected": [],
+          "observation": [],
+          "rule": [
+            "SRC-SPEC"
+          ],
+          "derived": []
+        },
+        "roots": {
+          "rule": [
+            "SRC-SPEC"
+          ]
+        },
+        "comparisons": [],
+        "pairs": [],
+        "reviews": [
+          {
+            "id": "REV-001",
+            "reviewer": "synthetic-reviewer",
+            "independence": "human",
+            "rounds": [
+              "traceability",
+              "executable",
+              "coverage",
+              "consistency"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "run_id": "RUN-001",
+            "status": "PASS",
+            "evidence": [
+              {
+                "path": "qa/evidence/RUN-001 觀測 #1 & 50%.log",
+                "sha256": "91929975a98e93c0e52fb2370520ef56d6c31e35a2672d456374150b61ac2ecd"
+              }
+            ],
+            "actual": "Synthetic observation: output ON",
+            "sut_version": "B9",
+            "environment": "bench-A",
+            "dependencies": []
+          }
+        ],
+        "cross_check_candidates": [],
+        "status": "UNKNOWN",
+        "missing_roles": [
+          "implementation",
+          "test",
+          "expected"
+        ],
+        "problems": [],
+        "action": "補登實作、測試與預期的來源、產生方式和依據。缺觀察時另補實測。"
+      }
+    ],
+    "sources": {
+      "SRC-MOCK": {
+        "id": "SRC-MOCK",
+        "method": "generated",
+        "parents": [
+          "SRC-API"
+        ],
+        "note": "合成產生紀錄 SRC-MOCK",
+        "assumptions": [],
+        "sha256": "bbb8a8681375ad3321d5dca4445d5c3e35efa09248a78ccf84c0d694ed228b07",
+        "kind": "harness",
+        "path": "inputs/SRC-MOCK 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-API": {
+        "id": "SRC-API",
+        "method": "generated",
+        "parents": [
+          "SRC-MANUAL"
+        ],
+        "note": "合成產生紀錄 SRC-API",
+        "assumptions": [],
+        "sha256": "dcc5729afbc9ef020ce0a740b952658179aba5c726dd6e8ce6224e62cf64438c",
+        "kind": "harness",
+        "path": "inputs/SRC-API 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-MANUAL": {
+        "id": "SRC-MANUAL",
+        "method": "original",
+        "parents": [],
+        "note": "合成產生紀錄 SRC-MANUAL",
+        "assumptions": [],
+        "sha256": "8565e21b4c97dfc33ad88dbae7b380c0d93e3ed953aa20f6a01523e2ac4f5c7e",
+        "kind": "normative",
+        "path": "inputs/SRC-MANUAL 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-GEN": {
+        "id": "SRC-GEN",
+        "method": "generated",
+        "parents": [
+          "SRC-API"
+        ],
+        "note": "合成產生紀錄 SRC-GEN",
+        "assumptions": [],
+        "sha256": "c5ab755634c1b649b5264deaee6df6e7cd6352af7ac83fda429830bd842ffae7",
+        "kind": "harness",
+        "path": "inputs/SRC-GEN 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-ORACLE": {
+        "id": "SRC-ORACLE",
+        "method": "generated",
+        "parents": [
+          "SRC-API"
+        ],
+        "note": "合成產生紀錄 SRC-ORACLE",
+        "assumptions": [],
+        "sha256": "33f2c1655d1b6039d0931515a002720d4633bc4ea6c0ea9c9fae78a0cb6bad19",
+        "kind": "harness",
+        "path": "inputs/SRC-ORACLE 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-SPEC": {
+        "id": "SRC-SPEC",
+        "method": "original",
+        "parents": [],
+        "note": "已簽認的產品承諾",
+        "assumptions": [],
+        "sha256": "f574cfbae3eedc1dc70434c467a38a47a2b550511edfdef06c16521d9c0ba691",
+        "kind": "normative",
+        "path": "inputs/spec.md",
+        "locator": "whole file",
+        "version": "UNKNOWN",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-IMPL": {
+        "id": "SRC-IMPL",
+        "method": "original",
+        "parents": [],
+        "note": "合成產生紀錄 SRC-IMPL",
+        "assumptions": [],
+        "sha256": "3ca7d8549d96b96a94f69efbcaec2e76ed5a39cac9f963d72a05a44a779eecba",
+        "kind": "harness",
+        "path": "inputs/SRC-IMPL 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-TEST": {
+        "id": "SRC-TEST",
+        "method": "original",
+        "parents": [],
+        "note": "合成案例 <img src=\"x\" onerror=\"window.unsafe=1\"> </script>",
+        "assumptions": [],
+        "sha256": "e46011a025e2990e17e2db348545b60d723b61420633863fe6ae5e5a6c51d781",
+        "kind": "harness",
+        "path": "inputs/SRC-TEST 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-MODULE": {
+        "id": "SRC-MODULE",
+        "method": "original",
+        "parents": [],
+        "note": "合成產生紀錄 SRC-MODULE",
+        "assumptions": [
+          "DEFAULT-OFF"
+        ],
+        "sha256": "02185cc49d53dbfb2d2dffe23cb44e825b740e48bafe902d508ddc11461cb754",
+        "kind": "harness",
+        "path": "inputs/SRC-MODULE 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      },
+      "SRC-BENCH": {
+        "id": "SRC-BENCH",
+        "method": "original",
+        "parents": [],
+        "note": "合成產生紀錄 SRC-BENCH",
+        "assumptions": [
+          "DEFAULT-OFF"
+        ],
+        "sha256": "ac1422eb7e142baf18213ed97e99b2cb4c9554747191dff9d83498bc609840d0",
+        "kind": "harness",
+        "path": "inputs/SRC-BENCH 測試 & 50%.txt",
+        "locator": "完整合成文件",
+        "version": "1",
+        "observed_build": "UNKNOWN",
+        "observed_environment": "UNKNOWN",
+        "problems": []
+      }
+    },
+    "problems": [],
+    "note": "僅提示判準盲點。共同來源不等於產品失敗，根源不同也不證明語意獨立。審查、預期、實測須分開核對。",
+    "artifact_digest": "152ec95c580192af47ac29e5e2c5dca3c85ddab2edbd3f94c3ec5ffedf23a74e",
+    "scope": "baseline"
+  },
+  "actions": [
+    "提交授權人員核對原始觀察、限制與剩餘風險"
+  ]
+}

@@ -5,7 +5,9 @@ import ast
 import codecs
 import copy
 import hashlib
+from graphlib import CycleError, TopologicalSorter
 from html import escape
+from itertools import combinations
 import json
 import math
 import os
@@ -20,7 +22,7 @@ import zipfile
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-VERSION = "1.15.0"
+VERSION = "1.16.0"
 DESIGN_POLICY = "coverage-items-v1"
 METHOD_POLICY = "design-choices-v1"
 RISK_POLICY = "requirement-risk-v1"
@@ -1541,6 +1543,14 @@ def inspect(root, gate="draft"):
             missing = set(selected) - checked
             if missing:
                 error(f"Missing current independent review rounds: {name} for " + ", ".join(sorted(missing)))
+    # These optional links cannot certify a rule or veto a release.
+    if any("lineage" in src for src in maps["sources"].values()) or any(
+            "source_roles" in check for case in cases.values() for step in ref_list(case.get("steps"))
+            if isinstance(step, dict) for check in ref_list(step.get("checks")) if isinstance(check, dict)):
+        analysis = source_analysis(root, {"registry": reg, "cases": cases}, [])
+        warnings.extend("same-source: " + problem for problem in analysis["problems"])
+        for row in analysis["assertions"]:
+            warnings.extend("same-source: " + row["case_id"] + " " + problem for problem in row["problems"])
     return {"gate": gate, "artifact_digest": snapshot_digest(root), "errors": errors,
             "warnings": warnings, "note": "Structural checks only; not human approval or product test results."}
 
@@ -4359,6 +4369,465 @@ def release_run(root, path, baseline, build, environment, selected):
     return row
 
 
+# Source ancestry is advisory. Neither the graph nor its diagnostics change a gate.
+SOURCE_ROLES = {"implementation": "實作", "test": "測試", "expected": "預期判準",
+                "observation": "觀察", "rule": "核定依據", "derived": "契約衍生物"}
+SOURCE_STATES = {"SAME_SOURCE": "有共同來源", "SHARED_ASSUMPTION": "共用假設",
+                 "DISTINCT_ROOTS": "已登錄根源不同", UNKNOWN: "來源待確認"}
+SOURCE_ACTION = {
+    "SAME_SOURCE": "核對共同上游可能漏掉的承諾，以另一份已採納條款、獨立參照或對端實測交叉檢查。",
+    "SHARED_ASSUMPTION": "用不依賴該假設的資料設計反例，再請有權人員核對原始規則。",
+    "DISTINCT_ROOTS": "確認不同原件是否真的獨立、適用同一條款，並檢查斷言能否辨識錯誤。",
+    UNKNOWN: "補登實作、測試與預期的來源、產生方式和依據。缺觀察時另補實測。",
+}
+SOURCE_NOTE = "僅提示判準盲點。共同來源不等於產品失敗，根源不同也不證明語意獨立。審查、預期、實測須分開核對。"
+
+
+def source_ids(values):
+    return sorted({v for v in ref_list(values) if isinstance(v, str) and meaningful(v)})
+
+
+def source_list_ok(values):
+    return isinstance(values, list) and len(source_ids(values)) == len(values)
+
+
+def dependency_ancestors(edges, start):
+    seen, pending = set(), [start]
+    while pending:
+        for parent in edges[pending.pop()]:
+            if parent not in seen:
+                seen.add(parent)
+                pending.append(parent)
+    return seen
+
+
+class SourceGraph:
+    """Walk only sources reachable from an assertion. Retain one witness per ancestor."""
+
+    def __init__(self, root, sources, comparisons):
+        self.root = root
+        self.sources = sources
+        self.nodes = {}
+        self.paths = {}
+        self.legacy = {}
+        for row in comparisons:
+            parent = row.get("contract_ref")
+            if isinstance(parent, str) and meaningful(parent):
+                for child in source_ids(row.get("derived_refs")):
+                    self.legacy.setdefault(child, set()).add(parent)
+
+    def node(self, sid):
+        if sid in self.nodes:
+            return self.nodes[sid]
+        source = self.sources.get(sid, {})
+        data = source.get("lineage")
+        problems = []
+        if not source:
+            problems.append("MISSING_SOURCE")
+        if "lineage" not in source:
+            # A legacy comparison declares ancestry, not the immediate generation method.
+            parents = sorted(self.legacy.get(sid, ()))
+            method = "contract_assessments.derived_refs" if parents else UNKNOWN
+            data = {}
+            if not parents:
+                problems.append("UNRECORDED")
+        else:
+            if not isinstance(data, dict):
+                data = {}
+            parents = source_ids(data.get("parents"))
+            method = data.get("method")
+            if (set(data) - {"parents", "method", "note", "assumptions"}
+                    or not source_list_ok(data.get("parents")) or not source_list_ok(data.get("assumptions", []))
+                    or not isinstance(method, str) or not meaningful(method)
+                    or not isinstance(data.get("note"), str) or not meaningful(data["note"])
+                    or (method == "original") != (not parents)):
+                problems.append("INVALID_LINEAGE")
+        fingerprint = None
+        try:
+            path = safe(self.root, source.get("path", ""))
+            if path.is_file():
+                fingerprint = nonblank_hash(path)
+            bad = []
+            validate_readings(self.root, source, bad)
+            if bad or reading_state(self.root, source)["status"] != "scoped":
+                problems.append("READING_UNVERIFIED")
+        except RECORD_ERRORS:
+            problems.append("UNREADABLE")
+        if not fingerprint or fingerprint != source.get("sha256"):
+            fingerprint = None
+            problems.append("HASH_UNVERIFIED")
+        if source.get("status") != "confirmed":
+            problems.append("UNCONFIRMED")
+        node = {"id": sid, "method": method or UNKNOWN, "parents": parents,
+                "note": data.get("note") or UNKNOWN, "assumptions": source_ids(data.get("assumptions")),
+                "sha256": fingerprint, "kind": source.get("kind", UNKNOWN),
+                "path": source.get("path", UNKNOWN), "locator": source.get("locator", UNKNOWN),
+                "version": source.get("version", UNKNOWN), "observed_build": source.get("observed_build", UNKNOWN),
+                "observed_environment": source.get("observed_environment", UNKNOWN), "problems": problems}
+        self.nodes[sid] = node
+        return node
+
+    def ancestry(self, start):
+        if start in self.paths:
+            return self.paths[start]
+        # Multiple parents and diamonds are common. Never enumerate all possible paths.
+        previous = {start: None}
+        queue = [start]
+        edges = {}
+        for sid in queue:
+            parents = self.node(sid)["parents"]
+            edges[sid] = parents
+            for parent in parents:
+                if parent not in previous:
+                    previous[parent] = sid
+                    queue.append(parent)
+        problems = [sid + ": " + err for sid in queue for err in self.node(sid)["problems"]]
+        try:
+            tuple(TopologicalSorter(edges).static_order())
+        except CycleError as exc:
+            problems.append("CYCLE: " + " → ".join(exc.args[1]))
+        for sid in queue:
+            legacy = self.legacy.get(sid, set())
+            if legacy - set(edges[sid]):
+                # A contract link can name an indirect upstream, not a sibling in a diamond.
+                ancestors = dependency_ancestors(edges, sid)
+                for ancestor in sorted(legacy - ancestors):
+                    problems.append(f"{sid}: CONTRACT_LINEAGE_CONFLICT {ancestor}")
+        roots = [sid for sid in queue if self.node(sid)["method"] == "original"
+                 and not edges[sid] and not self.node(sid)["problems"]]
+        self.paths[start] = previous, roots, problems
+        return self.paths[start]
+
+    def trace(self, role_ids):
+        """Aliases share bytes even when their SRC IDs and filenames differ."""
+        tokens, paths, roots, problems = {}, {}, {}, []
+        for start in role_ids:
+            previous, ends, errors = self.ancestry(start)
+            problems.extend(errors)
+            paths[start] = previous
+            for sid in ends:
+                roots.setdefault(self.node(sid)["sha256"], sid)
+            for sid in previous:
+                node = self.node(sid)
+                if sid in self.sources:
+                    tokens.setdefault(("ID", sid), (start, sid))
+                if node["sha256"]:
+                    tokens.setdefault(("SHA256", node["sha256"]), (start, sid))
+                for ref in node["assumptions"]:
+                    tokens.setdefault(("ASSUMPTION", ref), (start, sid))
+        return {"tokens": tokens, "paths": paths, "roots": sorted(roots.values()), "problems": problems}
+
+    @staticmethod
+    def witness(trace, token):
+        start, sid = trace["tokens"][token]
+        path = []
+        while sid is not None:
+            path.append(sid)
+            sid = trace["paths"][start][sid]
+        return list(reversed(path))
+
+    def compare(self, left, right):
+        shared = left["tokens"].keys() & right["tokens"].keys()
+        matches = []
+        for token in sorted(shared):
+            a, b = self.witness(left, token), self.witness(right, token)
+            if token[0] == "SHA256" and a[-1] == b[-1]:
+                continue
+            matches.append({"by": token[0], "value": token[1], "left_path": a, "right_path": b})
+        if any(m["by"] != "ASSUMPTION" for m in matches):
+            status = "SAME_SOURCE"
+        elif matches:
+            status = "SHARED_ASSUMPTION"
+        elif (not left["problems"] and not right["problems"] and left["roots"] and right["roots"]):
+            status = "DISTINCT_ROOTS"
+        else:
+            status = UNKNOWN
+        return {"status": status, "matches": matches}
+
+
+def empty_source_analysis(problem=None):
+    return {"counts": dict.fromkeys(SOURCE_STATES, 0), "assertions": [], "sources": {},
+            "problems": [problem] if problem else [], "note": SOURCE_NOTE}
+
+
+def source_cases(cases, selected, ac_ids):
+    covered = set()
+    for cid in sorted(selected):
+        found = False
+        case = cases.get(cid, {})
+        for step in case.get("steps", []):
+            for index, check in enumerate(step.get("checks", []), 1):
+                for aid in source_ids(check.get("rule_refs")) or [UNKNOWN]:
+                    found = True
+                    covered.add(aid)
+                    yield cid, step.get("n"), index, aid, check
+        if not found:
+            yield cid, None, None, UNKNOWN, {}
+    for aid in sorted(ac_ids - covered):
+        yield UNKNOWN, None, None, aid, {}
+
+
+def source_analysis(root, snap, reviews, *, frozen=False, release=None):
+    """Project the origin of each assertion separately from reviewers and actual observations."""
+    report = empty_source_analysis()
+    try:
+        reg, cases = snap["registry"], snap["cases"]
+        if type(reg["schema_version"]) is not int or reg["schema_version"] != 1:
+            fail("Unsupported source analysis schema")
+        maps = release_maps(reg)
+        scope = reg["scope"]
+        selected = release_ids(scope["selected_case_ids"]) if frozen else set(cases)
+        ac_ids = release_ids(scope["selected_ac_ids"]) if frozen else set(maps["acceptance"])
+        design = digest(snap)
+        report.update(artifact_digest=design, scope="baseline" if frozen else "current")
+        target = release or {}
+        comparisons = [c for c in maps["contract_assessments"].values() if not release or all(
+            not meaningful(c.get(k)) or c[k] == target.get(v)
+            for k, v in (("target_build", "sut_version"), ("environment", "environment")))]
+        graph = SourceGraph(root, maps["sources"], comparisons)
+        report["sources"] = graph.nodes
+        review_index = {}
+        for rev in reviews:
+            if rev.get("artifact_digest") != design:
+                continue
+            for cid in source_ids(rev.get("checked_case_ids")):
+                review_index.setdefault(cid, []).append({k: rev.get(k, UNKNOWN) for k in
+                                                        ("id", "reviewer", "independence", "rounds")})
+        by_step = {}
+        for run in target.get("history", []):
+            if (not run["valid"] or not run["applicable"] or run.get("dependency_gaps")
+                    or run["status"] in ("IN_PROGRESS", "NOT_RUN")):
+                continue
+            for step in run["steps"]:
+                if step.get("status") in ("PASS", "FAIL", "INCONCLUSIVE"):
+                    by_step.setdefault((run["case_id"], step["n"]), []).append({
+                        "run_id": run["id"], "status": step["status"], "evidence": step.get("evidence", []),
+                        "actual": step.get("actual", UNKNOWN), "sut_version": run["sut_version"],
+                        "environment": run["environment"], "dependencies": run["dependencies"]})
+        for cid, n, index, aid, check in source_cases(cases, selected, ac_ids):
+            ac = maps["acceptance"].get(aid, {})
+            reqs = source_ids(ac.get("requirement_ids"))
+            links = [c for c in comparisons if aid in source_ids(c.get("ac_ids"))]
+            roles = check.get("source_roles", {})
+            warnings = []
+            if not isinstance(roles, dict) or set(roles) - {"implementation", "test", "expected", "observation"}:
+                warnings.append("INVALID_ROLES")
+                roles = {}
+            if any(not source_list_ok(values) for values in roles.values()):
+                warnings.append("INVALID_REFERENCES")
+            ids = {role: source_ids(roles.get(role)) for role in SOURCE_ROLES}
+            rules = [ac] + [maps["requirements"].get(r, {}) for r in reqs]
+            ids["rule"] = source_ids([sid for rule in rules for sid in ref_list(rule.get("source_refs"))]
+                                     + [c.get("contract_ref") for c in links])
+            ids["derived"] = source_ids([sid for c in links for sid in ref_list(c.get("derived_refs"))])
+            ids["expected"] = source_ids(ids["expected"] + ref_list((ac.get("oracle") or {}).get("reference_refs")))
+            ids["observation"] = source_ids(ids["observation"] + [
+                sid for c in links for sid in ref_list(c.get("observation_refs"))])
+            missing = [key for key in ("implementation", "test", "expected") if not ids[key]]
+            if (not ac or not index or not isinstance(check.get("expected"), str)
+                    or not meaningful(check.get("expected"))):
+                warnings.append("MISSING_ASSERTION")
+            if ac.get("status") != "confirmed" or not approval_ok(root, ac.get("confirmation")):
+                warnings.append("UNCONFIRMED_AC")
+            if not reqs or any(r.get("status") != "confirmed" or not approval_ok(root, r.get("confirmation"))
+                               for r in rules[1:]):
+                warnings.append("UNCONFIRMED_REQUIREMENT")
+            traces = {role: graph.trace(values) for role, values in ids.items() if values}
+            for trace in traces.values():
+                warnings.extend(trace["problems"])
+            for sid in ids["expected"]:
+                if graph.node(sid)["kind"] in ("experience", "observation"):
+                    warnings.append(sid + ": CHECK_ORACLE_AUTHORITY")
+            for sid in ids["observation"]:
+                src = maps["sources"].get(sid, {})
+                if src.get("kind") != "observation" or (release and (
+                        src.get("observed_build") != target["sut_version"]
+                        or src.get("observed_environment") != target["environment"])):
+                    warnings.append(sid + ": OBSERVATION_SCOPE")
+            pairs = []
+            for a, b in combinations(traces, 2):
+                # An adopted rule linked to its own oracle is not itself a common-mode defect.
+                if {a, b} == {"rule", "expected"}:
+                    continue
+                pairs.append({"left": a, "right": b, **graph.compare(traces[a], traces[b])})
+            observations = by_step.get((cid, n), [])
+            for obs in observations:
+                for item in obs["evidence"]:
+                    token = ("SHA256", item["sha256"])
+                    if "expected" in traces and token in traces["expected"]["tokens"]:
+                        warnings.append("ORACLE_MATCHES_RUN_BYTES")
+                        pairs.append({"left": "expected", "right": "run", "status": "SAME_SOURCE",
+                                      "matches": [{"by": "SHA256", "value": token[1],
+                                                   "left_path": graph.witness(traces["expected"], token),
+                                                   "right_path": [obs["run_id"], item["path"]]}]})
+            # A second, separately sourced check is useful even if some generated artifacts overlap.
+            candidates = []
+            if (not missing and not any(w in warnings for w in (
+                    "UNCONFIRMED_AC", "UNCONFIRMED_REQUIREMENT", "INVALID_REFERENCES", "MISSING_ASSERTION"))
+                    and not any(w.endswith("OBSERVATION_SCOPE") for w in warnings)):
+                origin = graph.trace(ids["implementation"] + ids["test"] + ids["derived"] + ids["observation"])
+                actuals = {("SHA256", e["sha256"]) for obs in observations for e in obs["evidence"]}
+                for sid in sorted(set(ids["rule"] + ids["expected"])):
+                    candidate = graph.trace([sid])
+                    if (graph.node(sid)["kind"] == "normative" and not actuals.intersection(candidate["tokens"])
+                            and graph.compare(origin, candidate)["status"] == "DISTINCT_ROOTS"):
+                        candidates.append(sid)
+            states = {p["status"] for p in pairs}
+            status = ("SAME_SOURCE" if "SAME_SOURCE" in states else
+                      "SHARED_ASSUMPTION" if "SHARED_ASSUMPTION" in states else
+                      UNKNOWN if missing or warnings or UNKNOWN in states else "DISTINCT_ROOTS")
+            action = SOURCE_ACTION[status]
+            if "ORACLE_MATCHES_RUN_BYTES" in warnings:
+                action = "核對參照與本次輸出的產生順序，另取實測前已獨立確認的預期值。"
+            elif any(p["status"] == "SAME_SOURCE" and "expected" in (p["left"], p["right"])
+                     and "implementation" in (p["left"], p["right"]) for p in pairs):
+                action = "先從已確認需求獨立建立預期，再以可辨識實作偏差的反例複核。"
+            row = {"case_id": cid, "step": n, "check": index, "ac_id": aid,
+                   "requirement_ids": reqs, "risk_ids": source_ids(cases.get(cid, {}).get("risk_ids")),
+                   "decision_refs": source_ids([d for rule in rules for d in ref_list(rule.get("decision_refs"))]),
+                   "expected": check.get("expected") or UNKNOWN, "roles": ids,
+                   "roots": {role: trace["roots"] for role, trace in traces.items()},
+                   "comparisons": [c["id"] for c in links], "pairs": pairs,
+                   "reviews": review_index.get(cid, []), "observations": observations, "cross_check_candidates": candidates,
+                   "status": status, "missing_roles": missing, "problems": sorted(set(warnings)),
+                   "action": action}
+            report["assertions"].append(row)
+            report["counts"][status] += 1
+        if not report["assertions"]:
+            report["problems"].append("EMPTY_SCOPE")
+    except RECORD_ERRORS as exc:
+        report["problems"].append("無法核對來源資料 " + type(exc).__name__)
+    return report
+
+
+def source_label(row):
+    return (f"{row['case_id']}  步驟 {row['step'] or UNKNOWN}  斷言 {row['check'] or UNKNOWN}  "
+            f"{row['ac_id']}  {SOURCE_STATES[row['status']]} ({row['status']})")
+
+
+def source_findings(row):
+    for pair in row["pairs"]:
+        for match in pair["matches"]:
+            left = SOURCE_ROLES[pair["left"]]
+            right = SOURCE_ROLES.get(pair["right"], "實測原件")
+            suffix = " " + match["value"] if match["by"] == "ASSUMPTION" else ""
+            yield (f"{left} {' ← '.join(match['left_path'])}　／　{right} {' ← '.join(match['right_path'])}"
+                   f"　({match['by']}{suffix})")
+    if row["cross_check_candidates"]:
+        yield "可交叉核對的規範候選 " + ", ".join(row["cross_check_candidates"])
+    if row["missing_roles"]:
+        yield "來源待補 " + "、".join(SOURCE_ROLES[k] for k in row["missing_roles"])
+    yield from row["problems"]
+
+
+def source_text(report, compact=False):
+    lines = ["Same-Source Trap  " + "  ".join(f"{k} {v}" for k, v in report["counts"].items()), report["note"]]
+    lines.extend(report["problems"])
+    for row in report["assertions"]:
+        if compact and row["status"] not in ("SAME_SOURCE", "SHARED_ASSUMPTION"):
+            continue
+        lines.append(source_label(row))
+        if not compact:
+            lines.append("  預期 " + str(row["expected"]))
+            for key, ids in row["roles"].items():
+                if ids:
+                    lines.append("  " + SOURCE_ROLES[key] + " " + ", ".join(ids))
+            lines.append("  同版審查 " + ("、".join(str(x["reviewer"]) for x in row["reviews"]) or UNKNOWN))
+        lines.extend("  " + text for text in source_findings(row))
+        lines.append("  " + row["action"])
+    return "\n".join(lines)
+
+
+SOURCE_SCRIPT = """
+const stateFilter=document.querySelector('#source-filter');
+function filterSources(){
+  const rows=document.querySelectorAll('[data-source-state]');
+  for(const row of rows) row.hidden=!!stateFilter.value && row.dataset.sourceState!==stateFilter.value;
+  document.querySelector('#source-count').textContent=Array.from(rows).filter(row=>!row.hidden).length+' / '+rows.length+' 項';
+}
+stateFilter.addEventListener('change',filterSources);
+document.querySelector('#source-reset').addEventListener('click',()=>{stateFilter.value='';filterSources()});
+filterSources();
+"""
+
+
+def source_section(report, links=None):
+    def e(value):
+        return escape(str(value), quote=True)
+
+    def detail(title, value):
+        return ('<details><summary>' + title + '</summary><pre>' +
+                e(json.dumps(value, ensure_ascii=False, indent=2)) + '</pre></details>')
+
+    options = "".join(f'<option value="{k}">{label}（{report["counts"][k]}）</option>'
+                      for k, label in SOURCE_STATES.items())
+    stats = "".join(f'<div class="stat" data-origin="{k}"><small>{label}</small>'
+                    f'<strong>{report["counts"][k]}</strong></div>' for k, label in SOURCE_STATES.items())
+    out = ['<section id="source-analysis"><h2>同源偏誤分析 · Same-Source Trap</h2><p>' + e(report["note"]) + '</p>',
+           '<p>每列對應一個斷言與驗收條件，未有斷言的項目另列待確認。箭頭由上游原件指向衍生物。</p>',
+           f'<div class="grid">{stats}</div><br>',
+           f'<label>來源關係 <select id="source-filter"><option value="">全部</option>{options}</select></label>',
+           ' <button id="source-reset" type="button">顯示全部來源</button> <output id="source-count" aria-live="polite"></output>']
+    for problem in report["problems"]:
+        out.append('<p class="warn">' + e(problem) + '</p>')
+    for row in report["assertions"]:
+        out.append(f'<article data-source-state="{row["status"]}"><b>{e(source_label(row))}</b>')
+        if links:
+            out.append("<p>" + links([row["case_id"], row["ac_id"], *row["requirement_ids"], *row["risk_ids"],
+                                      *(x["run_id"] for x in row["observations"])]) + "</p>")
+        out.append('<p>預期　' + e(row["expected"]) + '</p>')
+        out.append('<p>' + ' '.join('<span class="tag">' + SOURCE_ROLES[role] + '　' + e(", ".join(ids))
+                                    + '</span>' for role, ids in row["roles"].items() if ids) + '</p>')
+        for text in source_findings(row):
+            out.append('<p class="warn">' + e(text) + '</p>')
+        out.append('<p>' + e(row["action"]) + '</p>')
+        out.append(detail("判準、角色與上游路徑", {k: row[k] for k in
+                          ("roles", "roots", "pairs", "comparisons", "decision_refs", "requirement_ids", "risk_ids")}))
+        out.append(detail("誰審過這個設計版本", row["reviews"] or UNKNOWN))
+        out.append(detail("該步驟的實際觀察（不推定各項斷言符合）", row["observations"] or UNKNOWN))
+        out.append('</article>')
+    out.append(detail("來源索引、產生方式與指紋", report["sources"]))
+    return "".join(out) + "</section>"
+
+
+def same_source(args, root):
+    """No implicit writes or execution. A snapshot's identity is checked independently of its verdict."""
+    baseline_id = valid_id(args.baseline) if args.baseline is not None else None
+    try:
+        marker = read(safe(root, ".qa-project.json"))
+        if type(marker.get("schema_version")) is not int or marker["schema_version"] != 1:
+            fail("Unsupported source analysis schema")
+        if baseline_id:
+            bl = read(safe(root, "qa/baselines/" + baseline_id + ".json"))
+            snap = bl["snapshot"]
+            if bl["id"] != baseline_id or digest(snap) != bl["artifact_digest"]:
+                fail("Baseline identity or digest mismatch")
+            report = source_analysis(root, snap, bl.get("reviews", []), frozen=True)
+        else:
+            snap = artifacts(root)
+            reviews, damaged = [], []
+            for path in sorted(safe(root, "qa/reviews").glob("*.json")):
+                try:
+                    record = read(safe(root, path.relative_to(root)))
+                    if not isinstance(record, dict):
+                        fail("Invalid review")
+                    reviews.append(record)
+                except RECORD_ERRORS:
+                    damaged.append("無法核對審查 " + path.name)
+            report = source_analysis(root, snap, reviews)
+            report["problems"].extend(damaged)
+    except RECORD_ERRORS as exc:
+        report = empty_source_analysis("無法核對專案或基線 " + type(exc).__name__)
+    report.update(baseline=baseline_id, tool_version=VERSION)
+    if args.html:
+        html = (dashboard_start("同源偏誤分析") + "<h1>" + escape(baseline_id or "現行設計") + "</h1><small>"
+                + escape(report.get("artifact_digest", UNKNOWN)) + "</small></header>" + source_section(report)
+                + "</main><script>" + SOURCE_SCRIPT + "</script></body></html>")
+        write_dashboard(args.html, html)
+    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else source_text(report))
+    return 5 if report["problems"] else 0
+
+
 class ReleaseAssessment:
     """A frozen design, a specific SUT/environment and the evidence supporting that claim."""
 
@@ -4397,6 +4866,11 @@ class ReleaseAssessment:
             detail = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
             self.issue("unknown", "無法建立可靠範圍或讀取紀錄 " + detail,
                        "檢查專案、基線、資料格式及原始證據", level="unknown")
+        if hasattr(self, "selected") and self.report["artifact_digest"] != UNKNOWN:
+            self.report["same_source"] = source_analysis(
+                self.root, self.bl["snapshot"], self.bl.get("reviews", []), frozen=True, release=self.report)
+        else:
+            self.report["same_source"] = empty_source_analysis("無法核對基線")
         levels = {x["level"] for x in self.issues}
         self.report["status"] = ("NOT_READY" if "blocker" in levels else UNKNOWN if "unknown" in levels
                                  else "INSUFFICIENT_EVIDENCE" if "gap" in levels else "READY_FOR_REVIEW")
@@ -4820,7 +5294,35 @@ def release_text(report):
         lines.append(f"[{row['type']}] {row['id']}  {row['reason']}")
     for row in report["resolutions"]:
         lines.append(f"[{row['kind']}] {row['run_id']}  {row['reason']}")
+    lines.append(source_text(report["same_source"], compact=True))
     return "\n".join(lines + [report["note"]])
+
+
+def dashboard_start(title):
+    return ("""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>""" + escape(title) + """</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162e43;font:15px/1.6 "Segoe UI","DejaVu Sans","Noto Sans CJK TC","Microsoft JhengHei",Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 22px 68px}header,section,nav{border-radius:14px;background:white;
+margin-bottom:16px;padding:20px 24px;border:1px solid #dbe3eb;overflow-wrap:anywhere}
+header{background:#102e43;color:#fff;padding:26px;border:0;border-top:5px solid #43c3b6}
+h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#536776}header small{color:#c6d9e6}
+b,code{font-variant-numeric:tabular-nums}code{font-size:14px}strong{display:block;font-size:21px}
+a{color:#086b79;text-underline-offset:3px;font-weight:600}a+ a{margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px}
+.stat{background:#f0f5f9;border-radius:8px;padding:12px;border-left:3px solid #2b8395}
+#verdict{font-size:clamp(17px,3vw,30px);color:#8ce5cb}#verdict[data-stop=true]{color:#ffcc95}
+article{padding:14px 0;border-top:1px solid #e3e9ef;scroll-margin-top:12px}article:target{background:#fff1ce;outline:3px solid #c4810b}
+article p{margin:4px 0}button,input,select{font:inherit;border:1px solid #8295a4;padding:7px 10px;border-radius:6px;
+background:#fff;color:inherit;max-width:100%}button{color:white;background:#135a6e;cursor:pointer}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}summary{color:#075864;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;font-size:13px}
+.tag{display:inline-block;background:#e2eef3;padding:2px 7px;border-radius:4px;font-size:13px}
+.warn{color:#963821;font-weight:600}progress{width:100%;height:7px;accent-color:#087d79}
+@media(max-width:520px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,header{padding:14px}}
+@media print{nav{display:none}article,.stat{break-inside:avoid}header{color:#162e43;background:white}header small,#verdict{color:inherit!important}}
+</style></head><body><main><header><small>QA　 /　""" + escape(title) + """</small>""")
 
 
 def release_html(report):
@@ -4842,30 +5344,7 @@ def release_html(report):
     def expand(value, label):
         return f'<details><summary>{label}</summary><pre>{details(value)}</pre></details>'
 
-    out = ["""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>放行準備度評估 · Release Readiness</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162e43;font:15px/1.6 system-ui,sans-serif}
-main{max-width:1160px;margin:auto;padding:28px 22px 68px}header,section,nav{border-radius:14px;background:white;
-margin-bottom:16px;padding:20px 24px;border:1px solid #dbe3eb;overflow-wrap:anywhere}
-header{background:#102e43;color:#fff;padding:26px;border:0;border-top:5px solid #43c3b6}
-h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#536776}header small{color:#c6d9e6}
-b,code{font-variant-numeric:tabular-nums}code{font-size:14px}strong{display:block;font-size:21px}
-a{color:#086b79;text-underline-offset:3px;font-weight:600}a+ a{margin-left:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px}
-.stat{background:#f0f5f9;border-radius:8px;padding:12px;border-left:3px solid #2b8395}
-#verdict{font-size:clamp(17px,3vw,30px);color:#8ce5cb}#verdict[data-stop=true]{color:#ffcc95}
-article{padding:14px 0;border-top:1px solid #e3e9ef;scroll-margin-top:12px}article:target{background:#fff1ce;outline:3px solid #c4810b}
-article p{margin:4px 0}button,input,select{font:inherit;border:1px solid #8295a4;padding:7px 10px;border-radius:6px;
-background:#fff;color:inherit;max-width:100%}button{color:white;background:#135a6e;cursor:pointer}
-nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}summary{color:#075864;cursor:pointer}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;font-size:13px}
-.tag{display:inline-block;background:#e2eef3;padding:2px 7px;border-radius:4px;font-size:13px}
-.warn{color:#963821;font-weight:600}progress{width:100%;height:7px;accent-color:#087d79}
-@media(max-width:520px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,header{padding:14px}}
-@media print{nav{display:none}article,.stat{break-inside:avoid}header{color:#162e43;background:white}header small,#verdict{color:inherit!important}}
-</style></head><body><main><header><small>QA　 /　 RELEASE READINESS</small>"""]
+    out = [dashboard_start("放行準備度評估 · Release Readiness")]
     status = report["status"]
     reason = next((i["reason"] for level in ("blocker", "unknown", "gap") for i in report["issues"]
                    if i["level"] == level), "核定範圍已有相符的驗證證據，可送人工審查。")
@@ -4892,7 +5371,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;
 <option value="gap">證據缺口</option><option value="info">歷史與提示</option></select></label>
 <input id="search" type="search" placeholder="編號或關鍵字" aria-label="編號或關鍵字">
 <button type="button" id="clear">清除篩選</button><output id="count" aria-live="polite"></output>
-<a href="#trace">追溯</a><a href="#history">執行歷史</a></nav>""")
+<a href="#trace">追溯</a><a href="#history">執行歷史</a><a href="#source-analysis">同源偏誤</a></nav>""")
     out.append('<section><h2>未驗證的高風險</h2>' + (links(sorted(high)) if high else "無已辨識項目") + "</section>")
     for key, label in (("blocker", "放行阻塞"), ("gap", "證據缺口與未知事項"), ("info", "歷史與適用限制")):
         out.append(f'<section id="{key}"><h2>{label}</h2>')
@@ -4914,7 +5393,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f9;padding:10px;
     for cmp in report["contracts"]:
         out.append(f'<article>{e(cmp["id"])}　{e(cmp["status"])}　{links(cmp["ids"])}'
                    f'{expand(cmp, "檢視條款比對")}</article>')
-    out.append('</section><section id="history"><h2>歷史結果及重測</h2>')
+    out.append('</section>')
+    out.append(source_section(report["same_source"], links))
+    out.append('<section id="history"><h2>歷史結果及重測</h2>')
     if not history:
         out.append("無可用紀錄")
     for i, row in enumerate(history, len(traces)):
@@ -4943,18 +5424,21 @@ kind.addEventListener('change',filterIssues);
 search.addEventListener('input',filterIssues);
 document.querySelector('#clear').addEventListener('click',()=>{kind.value='';search.value='';filterIssues()});
 filterIssues();
-</script></body></html>""")
+""" + SOURCE_SCRIPT + "</script></body></html>")
     return "".join(out)
+
+
+def write_dashboard(path, html):
+    if path.suffix.lower() not in (".html", ".htm"):
+        fail("Use a new .html or .htm report path")
+    with path.open("x", encoding="utf-8") as out:
+        out.write(html)
 
 
 def release_readiness(args, root):
     result = ReleaseAssessment(root, args.baseline, args.sut_version, args.environment, args.decisions).evaluate()
     if args.html:
-        if args.html.suffix.lower() not in (".html", ".htm"):
-            fail("Use a new .html or .htm report path")
-        html = release_html(result)
-        with args.html.open("x", encoding="utf-8") as out:
-            out.write(html)
+        write_dashboard(args.html, release_html(result))
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else release_text(result))
     return RELEASE_CODES[result["status"]]
 
@@ -4963,15 +5447,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "doctor", "release-readiness", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
+    for name in ("init", "doctor", "same-source", "release-readiness", "inventory", "check", "render", "digest", "checkpoint", "review-pack", "prepare-review", "resolve-review", "check-review-pack", "baseline", "start-run", "record-run", "check-run", "record-qa", "show-qa", "record-reading", "show-source", "export-questions", "select-cases", "check-selection"):
         p = sub.add_parser(name)
         p.add_argument("root", help="Accessible local project root (quote paths containing spaces)")
-        if name == "release-readiness":
-            p.add_argument("--baseline", required=True, help="Frozen case baseline ID")
-            p.add_argument("--sut-version", required=True, help="Exact SUT build")
-            p.add_argument("--environment", required=True, help="Exact deployment/test environment")
+        if name in ("same-source", "release-readiness"):
+            p.add_argument("--baseline", required=name == "release-readiness", help="Frozen case baseline ID")
             p.add_argument("--json", action="store_true", help="Print JSON instead of text")
             p.add_argument("--html", type=Path, help="Create a new standalone report at this path")
+        if name == "release-readiness":
+            p.add_argument("--sut-version", required=True, help="Exact SUT build")
+            p.add_argument("--environment", required=True, help="Exact deployment/test environment")
             p.add_argument("--decisions", help="Optional project-relative, human-authored decisions JSON")
         if name == "doctor":
             p.add_argument("--json", action="store_true", help="Print machine-readable diagnostics")
@@ -5024,6 +5509,7 @@ def main():
     args = parser.parse_args()
     root = Path(args.root).expanduser().resolve()
     try:
+        if args.cmd == "same-source": return same_source(args, root)
         if args.cmd == "release-readiness": return release_readiness(args, root)
         if args.cmd == "doctor": return doctor(args, root)
         if args.cmd == "init": init(args, root)
