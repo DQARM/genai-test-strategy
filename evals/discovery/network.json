@@ -1,0 +1,30 @@
+{
+  "format": "discovery-model-v1",
+  "product": "filter",
+  "scope": "合成網路閘道 · 名單新增與外網限制",
+  "basis": "測試專用規則 G1。第 n 筆代表新增順序，先前名單均已準備好。限制只指本次要新增的裝置。",
+  "factors": {
+    "entry": {"min":1,"max":101,"step":1,"cuts":[101],"unit":"筆"},
+    "mode": {"values":["Router","Bridge"]},
+    "network": {"values":["IPv4","IPv6"]}
+  },
+  "exclude": [
+    {"id":"D1","basis":"合成驗證範圍排除 Bridge 的 IPv6，未宣稱產品不支援","when":{"mode":"Bridge","network":"IPv6"}}
+  ],
+  "outputs": ["accepted","internet_blocked"],
+  "rules": [
+    {"id":"AC1","basis":"前 100 筆可加入名單","when":{"entry":1},"expect":{"accepted":true}},
+    {"id":"AC2","basis":"路由模式新增成功後禁止該裝置存取外網","when":{"mode":"Router","entry":1},"expect":{"internet_blocked":true}},
+    {"id":"AC3","basis":"第 101 筆拒絕且不套用限制","when":{"entry":101},"expect":{"accepted":false,"internet_blocked":false}}
+  ],
+  "original":[
+    {"id":"LAN-100","input":{"entry":100,"mode":"Router","network":"IPv4"},"expect":{"accepted":true,"internet_blocked":true}},
+    {"id":"LAN-101","input":{"entry":101,"mode":"Router","network":"IPv4"},"expect":{"accepted":false,"internet_blocked":false}}
+  ],
+  "proposed":[
+    {"id":"LAN-100","input":{"entry":100,"mode":"Router","network":"IPv4"},"expect":{"accepted":true}},
+    {"id":"LAN-101","input":{"entry":101,"mode":"Router","network":"IPv4"},"expect":{"accepted":false,"internet_blocked":false}},
+    {"id":"V6-101","input":{"entry":101,"mode":"Router","network":"IPv6"},"expect":{"accepted":false,"internet_blocked":true}},
+    {"id":"BR-100","input":{"entry":100,"mode":"Bridge","network":"IPv4"},"expect":{"accepted":true}}
+  ]
+}

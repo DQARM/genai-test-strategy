@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 手冊版本 | 1.34.0 |
+| 手冊版本 | 1.35.0 |
 | 更新日期 | 2026-12-14（Asia/Taipei） |
 | 適用專案工具 | qa_project.py 1.16.0，可用 --version 查看專案副本版本 |
 | 設計入口 | genai-test-strategy |
@@ -425,6 +425,8 @@ git ls-files
 交付時核對四件事：依據與缺口看得見；案例步驟能照做；成果狀態沒有超過實際證據；原始記錄、進度與版本已按所選模式保存。
 
 ## 維護者：行為評測與回饋
+
+[風險探索與覆蓋矩陣](evals/discovery/README.md)從規格的分區及可行條件建立分母，標出沒選到的輸入、流失的交界、缺少的斷言和未定判準。在儲存庫根目錄執行 `python3 evals/discover.py analyze --html ../matrix.html`，查看合成費率為何在 105 與 106 分鐘收費相同、段數卻不同。示範保留缺口，回傳 3。點選「遮蔽候選」或切換原案與提案，逐格查看。這項維護工具不會直接讀寫正式專案。見[驗證紀錄](validation/2026-12-14-phase5b-1/README.md)。
 
 [風險感知的測試案例改善](evals/improvement/risk.md)可在接受 AI 改寫前，核對必要需求、驗收條件、邊界、設備與歷史缺陷。執行 `python3 evals/improve.py risk --html ../risk.html` 會顯示合成閘道的 4 案預算不足，最少需要 5 案，結束碼為 3。改用 `--max-cases 5` 另做試算，查看哪些條件可以補回。[驗證結果](validation/2026-12-14-phase5a/README.md)與[路線圖](ROADMAP.md)分開記錄。
 

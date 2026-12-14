@@ -1,0 +1,39 @@
+{
+  "format": "discovery-model-v1",
+  "product": "fees",
+  "scope": "置物櫃 F1 · 週末折扣與封頂",
+  "basis": "合成費率 F1，依公開規格手工建立決策表，示意比較兩組四案",
+  "factors": {
+    "minutes": {"min": 0, "max": 120, "step": 1, "unit": "分鐘", "cuts": [16, 46, 76, 106]},
+    "member": {"values": [false, true]},
+    "weekend": {"values": [false, true]}
+  },
+  "outputs": ["status", "blocks", "total", "free"],
+  "watch": ["total"],
+  "rules": [
+    {"id":"R0","basis":"正常結算回覆","when":{},"expect":{"status":200}},
+    {"id":"R1","basis":"前 15 分鐘免費","when":{"minutes":0},"expect":{"blocks":0,"total":0,"free":true}},
+    {"id":"R2","basis":"超時第一段","when":{"minutes":16},"expect":{"blocks":1,"free":false}},
+    {"id":"R3","basis":"第二段","when":{"minutes":46},"expect":{"blocks":2,"free":false}},
+    {"id":"R4","basis":"第三段，折扣後仍達上限","when":{"minutes":76},"expect":{"blocks":3,"free":false,"total":25}},
+    {"id":"R5","basis":"第四段，金額上限不改段數","when":{"minutes":106},"expect":{"blocks":4,"free":false,"total":25}},
+    {"id":"R6","basis":"非會員首段","when":{"minutes":16,"member":false},"expect":{"total":10}},
+    {"id":"R7","basis":"週末首段無折扣","when":{"minutes":16,"weekend":true},"expect":{"total":10}},
+    {"id":"R8","basis":"平日會員首段折抵 5 元","when":{"minutes":16,"member":true,"weekend":false},"expect":{"total":5}},
+    {"id":"R9","basis":"非會員第二段","when":{"minutes":46,"member":false},"expect":{"total":20}},
+    {"id":"R10","basis":"週末第二段無折扣","when":{"minutes":46,"weekend":true},"expect":{"total":20}},
+    {"id":"R11","basis":"平日會員第二段只折一次","when":{"minutes":46,"member":true,"weekend":false},"expect":{"total":15}}
+  ],
+  "original": [
+    {"id":"MIN","input":{"minutes":0,"member":false,"weekend":false},"expect":{"status":200,"blocks":0,"total":0,"free":true}},
+    {"id":"FREE","input":{"minutes":15,"member":true,"weekend":false},"expect":{"status":200,"blocks":0,"total":0,"free":true}},
+    {"id":"FIRST","input":{"minutes":16,"member":true,"weekend":false},"expect":{"status":200,"blocks":1,"total":5,"free":false}},
+    {"id":"END-1","input":{"minutes":45,"member":true,"weekend":true},"expect":{"status":200,"blocks":1,"total":10,"free":false}}
+  ],
+  "proposed": [
+    {"id":"MIN","input":{"minutes":0,"member":false,"weekend":false},"expect":{"status":200,"blocks":0,"total":0,"free":true}},
+    {"id":"FREE","input":{"minutes":15,"member":true,"weekend":false},"expect":{"status":200,"blocks":0,"total":0,"free":true}},
+    {"id":"FIRST","input":{"minutes":16,"member":true,"weekend":false},"expect":{"status":200,"blocks":1,"total":5,"free":false}},
+    {"id":"END-2","input":{"minutes":75,"member":true,"weekend":true},"expect":{"status":200,"blocks":2,"total":20,"free":false}}
+  ]
+}
