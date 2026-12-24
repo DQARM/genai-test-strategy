@@ -13,7 +13,7 @@
 
 使用 UTF-8 JSON，沒有註解。所有路徑相對專案根目錄，禁止跨出根目錄與 symlink。時間用 ISO 8601 並帶時區。ID 不重用，修改內容增加 revision；同一規則被替代時保留 supersedes。以已讀來源為依據，不以本契約範例作為使用者產品規格。
 
-ID＝Identifier（識別碼）。向人展示編號時，依 identifiers.md 提供英文來源、中文意思、用途與後綴說明；JSON 的 id／參照欄位仍只放原 ID。
+ID 是 Identifier（識別碼）。對話以白話標明用途，必要時附原編號供追查。正式文件的圖例與專案字典依 [identifiers.md](identifiers.md) 處理。JSON 的 id 與參照欄位仍只放原 ID。
 
 人工決策共同欄位：`{"by":"實際決策人或使用者","at":"2026-11-09T15:00:00+08:00","evidence_ref":"qa/decisions/DEC-001.md"}`。at 使用含時區的 ISO 8601 時間。evidence_ref 指向專案內可讀且非空的檔案，保存實際回答或正式文件的確認依據。空檔與只有 UTF-8 位元組順序記號（BOM）或空白的文字檔不合格。by 不得假填人名；沒有真實核可保持 pending，不執行 baseline。這是稽核記錄，並非身分驗證或電子簽章。歷史時間未知時先在 interactions 保存原話及未知時間，規則保留 proposed 與待補項；不要為通過檢查新增缺資料的 DEC、偽填 confirmed 或把登錄時間當原決策時間。既有不完整紀錄保留並揭露檢查限制。
 
