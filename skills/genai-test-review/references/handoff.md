@@ -84,7 +84,7 @@ python3 qa/tools/qa_project.py resolve-review .
 }
 ```
 
-F 取自 Finding（審查發現），TC＝Test Case（測試案例），AC＝Acceptance Criterion（驗收條件）；示例的數字是各類流水號，不代表題號或完成狀態。文件展示其他前綴時同樣提供說明，機器讀取的 ID 字串不附括號。
+F 取自 Finding（審查發現），TC＝Test Case（測試案例），AC＝Acceptance Criterion（驗收條件）。示例的數字是各類流水號。對話按定位需要引用編號，解釋可按需展開。機器讀取的 ID 字串不附括號。
 
 - independence 依實際條件填 fresh-session／human／same-session，不能靠換名稱取得獨立性。model 無法得知時保留 unknown，不編造版本。
 - 新模型仍應開新對話；同對話換模型是 same-session。依 REVIEW_TEMPLATE 另建結果，不修改模板。review-pack 模式填包中 review_pack_id／review_input_digest；direct-project 填 null。read_sources 逐筆填實際 source_id／path、sha256、locator、read_scope、limitations；review_focus_checked 說明每項特殊重點的檢查結果或阻塞。已有引用或讀取紀錄不能代填本次閱讀。
@@ -105,6 +105,8 @@ F 取自 Finding（審查發現），TC＝Test Case（測試案例），AC＝Acc
 
 跨平台可回傳新的審查 JSON 與摘要，由設計端接回。先依 packet.used_review_ids／used_finding_ids 避免編號碰撞；這只是打包時的快照，接回仍需重新查目前編號。碰撞由設計端保存原結果、建立新編號映射，不覆寫舊記錄。回傳檔不因內容由另一個模型產生就自動核可。
 
-交回設計端時包含實際審查版本、完成輪次、Finding 檔案與需處理項目；原焦點／題數不重設。設計端記錄人的取捨、修正案例、更新進度與閱讀網頁後，建立新的交接包。審查端不會因訪談的五題批次或明訂總上限而跳過必要的四輪檢查，也不對每五項發現增加續問選擇。設計端接回時保留原續問狀態；已選先產出或總上限已到就只列缺口，不藉修正重啟產品訪談。
+交回設計端時包含實際審查版本、完成輪次、Finding 檔案與需處理項目。設計端記錄人的取捨，修正案例並更新進度與閱讀網頁後，以新版本重審。可直接審查新版本，只有明確要求或專案已約定本次使用交接包時，才由設計端準備該版的包。
+
+審查端不會因訪談的五題批次或明訂總上限而跳過必要的四輪檢查，也不對每五項發現增加續問選擇。設計端接回時保留原焦點、題數及續問狀態。已選先產出或總上限已到就只列缺口，不藉修正重啟產品訪談。
 
 risk_evidence_source_ids 保留風險初評引用的觀察資料；這些資料只支持危害／可能性分析，不能取代已確認的產品 Expected。未引用的任意現況觀察仍不加入審查包。

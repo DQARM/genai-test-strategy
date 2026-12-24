@@ -2,7 +2,7 @@
 
 ## 原則
 
-兩種模式都在專案根目錄使用 `.git` 保存歷史。先詢問使用者選擇：本機模式不需帳號、Git server 或網路；server 模式另依 [git-server.md](git-server.md) 協助登入及同步。`qa_project.py` 本身沒有 remote add、fetch、pull 或 push 行為，這些由代理在 server 模式另外處理；checkpoint 成功只表示本機已保存。
+只在保存專案時使用本機 Git。已有選擇就沿用，未指定才問本機保存或同步至 Git server。本機模式不需帳號或網路。選用伺服器才依 [git-server.md](git-server.md) 協助登入及同步。`qa_project.py` 不操作遠端，checkpoint 成功只代表本機保存。
 
 既有 repo 保留設定並只提交明確檔案；專案位於別的 repo 裡時預設停止初始化，選用該根目錄，或在清楚需要獨立 repo 時明確使用 `--standalone`。需要 clone 已有內容的遠端時先建立正確工作副本再 init，不在已初始化的資料夾內另套一層 repo。
 
@@ -36,7 +36,7 @@ Python 3.10+ 與 Git 是唯一執行依賴。Windows 可用 `py -3` 取代下例
 
 ## 常用命令
 
-第一次用技能包內的 `scripts/qa_project.py` 初始化；之後在專案根目錄：
+第一次從技能包的 `scripts/qa_project.py` 初始化。以下命令按任務選用，並非依序全部執行。保存案例只需本輪適用的檢查、報告及版本操作。另有交接包需求才執行 `prepare-review`。核可及實測各有前提。
 
 ```bash
 python qa/tools/qa_project.py inventory .

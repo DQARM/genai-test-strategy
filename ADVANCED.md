@@ -37,13 +37,17 @@
 
 ## 審查與基線
 
-已有案例文件可以直接交給 [genai-test-review](skills/genai-test-review/README.md)。保存成專案並交付案例時，設計端通常會準備並驗證審查包，回報實際的 `HANDOFF.md`。只有對話草稿、尚無案例或明確要求暫不打包時，會列出限制。
+**一般保存只更新專案與報告，不自動打包。** 需要審查時，先確認接手者能讀到哪一版資料。
 
-1. 同工作區開新對話，提供 `HANDOFF.md` 的內容。跨平台可說「請建立可攜審查包，連同原始依據、特殊審查重點、四輪準則與回傳格式打包，驗證後提供 ZIP」。對外分享前先核對包內來源與授權。
-2. 審查時從包內 `PROMPT.md` 開始，按 `REVIEW_GUIDE.md` 檢查規格追溯、可執行與可判定性、已選範圍覆蓋、一致性。每個發現都要列出差異、證據和建議。依 `REVIEW_TEMPLATE.json` 回傳。換模型但仍用同一對話，仍屬同一工作階段。
-3. 接回結果時核對版本與編號。由設計端依已確認的處置修正，保留舊審查，對新版本重新審查。指定歷史包缺失時保留受阻狀態，不能自行換版。
+| 需求 | 處理方式 |
+|---|---|
+| 審查文件或同一份專案 | 直接交給 [genai-test-review](skills/genai-test-review/README.md)。即使換模型，只要能讀到原件，就不需要 ZIP。 |
+| 已指定某個包或歷史版本 | 核對該版。找不到或損毀時列為受阻，不自行替換成現行資料。 |
+| 明確要打包，或既有專案已約定本次要交接包 | 共用原專案時準備 reference 包。指定可攜包、跨平台或無法讀取原專案時，用 portable 包附來源副本。 |
 
-一般交接包需要原專案。可攜包包含來源副本，接手者可依清單讀取。`verified-with-gaps` 表示仍有缺口。包的完整性驗證無法取代內容審查。詳見[交接流程](references/review.md)。
+可直接說「請準備可攜審查包，附原始依據、審查重點、四輪準則與回傳格式，驗證後提供 ZIP」。設計端核對版本、狀態與實際 `HANDOFF.md` 路徑。分享前核對授權範圍。`verified-with-gaps` 代表仍有缺口。
+
+需要獨立審查時，請在新工作階段重讀指定版本。同一對話換模型仍屬自查。有包時從 `PROMPT.md` 開始，依 `REVIEW_GUIDE.md` 完成規格追溯、可執行與可判定性、範圍覆蓋及一致性檢查，按 `REVIEW_TEMPLATE.json` 回傳。審查端先列影響最大的發現、依據與修法。設計端核對版本及編號，按已確認處置修正後重審。詳見[交接流程](references/review.md)。
 
 **要凍結正式案例版本時**，核對已選範圍與判準來源，處理阻塞，完成同一設計版本的四輪獨立審查。自查發現也要處置。依[核可規則](references/review.md#核可基線)保留人員核可原文、含時區時間、設計識別值與確切案例清單。使用新編號建立基線並保存版本，保留舊標籤。若核可時也更改規則，先修正再送審。
 
@@ -139,11 +143,12 @@ py -3 qa/tools/qa_project.py show-qa . --id QA-001
 py -3 qa/tools/qa_project.py export-questions .
 py -3 qa/tools/qa_project.py select-cases . --changed REQ-001 --tag smoke --budget-minutes 60
 py -3 qa/tools/qa_project.py digest .
+# 只在要求可攜交接包時執行下一行
 py -3 qa/tools/qa_project.py prepare-review . --portable
 py -3 qa/tools/qa_project.py resolve-review .
 ```
 
-prepare-review 會回報實際包、ZIP 及 HANDOFF 位置，不必猜包名。解壓後可用 `py -3 verify_pack.py check-review-pack .`。reference 包另加 `--project "可讀專案根目錄"`。
+只有確定需要建包才選用上方的 `prepare-review` 範例。命令會回報實際包及 HANDOFF 位置，可攜包另有 ZIP。解壓後可用 `py -3 verify_pack.py check-review-pack .`。reference 包另加 `--project "可讀專案根目錄"`。
 
 建立基線前，需完成目前版本的四輪獨立審查，並取得真實核可紀錄。執行範例須先核對環境、授權、基線與阻塞。
 
